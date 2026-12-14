@@ -614,6 +614,9 @@
           <button id="btn-import-save" class="btn-3d py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-xs font-extrabold">📥 세이브 파일 불러오기</button>
           <input id="input-import-save" type="file" accept=".json" class="hidden" />
         </div>
+        <button id="btn-delete-current-report" class="w-full py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/40 text-rose-300 text-xs font-extrabold transition">
+          🗑️ 현재 리포트 삭제하기
+        </button>
       </div>
     </div>
   </div>
@@ -1186,312 +1189,21 @@
       document.getElementById('sv-money').textContent = `₽ ${playerData.money.toLocaleString()}`;
       document.getElementById('sv-time').textContent = playerData.lastSaved || '자동 저장 대기';
       document.getElementById('save-feedback').classList.add('hidden');
+      const delBtn = document.getElementById('btn-delete-current-report');
+      if (delBtn) {
+        delBtn.dataset.confirm = '';
+        delBtn.textContent = '🗑️ 현재 리포트 삭제하기';
+        delBtn.className = 'w-full py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/40 text-rose-300 text-xs font-extrabold transition';
+      }
       document.getElementById('modal-save').classList.remove('hidden');
     }
 
-    function showSaveFeedback(msg, isErr = false) {
-      const el = document.getElementById('save-feedback');
-      el.textContent = msg;
-      el.className = isErr
-        ? 'text-xs font-bold text-rose-300 bg-rose-950/60 border border-rose-500/40 rounded-xl px-3 py-2 text-center'
-        : 'text-xs font-bold text-emerald-300 bg-emerald-950/60 border border-emerald-500/40 rounded-xl px-3 py-2 text-center';
-      el.classList.remove('hidden');
-    }
-
-    function writeReportManual() {
-      if (!playerData) return;
-      saveCurrentPlayer();
-      SoundFX.catchSuccess();
-      document.getElementById('sv-time').textContent = playerData.lastSaved;
-      showSaveFeedback(`✅ ${playerData.nickname}(은)는 포켓몬 리포트에 제대로 기록했습니다!`);
-    }
-
-    function exportSaveFile() {
-      if (!playerData) return;
-      saveCurrentPlayer();
+    function deleteAccountReport(uid) {
+      if (!uid) return;
       try {
-        const payload = { version: '8.5', exportedAt: new Date().toISOString(), account: playerData };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `PokemonAdv_${playerData.userId}_save.json`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        SoundFX.click();
-        showSaveFeedback('📤 세이브 파일(.json)을 PC에 백업했습니다!');
-      } catch (e) {
-        showSaveFeedback('❌ 세이브 파일 내보내기에 실패했습니다.', true);
-      }
-    }
-
-    function handleImportSaveFile(file, fromLogin = false) {
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          const acc = parsed.account || parsed;
-          if (!acc || !acc.userId || !Array.isArray(acc.party)) {
-            throw new Error('올바른 포켓몬 어드벤처 세이브 파일이 아닙니다.');
-          }
-          ensureRegionData(acc);
-          const accs = loadAllAccounts();
-          accs[acc.userId] = acc;
-          localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accs));
-          recordKnownGlobalIds([acc.userId]);
-          if (fromLogin) {
-            renderSavedAccounts();
-            showLoginInfo(`✅ [${acc.nickname} #${acc.userId}] 백업 데이터를 불러왔습니다! 목록에서 클릭해 이어하세요.`);
-          } else {
-            if (acc.userId === currentUserId) {
-              playerData = acc;
-              syncPlayerVisualPos();
-              renderWorldQuickParty();
-              updateHeaderHUD();
-            }
-            openSaveModal();
-            showSaveFeedback(`📥 [${acc.nickname} #${acc.userId}] 세이브 데이터를 복원했습니다!`);
-          }
-          SoundFX.catchSuccess();
-        } catch (err) {
-          if (fromLogin) showLoginErr('❌ ' + err.message);
-          else showSaveFeedback('❌ ' + err.message, true);
-        }
-      };
-      reader.readAsText(file, 'utf-8');
-    }
-
-    function getArtUrl(artId, shiny = false) {
-      return shiny
-        ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/${artId}.png`
-        : `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${artId}.png`;
-    }
-    function buildImg(mon, isBattle = false, isBack = false) {
-      const sp = SPECIES[mon.dex] || SPECIES[25];
-      const artId = (mon.isGmax && sp.gmax) ? sp.gmax.art : (mon.isMega && sp.mega) ? sp.mega.art : mon.dex;
-      const src = getArtUrl(artId, !!mon.shiny), fb = getArtUrl(artId, false);
-      return `<img src="${src}" onerror="this.onerror=null;this.src='${fb}'" class="w-full h-full poke-sprite-img ${isBack ? '-scale-x-100' : ''} ${mon.shiny ? 'shiny-aura' : ''}" alt="${sp.name}" />`;
-    }
-    function calcStats(dex, level, natureName = '성실') {
-      const sp = SPECIES[dex] || SPECIES[25];
-      const nat = getNatureObj(natureName);
-      const calcOther = (base, key) => {
-        const raw = Math.floor(((2 * base * level) / 100) + 5);
-        const mult = nat.up === key ? 1.1 : (nat.down === key ? 0.9 : 1.0);
-        return Math.max(1, Math.floor(raw * mult));
-      };
-      return {
-        maxHp: Math.floor(((2 * sp.bHp * level) / 100) + level + 10),
-        atk: calcOther(sp.bAtk, 'atk'),
-        def: calcOther(sp.bDef, 'def'),
-        spAtk: calcOther(sp.bSpAtk, 'spAtk'),
-        spDef: calcOther(sp.bSpDef, 'spDef'),
-        spd: calcOther(sp.bSpd, 'spd')
-      };
-    }
-    function ensurePokemonStats(m) {
-      if (!m) return m;
-      if (!m.nature || !NATURES.some(n => n.name === m.nature)) m.nature = getRandomNature();
-      if (m.spAtk === undefined || m.spDef === undefined) {
-        const st = calcStats(m.dex, m.level || 5, m.nature);
-        const ratio = m.maxHp ? (m.hp / m.maxHp) : 1;
-        m.maxHp = st.maxHp;
-        m.hp = Math.min(m.maxHp, Math.max(0, Math.round(m.maxHp * ratio)));
-        m.atk = st.atk; m.def = st.def; m.spAtk = st.spAtk; m.spDef = st.spDef; m.spd = st.spd;
-      }
-      return m;
-    }
-    function buildMovesForLevel(dex, level) {
-      const sp = SPECIES[dex] || SPECIES[25], pool = [];
-      const add = (m) => { if (m && !pool.some(x => x.name === m.name)) pool.push({ ...m, currentPp: m.pp }); };
-      const t1 = TYPE_MOVES[sp.types[0]] || TYPE_MOVES.normal;
-      add(t1[0]); if (level >= 12) add(t1[1]); if (level >= 26) add(t1[2]);
-      if (sp.types[1]) { const t2 = TYPE_MOVES[sp.types[1]] || TYPE_MOVES.normal; add(level >= 16 ? t2[1] : t2[0]); if (level >= 30 && pool.length < 4) add(t2[2]); }
-      const n = TYPE_MOVES.normal;
-      if (pool.length < 2) add(n[0]); if (pool.length < 3) add(n[1]); if (pool.length < 4) add(t1[1]); if (pool.length < 4) add(t1[2]); if (pool.length < 4) add(n[2]);
-      return pool.slice(0, 4);
-    }
-    function createPokemonInstance(dex, level, shinyMode = false, pokeGender = null) {
-      const odds = (playerData?.keyItems?.shinyCharm) ? SHINY_CHARM_ODDS : SHINY_BASE_ODDS;
-      const isShiny = shinyMode === 'roll' ? (Math.random() < odds) : !!shinyMode;
-      const nature = getRandomNature();
-      const st = calcStats(dex, level, nature);
-      const gender = pokeGender || (Math.random() < 0.5 ? '♂' : '♀');
-      return {
-        uid: `${dex}-${Date.now()}-${Math.floor(Math.random() * 10000)}`, dex, level, gender, nature,
-        hp: st.maxHp, maxHp: st.maxHp, atk: st.atk, def: st.def, spAtk: st.spAtk, spDef: st.spDef, spd: st.spd,
-        exp: 0, expNext: level * level * 8, moves: buildMovesForLevel(dex, level),
-        shiny: isShiny, isMega: false, isGmax: false, gmaxTurns: 0
-      };
-    }
-
-    // 1~9세대 스타팅 선택 UI (특징 설명 제거, 타입 & 성별만 심플 표시)
-    const STARTER_GENS = [
-      { gen: 1, region: '관동', starters: [1, 4, 7] },
-      { gen: 2, region: '성도', starters: [152, 155, 158] },
-      { gen: 3, region: '호연', starters: [252, 255, 258] },
-      { gen: 4, region: '신오', starters: [387, 390, 393] },
-      { gen: 5, region: '하나', starters: [495, 498, 501] },
-      { gen: 6, region: '칼로스', starters: [650, 653, 656] },
-      { gen: 7, region: '알로라', starters: [722, 725, 728] },
-      { gen: 8, region: '가라르', starters: [810, 813, 816] },
-      { gen: 9, region: '팔데아', starters: [906, 909, 912] }
-    ];
-    let selectedStarterGen = 1;
-    const starterGenderChoice = {};
-
-    function pickStarterPokemon(dex) {
-      const chosenGender = starterGenderChoice[dex] || '♂';
-      const starter = createPokemonInstance(dex, 5, 'roll', chosenGender);
-      playerData.party = [starter]; playerData.caughtDex = [dex]; playerData.starterChosen = true;
-      playerData.location = 'overworld';
-      saveCurrentPlayer();
-      starter.shiny ? SoundFX.shinySparkle() : SoundFX.catchSuccess();
-      document.getElementById('screen-starter').classList.add('hidden');
-      document.getElementById('screen-starter').classList.remove('flex');
-      const ws = document.getElementById('screen-world');
-      ws.classList.remove('hidden'); ws.classList.add('flex');
-      syncPlayerVisualPos();
-      renderWorldQuickParty(); startWorldLoop(); syncWorldBgm();
-      showWorldDialog('오박사', `${starter.shiny ? '오잉?! 색이 다른 ✨이로치 ' : ''}${SPECIES[dex].name}(${chosenGender} · ${starter.nature} 성격)(을)를 골랐구나! 포켓몬 센터와 프렌들리숍은 건물 문으로 들어가서 이용할 수 있단다!`);
-    }
-
-    function renderStarterSelector() {
-      const tabsEl = document.getElementById('starter-gen-tabs'), gridEl = document.getElementById('starter-cards-grid');
-      tabsEl.innerHTML = '';
-      STARTER_GENS.forEach(g => {
-        const active = g.gen === selectedStarterGen;
-        const btn = document.createElement('button');
-        btn.className = `px-3 py-1.5 rounded-xl text-xs font-extrabold transition border ${active ? 'bg-amber-400 text-slate-950 border-amber-300 shadow-lg scale-105' : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-sky-400'}`;
-        btn.textContent = `${g.gen}세대 (${g.region})`;
-        btn.onclick = () => { SoundFX.click(); selectedStarterGen = g.gen; renderStarterSelector(); };
-        tabsEl.appendChild(btn);
-      });
-      const current = STARTER_GENS.find(g => g.gen === selectedStarterGen) || STARTER_GENS[0];
-      const styles = ['from-emerald-950/90 border-emerald-500/60','from-orange-950/90 border-orange-500/60','from-sky-950/90 border-sky-500/60'];
-      gridEl.innerHTML = '';
-      current.starters.forEach((dex, idx) => {
-        const sp = SPECIES[dex];
-        if (!starterGenderChoice[dex]) starterGenderChoice[dex] = '♂';
-        const gVal = starterGenderChoice[dex];
-        const badges = sp.types.map(t => `<span class="text-[11px] font-black px-2.5 py-0.5 rounded ${TYPE_INFO[t].bg} ${TYPE_INFO[t].text}">${TYPE_INFO[t].name}</span>`).join(' ');
-        const gCls = gVal === '♂'
-          ? 'bg-sky-500/20 text-sky-300 border-sky-400/60 hover:bg-sky-500/35'
-          : 'bg-rose-500/20 text-rose-300 border-rose-400/60 hover:bg-rose-500/35';
-
-        const card = document.createElement('div');
-        card.className = `btn-3d cursor-pointer p-5 rounded-3xl bg-gradient-to-b ${styles[idx]} to-slate-900 border-2 flex flex-col items-center gap-3 text-center`;
-        card.innerHTML = `
-          <div class="w-28 h-28 bg-slate-950/70 rounded-full p-2 border border-slate-700 flex items-center justify-center">
-            <img src="${getArtUrl(dex, false)}" class="w-24 h-24 object-contain" alt="${sp.name}" />
-          </div>
-          <div class="space-y-2">
-            <div class="flex items-center justify-center gap-1.5">${badges}</div>
-            <div class="flex items-center justify-center gap-2">
-              <h3 class="font-game text-2xl text-white">${sp.name}</h3>
-              <button type="button" data-toggle-gender="${dex}" title="클릭하여 성별 변경" class="px-2 py-0.5 rounded-lg border text-xs font-black transition ${gCls}">${gVal}</button>
-            </div>
-          </div>`;
-        card.querySelector('[data-toggle-gender]').onclick = (e) => {
-          e.stopPropagation();
-          SoundFX.click();
-          starterGenderChoice[dex] = starterGenderChoice[dex] === '♂' ? '♀' : '♂';
-          renderStarterSelector();
-        };
-        card.onclick = () => pickStarterPokemon(dex);
-        gridEl.appendChild(card);
-      });
-    }
-
-    /* =========================================================================
-       5. 자동 고유 트레이너 코드 발급(서버 검증) & 실시간 친구 P2P 네트워크 엔진
-       ========================================================================= */
-    const PEER_PREFIX = 'PKMADV-V6-';
-    const net = {
-      peer: null, conns: {}, friendOnline: {}, activeBattleConn: null,
-      incomingInvite: null, role: 'p1', oppName: '', oppParty: [],
-      turnSeed: 1, turnActions: {}, resolvedTurn: 0
-    };
-
-    let rngState = 1234567;
-    function seedRng(s) { rngState = (s >>> 0) || 1; }
-    function bRand() {
-      if (battle.mode !== 'online') return Math.random();
-      rngState = (rngState * 1664525 + 1013904223) >>> 0;
-      return rngState / 4294967296;
-    }
-
-    function normalizeCode(raw) {
-      const clean = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-      return clean.length === 8 ? `${clean.slice(0, 4)}-${clean.slice(4)}` : clean;
-    }
-
-    function createRandomCode() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      const arr = new Uint32Array(8);
-      if (window.crypto?.getRandomValues) window.crypto.getRandomValues(arr);
-      else for (let i = 0; i < 8; i++) arr[i] = Math.floor(Math.random() * 100000);
-      let s = '';
-      for (let i = 0; i < 8; i++) s += chars[arr[i] % chars.length];
-      return `${s.slice(0, 4)}-${s.slice(4)}`;
-    }
-
-    function tryClaimPeerId(code, timeoutMs = 4000) {
-      return new Promise((resolve) => {
-        if (typeof Peer === 'undefined') return resolve({ ok: true, peer: null });
-        let settled = false;
-        let p = null;
-        const done = (res) => { if (!settled) { settled = true; clearTimeout(timer); resolve(res); } };
-        const timer = setTimeout(() => { try { p?.destroy(); } catch {} done({ ok: true, peer: null }); }, timeoutMs);
-        try {
-          p = new Peer(PEER_PREFIX + code, { debug: 0 });
-          p.on('open', () => done({ ok: true, peer: p }));
-          p.on('error', (err) => {
-            try { p.destroy(); } catch {}
-            if (err && err.type === 'unavailable-id') done({ ok: false, reason: 'TAKEN' });
-            else done({ ok: true, peer: null });
-          });
-        } catch (e) { done({ ok: true, peer: null }); }
-      });
-    }
-
-    async function generateUniqueTrainerCode() {
-      const localAccs = loadAllAccounts();
-      const known = loadKnownGlobalIds();
-      for (let attempt = 0; attempt < 8; attempt++) {
-        const code = createRandomCode();
-        if (localAccs[code] || known.has(code)) continue;
-        const res = await tryClaimPeerId(code, 3500);
-        if (res.ok) return { code, peer: res.peer };
-      }
-      return { code: createRandomCode(), peer: null };
-    }
-
-    function releaseActivePeer() {
-      Object.values(net.conns).forEach(c => { try { c.close(); } catch {} });
-      net.conns = {}; net.friendOnline = {}; net.activeBattleConn = null;
-      if (net.peer) { try { net.peer.destroy(); } catch {} net.peer = null; }
-    }
-
-    function attachActivePeer(existingPeer = null) {
-      releaseActivePeer();
-      if (!currentUserId || typeof Peer === 'undefined') return;
-      const stEl = document.getElementById('my-p2p-status');
-      const bindPeer = (p) => {
-        net.peer = p;
-        if (stEl) { stEl.textContent = '● 온라인'; stEl.className = 'ml-1.5 text-[10px] text-emerald-400 font-bold'; }
-        p.on('connection', (conn) => setupFriendConn(conn));
-        p.on('error', () => { if (stEl) { stEl.textContent = '● 오프라인'; stEl.className = 'ml-1.5 text-[10px] text-slate-400 font-bold'; } });
-        pingAllFriends();
-      };
-      if (existingPeer && !existingPeer.destroyed) { bindPeer(existingPeer); return; }
-      try {
-        const p = new Peer(PEER_PREFIX + currentUserId, { debug: 0 });
-        p.on('open', () => bindPeer(p));
-        p.on('error', () => { if (stEl) { stEl.textContent = '● 오프라인'; stEl.className = 'ml-1.5 text-[10px] text-slate-400 font-bold'; } });
+        const accs = loadAllAccounts();
+        delete accs[uid];
+        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accs));
       } catch (e) {}
     }
 
@@ -3651,7 +3363,7 @@
         const row = document.createElement('div');
         row.className = 'flex items-center justify-between gap-2 bg-slate-950 hover:bg-slate-800/80 border border-slate-700/80 rounded-2xl p-3 cursor-pointer transition';
         row.innerHTML = `
-          <div class="flex items-center gap-2.5 min-w-0">
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
             <div class="w-11 h-11 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center flex-shrink-0">
               ${lead ? `<img src="${getArtUrl(lead.dex, lead.shiny)}" class="w-9 h-9 object-contain" />` : `<span class="text-lg">${gIcon}</span>`}
             </div>
@@ -3660,7 +3372,32 @@
               <div class="text-[11px] text-slate-400">${reg.name} • 배지 ${totalBadges}/24 • 도감 ${acc.caughtDex?.length || 0}종</div>
             </div>
           </div>
-          <span class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold flex-shrink-0">이어하기 ▶</span>`;
+          <div class="flex items-center gap-1.5 flex-shrink-0">
+            <span class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">이어하기 ▶</span>
+            <button type="button" data-del-acc="${acc.userId}" title="리포트 삭제" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-600 border border-slate-700 text-slate-300 hover:text-white text-xs font-extrabold transition">🗑️</button>
+          </div>`;
+        const delBtn = row.querySelector('[data-del-acc]');
+        let resetTimer = null;
+        delBtn.onclick = (e) => {
+          e.stopPropagation();
+          SoundFX.click();
+          if (delBtn.dataset.confirm !== '1') {
+            delBtn.dataset.confirm = '1';
+            delBtn.textContent = '정말 삭제?';
+            delBtn.className = 'px-2.5 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold animate-pulse transition';
+            clearTimeout(resetTimer);
+            resetTimer = setTimeout(() => {
+              delBtn.dataset.confirm = '';
+              delBtn.textContent = '🗑️';
+              delBtn.className = 'px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-600 border border-slate-700 text-slate-300 hover:text-white text-xs font-extrabold transition';
+            }, 3500);
+            return;
+          }
+          clearTimeout(resetTimer);
+          deleteAccountReport(acc.userId);
+          renderSavedAccounts();
+          showLoginInfo(`🗑️ [${acc.nickname} #${acc.userId}] 리포트가 삭제되었습니다.`);
+        };
         row.onclick = () => {
           SoundFX.click();
           enterGameWithAccount(acc.userId, acc);
@@ -3857,12 +3594,31 @@
         if (e.target.files?.[0]) handleImportSaveFile(e.target.files[0], false);
         e.target.value = '';
       };
-
-      // 빠른 센터 회복 & 사운드/BGM/로그아웃
-      document.getElementById('btn-quick-heal').onclick = () => {
-        if (!playerData || battle.active) return;
-        healPartyFull();
-        showWorldDialog('간호순', '포켓몬 센터 통신 회복 서비스로 파티 전원의 체력과 PP를 완벽히 회복했습니다!');
+      document.getElementById('btn-delete-current-report').onclick = () => {
+        if (!currentUserId || !playerData) return;
+        SoundFX.click();
+        const delBtn = document.getElementById('btn-delete-current-report');
+        if (delBtn.dataset.confirm !== '1') {
+          delBtn.dataset.confirm = '1';
+          delBtn.textContent = '⚠️ 정말 삭제할까요? (한 번 더 클릭)';
+          delBtn.className = 'w-full py-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold animate-pulse transition';
+          showSaveFeedback('⚠️ 삭제한 리포트는 복구할 수 없습니다. 삭제하려면 버튼을 한 번 더 누르세요.', true);
+          return;
+        }
+        const deletedNick = playerData.nickname;
+        const deletedId = currentUserId;
+        deleteAccountReport(deletedId);
+        document.getElementById('modal-save').classList.add('hidden');
+        releaseActivePeer(); BGMPlayer.stop();
+        currentUserId = null; playerData = null; battle.active = false;
+        ['screen-world','screen-battle','screen-starter','header-controls'].forEach(id => {
+          document.getElementById(id).classList.add('hidden');
+          document.getElementById(id).classList.remove('flex');
+        });
+        document.getElementById('screen-login').classList.remove('hidden');
+        document.getElementById('header-user-sub').textContent = '캐릭터와 닉네임을 선택해 모험을 시작하세요';
+        renderSavedAccounts();
+        showLoginInfo(`🗑️ [${deletedNick} #${deletedId}] 리포트가 완전히 삭제되었습니다.`);
       };
       document.getElementById('btn-bgm').onclick = () => BGMPlayer.toggle();
       document.getElementById('btn-sound').onclick = () => {
