@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>포켓몬스터 어드벤처 &amp; 온라인 아레나 v8.0</title>
+  <title>포켓몬스터 어드벤처 &amp; 온라인 아레나 v8.5</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -128,7 +128,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="font-game text-base sm:text-lg text-white leading-none">포켓몬 어드벤처 PRO</h1>
-            <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-gradient-to-r from-amber-300 via-rose-400 to-sky-400 text-slate-950">v8.0</span>
+            <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-gradient-to-r from-amber-300 via-rose-400 to-sky-400 text-slate-950">v8.5</span>
           </div>
           <p id="header-user-sub" class="text-[11px] text-slate-400">캐릭터와 닉네임을 선택해 모험을 시작하세요</p>
         </div>
@@ -799,80 +799,193 @@
     };
     const STRUGGLE_MOVE = { name: '발버둥', type: 'normal', power: 50, pp: 1, currentPp: 1, cat: 'phy', isStruggle: true };
 
+    // 본가 25가지 성격 데이터 (상승 능력치 1.1배 / 하락 능력치 0.9배)
+    const STAT_LABELS = { atk: '공격', def: '방어', spAtk: '특수공격', spDef: '특수방어', spd: '스피드' };
+    const NATURES = [
+      { name: '외로움', up: 'atk', down: 'def' },
+      { name: '고집', up: 'atk', down: 'spAtk' },
+      { name: '개구쟁이', up: 'atk', down: 'spDef' },
+      { name: '용감', up: 'atk', down: 'spd' },
+      { name: '대담', up: 'def', down: 'atk' },
+      { name: '장난꾸러기', up: 'def', down: 'spAtk' },
+      { name: '촐랑', up: 'def', down: 'spDef' },
+      { name: '무사태평', up: 'def', down: 'spd' },
+      { name: '조심', up: 'spAtk', down: 'atk' },
+      { name: '의젓', up: 'spAtk', down: 'def' },
+      { name: '덜렁', up: 'spAtk', down: 'spDef' },
+      { name: '냉정', up: 'spAtk', down: 'spd' },
+      { name: '차분', up: 'spDef', down: 'atk' },
+      { name: '얌전', up: 'spDef', down: 'def' },
+      { name: '신중', up: 'spDef', down: 'spAtk' },
+      { name: '건방', up: 'spDef', down: 'spd' },
+      { name: '겁쟁이', up: 'spd', down: 'atk' },
+      { name: '성급', up: 'spd', down: 'def' },
+      { name: '명랑', up: 'spd', down: 'spAtk' },
+      { name: '천진난만', up: 'spd', down: 'spDef' },
+      { name: '노력', up: null, down: null },
+      { name: '온순', up: null, down: null },
+      { name: '수줍음', up: null, down: null },
+      { name: '변덕', up: null, down: null },
+      { name: '성실', up: null, down: null }
+    ];
+    function getRandomNature() { return NATURES[Math.floor(Math.random() * NATURES.length)].name; }
+    function getNatureObj(name) { return NATURES.find(n => n.name === name) || NATURES[24]; }
+
+    // [dex, name, types, bHp, bAtk, bDef, bSpAtk, bSpDef, bSpd, evoLv, evoTo, catchRate, mega, gmax]
     const SPECIES_RAW = [
       // 1~9세대 스타팅 27종 전체 진화 트리
-      [1,'이상해씨',['grass','poison'],45,58,55,45,16,2,0.45,null,null],[2,'이상해풀',['grass','poison'],60,72,70,60,32,3,0.30,null,null],[3,'이상해꽃',['grass','poison'],80,96,94,80,null,null,0.15,{art:10033,name:'메가이상해꽃',atkB:24,defB:30,spdB:5},10195],
-      [4,'파이리',['fire'],39,60,48,65,16,5,0.45,null,null],[5,'리자드',['fire'],58,76,62,80,36,6,0.30,null,null],[6,'리자몽',['fire','flying'],78,102,80,100,null,null,0.15,{art:10034,name:'메가리자몽X',types:['fire','dragon'],atkB:30,defB:24,spdB:10},10196],
-      [7,'꼬부기',['water'],44,52,65,43,16,8,0.45,null,null],[8,'어니부기',['water'],59,68,80,58,36,9,0.30,null,null],[9,'거북왕',['water'],79,92,104,78,null,null,0.15,{art:10036,name:'메가거북왕',atkB:30,defB:22,spdB:6},10197],
-      [152,'치코리타',['grass'],45,49,65,45,16,153,0.45,null,null],[153,'베이리프',['grass'],60,63,80,60,32,154,0.30,null,null],[154,'메가니움',['grass'],80,84,100,80,null,null,0.15,null,null],
-      [155,'브케인',['fire'],39,60,48,65,14,156,0.45,null,null],[156,'마그케인',['fire'],58,76,62,80,36,157,0.30,null,null],[157,'블레이범',['fire'],78,104,82,100,null,null,0.15,null,null],
-      [158,'리아코',['water'],50,65,64,43,18,159,0.45,null,null],[159,'엘리게이',['water'],65,80,80,58,30,160,0.30,null,null],[160,'장크로다일',['water'],85,105,96,78,null,null,0.15,null,null],
-      [252,'나무지기',['grass'],40,65,45,70,16,253,0.45,null,null],[253,'나무돌이',['grass'],50,85,55,95,36,254,0.30,null,null],[254,'나무킹',['grass'],70,105,75,120,null,null,0.15,{art:10065,name:'메가나무킹',types:['grass','dragon'],atkB:35,defB:10,spdB:25},null],
-      [255,'아차모',['fire'],45,70,45,45,16,256,0.45,null,null],[256,'영치코',['fire','fighting'],60,85,60,55,36,257,0.30,null,null],[257,'번치코',['fire','fighting'],80,118,70,80,null,null,0.15,{art:10050,name:'메가번치코',atkB:36,defB:12,spdB:20},null],
-      [258,'물짱이',['water'],50,70,50,40,16,259,0.45,null,null],[259,'늪짱이',['water','ground'],70,85,70,50,36,260,0.30,null,null],[260,'대짱이',['water','ground'],100,110,90,60,null,null,0.15,{art:10064,name:'메가대짱이',atkB:36,defB:20,spdB:10},null],
-      [387,'모부기',['grass'],55,68,64,31,18,388,0.45,null,null],[388,'수풀부기',['grass'],75,89,85,36,32,389,0.30,null,null],[389,'토대부기',['grass','ground'],95,109,102,56,null,null,0.15,null,null],
-      [390,'불꽃숭이',['fire'],44,58,44,61,14,391,0.45,null,null],[391,'파이숭이',['fire','fighting'],64,78,52,81,36,392,0.30,null,null],[392,'초염몽',['fire','fighting'],76,106,72,108,null,null,0.15,null,null],
-      [393,'팽도리',['water'],53,61,56,40,16,394,0.45,null,null],[394,'팽태자',['water'],64,81,72,50,36,395,0.30,null,null],[395,'엠페르트',['water','steel'],84,108,96,60,null,null,0.15,null,null],
-      [495,'주리비얀',['grass'],45,48,55,63,17,496,0.45,null,null],[496,'샤비',['grass'],60,62,75,83,36,497,0.30,null,null],[497,'샤로다',['grass'],75,82,95,113,null,null,0.15,null,null],
-      [498,'뚜꾸리',['fire'],65,63,45,45,17,499,0.45,null,null],[499,'차오꿀',['fire','fighting'],90,93,55,55,36,500,0.30,null,null],[500,'염무왕',['fire','fighting'],110,120,68,65,null,null,0.15,null,null],
-      [501,'수댕이',['water'],55,63,45,45,17,502,0.45,null,null],[502,'쌍검자비',['water'],75,83,60,60,36,503,0.30,null,null],[503,'대검귀',['water'],95,108,82,70,null,null,0.15,null,null],
-      [650,'도치마론',['grass'],56,61,65,38,16,651,0.45,null,null],[651,'도치보구',['grass'],61,78,95,57,36,652,0.30,null,null],[652,'브리가론',['grass','fighting'],88,107,118,64,null,null,0.15,null,null],
-      [653,'푸호꼬',['fire'],40,62,50,60,16,654,0.45,null,null],[654,'테르나',['fire'],59,90,64,73,36,655,0.30,null,null],[655,'마폭시',['fire','psychic'],75,112,86,104,null,null,0.15,null,null],
-      [656,'개구마르',['water'],41,62,42,71,16,657,0.45,null,null],[657,'개굴반장',['water'],54,83,54,97,36,658,0.30,null,null],[658,'개굴닌자',['water','dark'],74,106,72,124,null,null,0.15,null,null],
-      [722,'나몰빼미',['grass','flying'],68,55,55,42,17,723,0.45,null,null],[723,'빼미스로우',['grass','flying'],78,75,75,52,34,724,0.30,null,null],[724,'모크나이퍼',['grass','ghost'],78,107,88,70,null,null,0.15,null,null],
-      [725,'냐오불',['fire'],45,65,40,70,17,726,0.45,null,null],[726,'냐오히트',['fire'],65,85,50,90,34,727,0.30,null,null],[727,'어흥염',['fire','dark'],95,115,90,60,null,null,0.15,null,null],
-      [728,'누리공',['water'],50,66,55,40,17,729,0.45,null,null],[729,'키요공',['water'],60,91,75,50,34,730,0.30,null,null],[730,'누리레느',['water','fairy'],80,122,95,60,null,null,0.15,null,null],
-      [810,'흥나숭',['grass'],50,65,50,65,16,811,0.45,null,null],[811,'채키몽',['grass'],70,85,70,80,35,812,0.30,null,null],[812,'고릴타',['grass'],100,125,90,85,null,null,0.15,null,10209],
-      [813,'염버니',['fire'],50,71,40,69,16,814,0.45,null,null],[814,'래비풋',['fire'],65,86,60,94,35,815,0.30,null,null],[815,'에이스번',['fire'],80,116,75,119,null,null,0.15,null,10210],
-      [816,'울머기',['water'],50,70,40,70,16,817,0.45,null,null],[817,'누겔레온',['water'],65,95,55,90,35,818,0.30,null,null],[818,'인텔리레온',['water'],70,125,65,120,null,null,0.15,null,10211],
-      [906,'나오하',['grass'],40,61,54,65,16,907,0.45,null,null],[907,'나로테',['grass'],61,80,63,83,36,908,0.30,null,null],[908,'마스카나',['grass','dark'],76,110,70,123,null,null,0.15,null,null],
-      [909,'뜨아거',['fire'],67,63,59,36,16,910,0.45,null,null],[910,'악뜨거',['fire'],81,90,78,49,36,911,0.30,null,null],[911,'라우드본',['fire','ghost'],104,110,100,66,null,null,0.15,null,null],
-      [912,'꾸왁스',['water'],55,65,45,50,16,913,0.45,null,null],[913,'아꾸왁',['water'],70,85,65,65,36,914,0.30,null,null],[914,'웨이니발',['water','fighting'],85,120,80,85,null,null,0.15,null,null],
+      [1,'이상해씨',['grass','poison'],45,49,49,65,65,45,16,2,0.45,null,null],
+      [2,'이상해풀',['grass','poison'],60,62,63,80,80,60,32,3,0.30,null,null],
+      [3,'이상해꽃',['grass','poison'],80,82,83,100,100,80,null,null,0.15,{art:10033,name:'메가이상해꽃',atkB:18,defB:40,spAtkB:22,spDefB:20,spdB:0},10195],
+      [4,'파이리',['fire'],39,52,43,60,50,65,16,5,0.45,null,null],
+      [5,'리자드',['fire'],58,64,58,80,65,80,36,6,0.30,null,null],
+      [6,'리자몽',['fire','flying'],78,84,78,109,85,100,null,null,0.15,{art:10034,name:'메가리자몽X',types:['fire','dragon'],atkB:46,defB:33,spAtkB:21,spDefB:0,spdB:0},10196],
+      [7,'꼬부기',['water'],44,48,65,50,64,43,16,8,0.45,null,null],
+      [8,'어니부기',['water'],59,63,80,65,80,58,36,9,0.30,null,null],
+      [9,'거북왕',['water'],79,83,100,85,105,78,null,null,0.15,{art:10036,name:'메가거북왕',atkB:20,defB:20,spAtkB:50,spDefB:10,spdB:0},10197],
+      [152,'치코리타',['grass'],45,49,65,49,65,45,16,153,0.45,null,null],
+      [153,'베이리프',['grass'],60,62,80,63,80,60,32,154,0.30,null,null],
+      [154,'메가니움',['grass'],80,82,100,83,100,80,null,null,0.15,null,null],
+      [155,'브케인',['fire'],39,52,43,60,50,65,14,156,0.45,null,null],
+      [156,'마그케인',['fire'],58,64,58,80,65,80,36,157,0.30,null,null],
+      [157,'블레이범',['fire'],78,84,78,109,85,100,null,null,0.15,null,null],
+      [158,'리아코',['water'],50,65,64,44,48,43,18,159,0.45,null,null],
+      [159,'엘리게이',['water'],65,80,80,59,63,58,30,160,0.30,null,null],
+      [160,'장크로다일',['water'],85,105,100,79,83,78,null,null,0.15,null,null],
+      [252,'나무지기',['grass'],40,45,35,65,55,70,16,253,0.45,null,null],
+      [253,'나무돌이',['grass'],50,65,45,85,65,95,36,254,0.30,null,null],
+      [254,'나무킹',['grass'],70,85,65,105,85,120,null,null,0.15,{art:10065,name:'메가나무킹',types:['grass','dragon'],atkB:25,defB:10,spAtkB:40,spDefB:0,spdB:25},null],
+      [255,'아차모',['fire'],45,60,40,70,50,45,16,256,0.45,null,null],
+      [256,'영치코',['fire','fighting'],60,85,60,85,60,55,36,257,0.30,null,null],
+      [257,'번치코',['fire','fighting'],80,120,70,110,70,80,null,null,0.15,{art:10050,name:'메가번치코',atkB:40,defB:10,spAtkB:20,spDefB:10,spdB:20},null],
+      [258,'물짱이',['water'],50,70,50,50,50,40,16,259,0.45,null,null],
+      [259,'늪짱이',['water','ground'],70,85,70,60,70,50,36,260,0.30,null,null],
+      [260,'대짱이',['water','ground'],100,110,90,85,90,60,null,null,0.15,{art:10064,name:'메가대짱이',atkB:40,defB:20,spAtkB:10,spDefB:20,spdB:10},null],
+      [387,'모부기',['grass'],55,68,64,45,55,31,18,388,0.45,null,null],
+      [388,'수풀부기',['grass'],75,89,85,55,65,36,32,389,0.30,null,null],
+      [389,'토대부기',['grass','ground'],95,109,105,75,85,56,null,null,0.15,null,null],
+      [390,'불꽃숭이',['fire'],44,58,44,58,44,61,14,391,0.45,null,null],
+      [391,'파이숭이',['fire','fighting'],64,78,52,78,52,81,36,392,0.30,null,null],
+      [392,'초염몽',['fire','fighting'],76,104,71,104,71,108,null,null,0.15,null,null],
+      [393,'팽도리',['water'],53,51,53,61,56,40,16,394,0.45,null,null],
+      [394,'팽태자',['water'],64,66,68,81,76,50,36,395,0.30,null,null],
+      [395,'엠페르트',['water','steel'],84,86,88,111,101,60,null,null,0.15,null,null],
+      [495,'주리비얀',['grass'],45,45,55,45,55,63,17,496,0.45,null,null],
+      [496,'샤비',['grass'],60,60,75,60,75,83,36,497,0.30,null,null],
+      [497,'샤로다',['grass'],75,75,95,75,95,113,null,null,0.15,null,null],
+      [498,'뚜꾸리',['fire'],65,63,45,45,45,45,17,499,0.45,null,null],
+      [499,'차오꿀',['fire','fighting'],90,93,55,70,55,55,36,500,0.30,null,null],
+      [500,'염무왕',['fire','fighting'],110,123,65,100,65,65,null,null,0.15,null,null],
+      [501,'수댕이',['water'],55,55,45,63,45,45,17,502,0.45,null,null],
+      [502,'쌍검자비',['water'],75,75,60,83,60,60,36,503,0.30,null,null],
+      [503,'대검귀',['water'],95,100,85,108,70,70,null,null,0.15,null,null],
+      [650,'도치마론',['grass'],56,61,65,48,45,38,16,651,0.45,null,null],
+      [651,'도치보구',['grass'],61,78,95,56,58,57,36,652,0.30,null,null],
+      [652,'브리가론',['grass','fighting'],88,107,122,74,75,64,null,null,0.15,null,null],
+      [653,'푸호꼬',['fire'],40,45,40,62,60,60,16,654,0.45,null,null],
+      [654,'테르나',['fire'],59,59,58,90,70,73,36,655,0.30,null,null],
+      [655,'마폭시',['fire','psychic'],75,69,72,114,100,104,null,null,0.15,null,null],
+      [656,'개구마르',['water'],41,56,40,62,44,71,16,657,0.45,null,null],
+      [657,'개굴반장',['water'],54,63,52,83,56,97,36,658,0.30,null,null],
+      [658,'개굴닌자',['water','dark'],72,95,67,103,71,122,null,null,0.15,null,null],
+      [722,'나몰빼미',['grass','flying'],68,55,55,50,50,42,17,723,0.45,null,null],
+      [723,'빼미스로우',['grass','flying'],78,75,75,70,70,52,34,724,0.30,null,null],
+      [724,'모크나이퍼',['grass','ghost'],78,107,75,100,100,70,null,null,0.15,null,null],
+      [725,'냐오불',['fire'],45,65,40,60,40,70,17,726,0.45,null,null],
+      [726,'냐오히트',['fire'],65,85,50,80,50,90,34,727,0.30,null,null],
+      [727,'어흥염',['fire','dark'],95,115,90,80,90,60,null,null,0.15,null,null],
+      [728,'누리공',['water'],50,54,54,66,56,40,17,729,0.45,null,null],
+      [729,'키요공',['water'],60,69,69,91,81,50,34,730,0.30,null,null],
+      [730,'누리레느',['water','fairy'],80,74,74,126,116,60,null,null,0.15,null,null],
+      [810,'흥나숭',['grass'],50,65,50,40,40,65,16,811,0.45,null,null],
+      [811,'채키몽',['grass'],70,85,70,55,55,80,35,812,0.30,null,null],
+      [812,'고릴타',['grass'],100,125,90,60,70,85,null,null,0.15,null,10209],
+      [813,'염버니',['fire'],50,71,40,40,40,69,16,814,0.45,null,null],
+      [814,'래비풋',['fire'],65,86,60,55,60,94,35,815,0.30,null,null],
+      [815,'에이스번',['fire'],80,116,75,65,75,119,null,null,0.15,null,10210],
+      [816,'울머기',['water'],50,40,40,70,40,70,16,817,0.45,null,null],
+      [817,'누겔레온',['water'],65,60,55,95,55,90,35,818,0.30,null,null],
+      [818,'인텔리레온',['water'],70,85,65,125,65,120,null,null,0.15,null,10211],
+      [906,'나오하',['grass'],40,61,54,45,45,65,16,907,0.45,null,null],
+      [907,'나로테',['grass'],61,80,63,60,63,83,36,908,0.30,null,null],
+      [908,'마스카나',['grass','dark'],76,110,70,81,70,123,null,null,0.15,null,null],
+      [909,'뜨아거',['fire'],67,45,59,63,40,36,16,910,0.45,null,null],
+      [910,'악뜨거',['fire'],81,55,78,90,58,49,36,911,0.30,null,null],
+      [911,'라우드본',['fire','ghost'],104,75,100,110,75,66,null,null,0.15,null,null],
+      [912,'꾸왁스',['water'],55,65,45,50,45,50,16,913,0.45,null,null],
+      [913,'아꾸왁',['water'],70,85,65,65,60,65,36,914,0.30,null,null],
+      [914,'웨이니발',['water','fighting'],85,120,80,85,75,85,null,null,0.15,null,null],
 
       // 관동 / 성도 / 호연 야생 · 트레이너 · 관장 · 챔피언 · 전설 포켓몬
-      [10,'캐터피',['bug'],45,35,35,45,10,12,0.80,null,null],[12,'버터플',['bug','flying'],65,86,68,76,null,null,0.35,null,10198],
-      [16,'구구',['normal','flying'],42,48,42,56,18,18,0.78,null,null],[18,'피죤투',['normal','flying'],83,86,78,101,null,null,0.30,{art:10073,name:'메가피죤투',atkB:34,defB:10,spdB:22},null],
-      [19,'꼬렛',['normal'],35,56,35,72,20,20,0.85,null,null],[20,'레트라',['normal'],60,85,65,97,null,null,0.40,null,null],
-      [25,'피카츄',['electric'],48,68,48,95,24,26,0.55,null,10199],[26,'라이츄',['electric'],68,95,72,110,null,null,0.25,null,null],
-      [34,'니드킹',['poison','ground'],81,102,77,85,null,null,0.22,null,null],[45,'라플레시아',['grass','poison'],75,105,88,50,null,null,0.25,null,null],
-      [58,'가디',['fire'],55,70,50,60,24,59,0.55,null,null],[59,'윈디',['fire'],90,108,84,95,null,null,0.22,null,null],
-      [63,'케이시',['psychic'],35,75,35,90,22,65,0.55,null,null],[65,'후딘',['psychic'],62,118,66,120,null,null,0.20,{art:10037,name:'메가후딘',atkB:30,defB:18,spdB:25},null],
-      [66,'알통몬',['fighting'],70,80,50,35,24,68,0.55,null,null],[68,'괴력몬',['fighting'],90,115,85,60,null,null,0.22,null,10201],
-      [74,'꼬마돌',['rock','ground'],45,75,95,25,22,76,0.65,null,null],[76,'딱구리',['rock','ground'],85,112,120,45,null,null,0.25,null,null],
-      [92,'고오스',['ghost','poison'],38,80,40,80,24,94,0.52,null,null],[94,'팬텀',['ghost','poison'],64,115,68,110,null,null,0.20,{art:10038,name:'메가팬텀',atkB:32,defB:18,spdB:20},10202],
-      [110,'또도가스',['poison'],65,90,115,60,null,null,0.28,null,null],[112,'코뿌리',['ground','rock'],105,120,115,40,null,null,0.20,null,null],
-      [121,'아쿠스타',['water','psychic'],60,100,85,115,null,null,0.22,null,null],[129,'잉어킹',['water'],30,25,55,80,20,130,0.85,null,null],
-      [130,'갸라도스',['water','flying'],95,114,86,84,null,null,0.18,{art:10041,name:'메가갸라도스',types:['water','dark'],atkB:28,defB:26,spdB:6},null],
-      [131,'라프라스',['water','ice'],120,90,90,62,null,null,0.22,null,10204],[133,'이브이',['normal'],55,60,55,60,20,196,0.50,null,10205],
-      [196,'에브이',['psychic'],70,112,74,110,null,null,0.22,null,null],[143,'잠만보',['normal'],140,105,88,38,null,null,0.18,null,10206],
-      [147,'미뇽',['dragon'],45,64,48,52,28,149,0.35,null,null],[149,'망나뇽',['dragon','flying'],94,118,94,84,null,null,0.14,null,null],
-      [169,'크로뱃',['poison','flying'],85,95,80,130,null,null,0.25,null,null],[181,'전룡',['electric'],90,115,88,55,null,null,0.24,{art:10045,name:'메가전룡',types:['electric','dragon'],atkB:35,defB:18,spdB:-5},null],
-      [208,'강철톤',['steel','ground'],75,95,140,30,null,null,0.20,{art:10072,name:'메가강철톤',atkB:35,defB:25,spdB:0},null],
-      [212,'핫삼',['bug','steel'],70,125,100,65,null,null,0.20,{art:10046,name:'메가핫삼',atkB:25,defB:30,spdB:10},null],
-      [214,'헤라크로스',['bug','fighting'],80,125,85,85,null,null,0.22,{art:10047,name:'메가헤라크로스',atkB:40,defB:25,spdB:-5},null],
-      [221,'메꾸리',['ice','ground'],100,100,80,50,null,null,0.25,null,null],[230,'킹드라',['water','dragon'],75,100,95,85,null,null,0.20,null,null],
-      [241,'밀탱크',['normal'],95,90,100,100,null,null,0.25,null,null],[246,'애버라스',['rock','ground'],50,64,52,42,28,248,0.35,null,null],
-      [248,'마기라스',['rock','dark'],100,118,106,65,null,null,0.14,{art:10049,name:'메가마기라스',atkB:26,defB:28,spdB:12},null],
-      [280,'랄토스',['psychic','fairy'],36,52,38,45,22,282,0.50,null,null],[282,'가디안',['psychic','fairy'],72,114,84,84,null,null,0.20,{art:10051,name:'메가가디안',atkB:32,defB:14,spdB:18},null],
-      [289,'게을킹',['normal'],130,130,95,90,null,null,0.18,null,null],[297,'하리뭉',['fighting'],130,115,65,50,null,null,0.22,null,null],
-      [306,'보스로라',['steel','rock'],70,110,140,50,null,null,0.20,{art:10053,name:'메가보스로라',types:['steel'],atkB:30,defB:35,spdB:0},null],
-      [310,'썬더볼트',['electric'],70,105,65,105,null,null,0.25,{art:10055,name:'메가썬더볼트',atkB:30,defB:18,spdB:30},null],
-      [324,'코터스',['fire'],70,95,120,25,null,null,0.26,null,null],[334,'파비코리',['dragon','flying'],75,85,95,80,null,null,0.24,{art:10067,name:'메가파비코리',types:['dragon','fairy'],atkB:35,defB:18,spdB:5},null],
-      [338,'솔록',['rock','psychic'],90,95,85,70,null,null,0.25,null,null],[350,'밀로틱',['water'],95,105,105,81,null,null,0.18,null,null],
-      [373,'보만다',['dragon','flying'],95,125,85,100,null,null,0.14,{art:10089,name:'메가보만다',atkB:25,defB:35,spdB:20},null],
-      [376,'메타그로스',['steel','psychic'],80,128,120,75,null,null,0.14,{art:10076,name:'메가메타그로스',atkB:25,defB:20,spdB:35},null],
-      [443,'딥상어동',['dragon','ground'],58,70,48,45,28,445,0.32,null,null],[445,'한카리아스',['dragon','ground'],104,120,92,102,null,null,0.14,{art:10058,name:'메가한카리아스',atkB:32,defB:20,spdB:-5},null],
-      [447,'리오르',['fighting'],45,70,42,60,22,448,0.45,null,null],[448,'루카리오',['fighting','steel'],74,112,76,92,null,null,0.18,{art:10059,name:'메가루카리오',atkB:34,defB:14,spdB:20},null],
-      [150,'뮤츠',['psychic'],106,130,90,126,null,null,0.06,{art:10044,name:'메가뮤츠Y',atkB:36,defB:16,spdB:16},null],
-      [249,'루기아',['psychic','flying'],106,105,130,110,null,null,0.06,null,null],
-      [384,'레쿠쟈',['dragon','flying'],105,132,92,100,null,null,0.06,{art:10079,name:'메가레쿠쟈',atkB:30,defB:14,spdB:20},null]
+      [10,'캐터피',['bug'],45,30,35,20,20,45,10,12,0.80,null,null],
+      [12,'버터플',['bug','flying'],60,45,50,90,80,70,null,null,0.35,null,10198],
+      [16,'구구',['normal','flying'],40,45,40,35,35,56,18,18,0.78,null,null],
+      [18,'피죤투',['normal','flying'],83,80,75,70,70,101,null,null,0.30,{art:10073,name:'메가피죤투',atkB:0,defB:5,spAtkB:65,spDefB:10,spdB:20},null],
+      [19,'꼬렛',['normal'],30,56,35,25,35,72,20,20,0.85,null,null],
+      [20,'레트라',['normal'],55,81,60,50,70,97,null,null,0.40,null,null],
+      [25,'피카츄',['electric'],45,65,45,65,55,95,24,26,0.55,null,10199],
+      [26,'라이츄',['electric'],60,90,55,90,80,110,null,null,0.25,null,null],
+      [34,'니드킹',['poison','ground'],81,102,77,85,75,85,null,null,0.22,null,null],
+      [45,'라플레시아',['grass','poison'],75,80,85,110,90,50,null,null,0.25,null,null],
+      [58,'가디',['fire'],55,70,45,70,50,60,24,59,0.55,null,null],
+      [59,'윈디',['fire'],90,110,80,100,80,95,null,null,0.22,null,null],
+      [63,'케이시',['psychic'],25,20,15,105,55,90,22,65,0.55,null,null],
+      [65,'후딘',['psychic'],55,50,45,135,95,120,null,null,0.20,{art:10037,name:'메가후딘',atkB:0,defB:20,spAtkB:40,spDefB:10,spdB:30},null],
+      [66,'알통몬',['fighting'],70,80,50,35,35,35,24,68,0.55,null,null],
+      [68,'괴력몬',['fighting'],90,130,80,65,85,55,null,null,0.22,null,10201],
+      [74,'꼬마돌',['rock','ground'],40,80,100,30,30,20,22,76,0.65,null,null],
+      [76,'딱구리',['rock','ground'],80,120,130,55,65,45,null,null,0.25,null,null],
+      [92,'고오스',['ghost','poison'],30,35,30,100,35,80,24,94,0.52,null,null],
+      [94,'팬텀',['ghost','poison'],60,65,60,130,75,110,null,null,0.20,{art:10038,name:'메가팬텀',atkB:0,defB:20,spAtkB:40,spDefB:20,spdB:20},10202],
+      [110,'또도가스',['poison'],65,90,120,85,70,60,null,null,0.28,null,null],
+      [112,'코뿌리',['ground','rock'],105,130,120,45,45,40,null,null,0.20,null,null],
+      [121,'아쿠스타',['water','psychic'],60,75,85,100,85,115,null,null,0.22,null,null],
+      [129,'잉어킹',['water'],20,10,55,15,20,80,20,130,0.85,null,null],
+      [130,'갸라도스',['water','flying'],95,125,79,60,100,81,null,null,0.18,{art:10041,name:'메가갸라도스',types:['water','dark'],atkB:30,defB:30,spAtkB:10,spDefB:30,spdB:0},null],
+      [131,'라프라스',['water','ice'],130,85,80,85,95,60,null,null,0.22,null,10204],
+      [133,'이브이',['normal'],55,55,50,45,65,55,20,196,0.50,null,10205],
+      [196,'에브이',['psychic'],65,65,60,130,95,110,null,null,0.22,null,null],
+      [143,'잠만보',['normal'],160,110,65,65,110,30,null,null,0.18,null,10206],
+      [147,'미뇽',['dragon'],41,64,45,50,50,50,28,149,0.35,null,null],
+      [149,'망나뇽',['dragon','flying'],91,134,95,100,100,80,null,null,0.14,null,null],
+      [169,'크로뱃',['poison','flying'],85,90,80,70,80,130,null,null,0.25,null,null],
+      [181,'전룡',['electric'],90,75,85,115,90,55,null,null,0.24,{art:10045,name:'메가전룡',types:['electric','dragon'],atkB:20,defB:20,spAtkB:50,spDefB:20,spdB:-10},null],
+      [208,'강철톤',['steel','ground'],75,85,200,55,65,30,null,null,0.20,{art:10072,name:'메가강철톤',atkB:40,defB:30,spAtkB:0,spDefB:30,spdB:0},null],
+      [212,'핫삼',['bug','steel'],70,130,100,55,80,65,null,null,0.20,{art:10046,name:'메가핫삼',atkB:20,defB:40,spAtkB:10,spDefB:20,spdB:10},null],
+      [214,'헤라크로스',['bug','fighting'],80,125,75,40,95,85,null,null,0.22,{art:10047,name:'메가헤라크로스',atkB:60,defB:40,spAtkB:0,spDefB:10,spdB:-10},null],
+      [221,'메꾸리',['ice','ground'],100,100,80,70,60,50,null,null,0.25,null,null],
+      [230,'킹드라',['water','dragon'],75,95,95,95,95,85,null,null,0.20,null,null],
+      [241,'밀탱크',['normal'],95,80,105,40,70,100,null,null,0.25,null,null],
+      [246,'애버라스',['rock','ground'],50,64,50,45,50,41,28,248,0.35,null,null],
+      [248,'마기라스',['rock','dark'],100,134,110,95,100,61,null,null,0.14,{art:10049,name:'메가마기라스',atkB:30,defB:40,spAtkB:0,spDefB:20,spdB:10},null],
+      [280,'랄토스',['psychic','fairy'],28,25,25,45,35,40,22,282,0.50,null,null],
+      [282,'가디안',['psychic','fairy'],68,65,65,125,115,80,null,null,0.20,{art:10051,name:'메가가디안',atkB:20,defB:0,spAtkB:40,spDefB:20,spdB:20},null],
+      [289,'게을킹',['normal'],150,160,100,95,65,100,null,null,0.18,null,null],
+      [297,'하리뭉',['fighting'],144,120,60,40,60,50,null,null,0.22,null,null],
+      [306,'보스로라',['steel','rock'],70,110,180,60,60,50,null,null,0.20,{art:10053,name:'메가보스로라',types:['steel'],atkB:30,defB:50,spAtkB:0,spDefB:20,spdB:0},null],
+      [310,'썬더볼트',['electric'],70,75,60,105,60,105,null,null,0.25,{art:10055,name:'메가썬더볼트',atkB:0,defB:20,spAtkB:30,spDefB:20,spdB:30},null],
+      [324,'코터스',['fire'],70,85,140,85,70,20,null,null,0.26,null,null],
+      [334,'파비코리',['dragon','flying'],75,70,90,70,105,80,null,null,0.24,{art:10067,name:'메가파비코리',types:['dragon','fairy'],atkB:40,defB:20,spAtkB:40,spDefB:0,spdB:0},null],
+      [338,'솔록',['rock','psychic'],90,55,65,95,85,70,null,null,0.25,null,null],
+      [350,'밀로틱',['water'],95,60,79,100,125,81,null,null,0.18,null,null],
+      [373,'보만다',['dragon','flying'],95,135,80,110,80,100,null,null,0.14,{art:10089,name:'메가보만다',atkB:10,defB:50,spAtkB:10,spDefB:10,spdB:20},null],
+      [376,'메타그로스',['steel','psychic'],80,135,130,95,90,70,null,null,0.14,{art:10076,name:'메가메타그로스',atkB:10,defB:20,spAtkB:10,spDefB:20,spdB:40},null],
+      [443,'딥상어동',['dragon','ground'],58,70,45,40,45,42,28,445,0.32,null,null],
+      [445,'한카리아스',['dragon','ground'],108,130,95,80,85,102,null,null,0.14,{art:10058,name:'메가한카리아스',atkB:40,defB:20,spAtkB:40,spDefB:10,spdB:-10},null],
+      [447,'리오르',['fighting'],40,70,40,35,40,60,22,448,0.45,null,null],
+      [448,'루카리오',['fighting','steel'],70,110,70,115,70,90,null,null,0.18,{art:10059,name:'메가루카리오',atkB:35,defB:18,spAtkB:25,spDefB:0,spdB:22},null],
+      [150,'뮤츠',['psychic'],106,110,90,154,90,130,null,null,0.06,{art:10044,name:'메가뮤츠Y',atkB:40,defB:-20,spAtkB:40,spDefB:30,spdB:10},null],
+      [249,'루기아',['psychic','flying'],106,90,130,90,154,110,null,null,0.06,null,null],
+      [384,'레쿠쟈',['dragon','flying'],105,150,90,150,90,95,null,null,0.06,{art:10079,name:'메가레쿠쟈',atkB:30,defB:10,spAtkB:30,spDefB:10,spdB:20},null]
     ];
 
     const SPECIES = {};
     SPECIES_RAW.forEach(r => {
       SPECIES[r[0]] = {
-        dex: r[0], name: r[1], types: r[2], bHp: r[3], bAtk: r[4], bDef: r[5], bSpd: r[6],
-        evoLv: r[7], evoTo: r[8], catchRate: r[9], mega: r[10], gmax: r[11] ? { art: r[11], name: `거다이맥스 ${r[1]}` } : null
+        dex: r[0], name: r[1], types: r[2],
+        bHp: r[3], bAtk: r[4], bDef: r[5], bSpAtk: r[6], bSpDef: r[7], bSpd: r[8],
+        evoLv: r[9], evoTo: r[10], catchRate: r[11], mega: r[12],
+        gmax: r[13] ? { art: r[13], name: `거다이맥스 ${r[1]}` } : null
       };
     });
 
@@ -1024,6 +1137,8 @@
       if (!p.keyItems) p.keyItems = { megaRing: false, dynamaxBand: false, shinyCharm: false };
       if (!p.badges) p.badges = [];
       if (!p.defeatedNpcs) p.defeatedNpcs = [];
+      if (Array.isArray(p.party)) p.party.forEach(ensurePokemonStats);
+      if (Array.isArray(p.box)) p.box.forEach(ensurePokemonStats);
     }
 
     function createDefaultPlayerData(userId, nickname, gender = 'boy') {
@@ -1095,7 +1210,7 @@
       if (!playerData) return;
       saveCurrentPlayer();
       try {
-        const payload = { version: '8.0', exportedAt: new Date().toISOString(), account: playerData };
+        const payload = { version: '8.5', exportedAt: new Date().toISOString(), account: playerData };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -1160,14 +1275,34 @@
       const src = getArtUrl(artId, !!mon.shiny), fb = getArtUrl(artId, false);
       return `<img src="${src}" onerror="this.onerror=null;this.src='${fb}'" class="w-full h-full poke-sprite-img ${isBack ? '-scale-x-100' : ''} ${mon.shiny ? 'shiny-aura' : ''}" alt="${sp.name}" />`;
     }
-    function calcStats(dex, level) {
+    function calcStats(dex, level, natureName = '성실') {
       const sp = SPECIES[dex] || SPECIES[25];
+      const nat = getNatureObj(natureName);
+      const calcOther = (base, key) => {
+        const raw = Math.floor(((2 * base * level) / 100) + 5);
+        const mult = nat.up === key ? 1.1 : (nat.down === key ? 0.9 : 1.0);
+        return Math.max(1, Math.floor(raw * mult));
+      };
       return {
         maxHp: Math.floor(((2 * sp.bHp * level) / 100) + level + 10),
-        atk: Math.floor(((2 * sp.bAtk * level) / 100) + 5),
-        def: Math.floor(((2 * sp.bDef * level) / 100) + 5),
-        spd: Math.floor(((2 * sp.bSpd * level) / 100) + 5)
+        atk: calcOther(sp.bAtk, 'atk'),
+        def: calcOther(sp.bDef, 'def'),
+        spAtk: calcOther(sp.bSpAtk, 'spAtk'),
+        spDef: calcOther(sp.bSpDef, 'spDef'),
+        spd: calcOther(sp.bSpd, 'spd')
       };
+    }
+    function ensurePokemonStats(m) {
+      if (!m) return m;
+      if (!m.nature || !NATURES.some(n => n.name === m.nature)) m.nature = getRandomNature();
+      if (m.spAtk === undefined || m.spDef === undefined) {
+        const st = calcStats(m.dex, m.level || 5, m.nature);
+        const ratio = m.maxHp ? (m.hp / m.maxHp) : 1;
+        m.maxHp = st.maxHp;
+        m.hp = Math.min(m.maxHp, Math.max(0, Math.round(m.maxHp * ratio)));
+        m.atk = st.atk; m.def = st.def; m.spAtk = st.spAtk; m.spDef = st.spDef; m.spd = st.spd;
+      }
+      return m;
     }
     function buildMovesForLevel(dex, level) {
       const sp = SPECIES[dex] || SPECIES[25], pool = [];
@@ -1182,11 +1317,12 @@
     function createPokemonInstance(dex, level, shinyMode = false, pokeGender = null) {
       const odds = (playerData?.keyItems?.shinyCharm) ? SHINY_CHARM_ODDS : SHINY_BASE_ODDS;
       const isShiny = shinyMode === 'roll' ? (Math.random() < odds) : !!shinyMode;
-      const st = calcStats(dex, level);
+      const nature = getRandomNature();
+      const st = calcStats(dex, level, nature);
       const gender = pokeGender || (Math.random() < 0.5 ? '♂' : '♀');
       return {
-        uid: `${dex}-${Date.now()}-${Math.floor(Math.random() * 10000)}`, dex, level, gender,
-        hp: st.maxHp, maxHp: st.maxHp, atk: st.atk, def: st.def, spd: st.spd,
+        uid: `${dex}-${Date.now()}-${Math.floor(Math.random() * 10000)}`, dex, level, gender, nature,
+        hp: st.maxHp, maxHp: st.maxHp, atk: st.atk, def: st.def, spAtk: st.spAtk, spDef: st.spDef, spd: st.spd,
         exp: 0, expNext: level * level * 8, moves: buildMovesForLevel(dex, level),
         shiny: isShiny, isMega: false, isGmax: false, gmaxTurns: 0
       };
@@ -1220,7 +1356,7 @@
       ws.classList.remove('hidden'); ws.classList.add('flex');
       syncPlayerVisualPos();
       renderWorldQuickParty(); startWorldLoop(); syncWorldBgm();
-      showWorldDialog('오박사', `${starter.shiny ? '오잉?! 색이 다른 ✨이로치 ' : ''}${SPECIES[dex].name}(${chosenGender})(을)를 골랐구나! 포켓몬 센터와 프렌들리숍은 건물 문으로 들어가서 이용할 수 있단다!`);
+      showWorldDialog('오박사', `${starter.shiny ? '오잉?! 색이 다른 ✨이로치 ' : ''}${SPECIES[dex].name}(${chosenGender} · ${starter.nature} 성격)(을)를 골랐구나! 포켓몬 센터와 프렌들리숍은 건물 문으로 들어가서 이용할 수 있단다!`);
     }
 
     function renderStarterSelector() {
@@ -2637,9 +2773,11 @@
     function healPartyFull() {
       if (!playerData) return;
       playerData.party.forEach(m => {
+        ensurePokemonStats(m);
         m.isMega = false; m.isGmax = false; m.gmaxTurns = 0;
-        const st = calcStats(m.dex, m.level);
-        m.maxHp = st.maxHp; m.atk = st.atk; m.def = st.def; m.spd = st.spd; m.hp = m.maxHp;
+        const st = calcStats(m.dex, m.level, m.nature);
+        m.maxHp = st.maxHp; m.atk = st.atk; m.def = st.def; m.spAtk = st.spAtk; m.spDef = st.spDef; m.spd = st.spd;
+        m.hp = m.maxHp;
         m.moves.forEach(mv => mv.currentPp = mv.pp);
       });
       SoundFX.heal(); saveCurrentPlayer(); renderWorldQuickParty();
@@ -2731,20 +2869,39 @@
               <p class="text-[11px] text-slate-400 mt-0.5">${reg.desc}</p>
             </div>
             <div>
-              ${!unlocked
-                ? `<span class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-400 text-xs font-bold">🔒 이전 지방 챔피언 리그 클리어 필요</span>`
-                : isCurrent
-                  ? `<span class="px-3 py-1.5 rounded-xl bg-emerald-600/30 border border-emerald-400/50 text-emerald-200 text-xs font-bold">배지 ${myBadges.length}/8개</span>`
-                  : `<button data-travel="${rid}" class="btn-3d px-3.5 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white text-xs font-extrabold">🚢 ${reg.name}으로 이동</button>`
+              ${isCurrent
+                ? `<span class="px-3 py-1.5 rounded-xl bg-slate-800 text-sky-300 text-xs font-extrabold">모험 진행 중</span>`
+                : unlocked
+                  ? `<button data-travel="${rid}" class="btn-3d px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white text-xs font-extrabold">🚢 이동하기</button>`
+                  : `<span class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-500 text-xs font-bold">🔒 ${REGIONS[rid - 1].short} 챔피언 리그 제패 시 해금</span>`
               }
             </div>
           </div>
-          <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-800/80">${badgePills}</div>`;
-        const tBtn = card.querySelector('[data-travel]');
-        if (tBtn) tBtn.onclick = () => travelToRegion(rid);
+          <div class="text-[11px] font-bold text-slate-300 mb-1.5">획득 배지 (${myBadges.length}/8) • 챔피언 리그: ${myBadges.length >= 8 ? '<span class="text-amber-300">도전 가능!</span>' : '<span class="text-slate-500">배지 8개 필요</span>'}</div>
+          <div class="flex flex-wrap gap-1.5">${badgePills}</div>`;
+        card.querySelector('[data-travel]')?.addEventListener('click', () => travelToRegion(rid));
         body.appendChild(card);
       });
       document.getElementById('modal-regions').classList.remove('hidden');
+    }
+
+    function renderNatureAndStatsHtml(m) {
+      ensurePokemonStats(m);
+      const nat = getNatureObj(m.nature);
+      const natBadge = nat.up
+        ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-500/20 border border-indigo-400/40 text-indigo-200">성격: ${nat.name} (<span class="text-rose-300">${STAT_LABELS[nat.up]}↑</span> <span class="text-sky-300">${STAT_LABELS[nat.down]}↓</span>)</span>`
+        : `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300">성격: ${nat.name} (보정 없음)</span>`;
+      const statColor = (k) => nat.up === k ? 'text-rose-300 font-black' : (nat.down === k ? 'text-sky-300 font-bold' : 'text-slate-200 font-bold');
+      return `
+        <div class="mt-1">${natBadge}</div>
+        <div class="grid grid-cols-3 gap-x-2 gap-y-0.5 mt-1.5 text-[10px] bg-slate-900/90 rounded-lg px-2 py-1.5 border border-slate-800">
+          <div class="text-emerald-300 font-bold">HP <span class="text-white">${m.hp}/${m.maxHp}</span></div>
+          <div class="${statColor('atk')}">공격 <span>${m.atk}</span></div>
+          <div class="${statColor('def')}">방어 <span>${m.def}</span></div>
+          <div class="${statColor('spAtk')}">특공 <span>${m.spAtk}</span></div>
+          <div class="${statColor('spDef')}">특방 <span>${m.spDef}</span></div>
+          <div class="${statColor('spd')}">스피드 <span>${m.spd}</span></div>
+        </div>`;
     }
 
     function openPartyModal() {
@@ -2753,11 +2910,11 @@
       playerData.party.forEach((m, idx) => {
         const sp = SPECIES[m.dex];
         const card = document.createElement('div');
-        card.className = 'flex items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-2xl p-2.5';
-        card.innerHTML = `<div class="flex items-center gap-2"><img src="${getArtUrl(m.dex, m.shiny)}" class="w-11 h-11 object-contain" />
-          <div><div class="font-game text-sm text-white">${m.shiny ? '✨' : ''}${sp.name}${m.gender || ''} <span class="text-amber-300 text-xs">Lv.${m.level}</span></div>
-          <div class="text-[11px] text-slate-400">HP ${m.hp}/${m.maxHp} • ATK ${m.atk}</div></div></div>
-          <div class="flex flex-col gap-1">
+        card.className = 'flex items-start justify-between gap-2 bg-slate-950 border border-slate-800 rounded-2xl p-2.5';
+        card.innerHTML = `<div class="flex items-start gap-2 flex-1 min-w-0"><img src="${getArtUrl(m.dex, m.shiny)}" class="w-12 h-12 object-contain flex-shrink-0 mt-1" />
+          <div class="flex-1 min-w-0"><div class="font-game text-sm text-white">${m.shiny ? '✨' : ''}${sp.name}${m.gender || ''} <span class="text-amber-300 text-xs">Lv.${m.level}</span></div>
+          ${renderNatureAndStatsHtml(m)}</div></div>
+          <div class="flex flex-col gap-1 flex-shrink-0">
             ${idx > 0 ? `<button data-lead="${idx}" class="px-2 py-0.5 rounded bg-sky-600 text-white text-[10px] font-bold">선두</button>` : '<span class="text-[10px] text-amber-300 font-bold text-center">선두</span>'}
             ${playerData.party.length > 1 ? `<button data-box="${idx}" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-bold">박스로</button>` : ''}
           </div>`;
@@ -2767,10 +2924,11 @@
       });
       if (!playerData.box.length) bList.innerHTML = '<div class="col-span-full text-xs text-slate-500 py-4 text-center">PC 박스가 비어 있습니다.</div>';
       playerData.box.forEach((m, idx) => {
+        ensurePokemonStats(m);
         const sp = SPECIES[m.dex];
         const card = document.createElement('div');
         card.className = 'flex items-center justify-between gap-1.5 bg-slate-950 border border-slate-800 rounded-xl p-2';
-        card.innerHTML = `<div class="flex items-center gap-1.5 min-w-0"><img src="${getArtUrl(m.dex, m.shiny)}" class="w-9 h-9 object-contain" /><div class="truncate"><div class="font-game text-xs text-white truncate">${m.shiny ? '✨' : ''}${sp.name}${m.gender || ''}</div><div class="text-[10px] text-amber-300">Lv.${m.level}</div></div></div>
+        card.innerHTML = `<div class="flex items-center gap-1.5 min-w-0"><img src="${getArtUrl(m.dex, m.shiny)}" class="w-9 h-9 object-contain" /><div class="truncate"><div class="font-game text-xs text-white truncate">${m.shiny ? '✨' : ''}${sp.name}${m.gender || ''}</div><div class="text-[10px] text-amber-300">Lv.${m.level} • <span class="text-indigo-300">${m.nature}</span></div></div></div>
           <button ${playerData.party.length >= 6 ? 'disabled' : ''} class="px-2 py-1 rounded bg-emerald-600 disabled:opacity-40 text-white text-[10px] font-bold">파티로</button>`;
         card.querySelector('button').onclick = () => { if (playerData.party.length >= 6) return; const [pk] = playerData.box.splice(idx, 1); playerData.party.push(pk); saveCurrentPlayer(); renderWorldQuickParty(); openPartyModal(); };
         bList.appendChild(card);
@@ -2907,8 +3065,8 @@
     function startOnlineBattle() {
       if (!playerData.party.some(m => m.hp > 0)) healPartyFull();
       battle.active = true; battle.mode = 'online'; battle.npcData = null; battle.turn = 1; battle.busy = false;
-      battle.myTeam = JSON.parse(JSON.stringify(playerData.party));
-      battle.oppTeam = JSON.parse(JSON.stringify(net.oppParty));
+      battle.myTeam = JSON.parse(JSON.stringify(playerData.party)).map(ensurePokemonStats);
+      battle.oppTeam = JSON.parse(JSON.stringify(net.oppParty)).map(ensurePokemonStats);
       battle.myIdx = Math.max(0, battle.myTeam.findIndex(m => m.hp > 0));
       battle.oppIdx = Math.max(0, battle.oppTeam.findIndex(m => m.hp > 0));
       battle.myGimmickUsed = false; battle.oppGimmickUsed = false;
@@ -2984,10 +3142,15 @@
           const mPow = isGmaxMove ? Math.max(130, mv.power + 35) : mv.power;
           const curPp = mv.currentPp ?? mv.pp;
           const outOfPp = !mv.isStruggle && curPp <= 0;
+          const catBadge = mv.kind === 'heal'
+            ? '<span class="text-[9px] font-bold px-1 py-0.5 rounded bg-emerald-900/80 text-emerald-300">변화</span>'
+            : mv.cat === 'spc'
+              ? '<span class="text-[9px] font-bold px-1 py-0.5 rounded bg-indigo-900/80 text-indigo-300">특수</span>'
+              : '<span class="text-[9px] font-bold px-1 py-0.5 rounded bg-amber-900/80 text-amber-300">물리</span>';
           const btn = document.createElement('button');
           btn.disabled = outOfPp;
           btn.className = `btn-3d p-2.5 rounded-xl border ${TYPE_INFO[mv.type].border} bg-slate-900 hover:bg-slate-800 text-left`;
-          btn.innerHTML = `<div class="flex items-center justify-between"><span class="text-[10px] font-black px-1.5 py-0.5 rounded ${TYPE_INFO[mv.type].bg} ${TYPE_INFO[mv.type].text}">${TYPE_INFO[mv.type].name}</span><span class="text-[10px] text-slate-300 font-bold">PP ${curPp}/${mv.pp} • 위력 ${mv.kind === 'heal' ? '회복' : mPow}</span></div>
+          btn.innerHTML = `<div class="flex items-center justify-between gap-1"><div class="flex items-center gap-1"><span class="text-[10px] font-black px-1.5 py-0.5 rounded ${TYPE_INFO[mv.type].bg} ${TYPE_INFO[mv.type].text}">${TYPE_INFO[mv.type].name}</span>${catBadge}</div><span class="text-[10px] text-slate-300 font-bold">PP ${curPp}/${mv.pp} • ${mv.kind === 'heal' ? '회복' : `위력 ${mPow}`}</span></div>
             <div class="font-game text-sm text-white mt-1">${mName}</div>`;
           btn.onclick = () => submitPlayerAction({ type: 'move', idx: mv.isStruggle ? -1 : i });
           grid.appendChild(btn);
@@ -3099,7 +3262,7 @@
           if (shakes === 3) {
             ballEl.classList.add('hidden');
             SoundFX.catchSuccess();
-            addBattleLog(`딸깍! 신난다! ${sp.name}(${opp.gender})(을)를 잡았다!`);
+            addBattleLog(`딸깍! 신난다! ${sp.name}(${opp.gender} · ${opp.nature})(을)를 잡았다!`);
             if (!playerData.caughtDex.includes(opp.dex)) playerData.caughtDex.push(opp.dex);
             if (playerData.party.length < 6) { playerData.party.push(opp); addBattleLog(`${sp.name}(이)가 파티에 합류했다!`); }
             else { playerData.box.push(opp); addBattleLog(`파티가 가득 차서 PC 박스로 전송되었다!`); }
@@ -3199,7 +3362,11 @@
       if (act.type === 'mega' && atkSp.mega) {
         if (isP1) battle.myGimmickUsed = true; else battle.oppGimmickUsed = true;
         atkMon.isMega = true;
-        atkMon.atk += atkSp.mega.atkB; atkMon.def += atkSp.mega.defB; atkMon.spd += atkSp.mega.spdB;
+        atkMon.atk = Math.max(1, atkMon.atk + (atkSp.mega.atkB || 0));
+        atkMon.def = Math.max(1, atkMon.def + (atkSp.mega.defB || 0));
+        atkMon.spAtk = Math.max(1, atkMon.spAtk + (atkSp.mega.spAtkB || 0));
+        atkMon.spDef = Math.max(1, atkMon.spDef + (atkSp.mega.spDefB || 0));
+        atkMon.spd = Math.max(1, atkMon.spd + (atkSp.mega.spdB || 0));
         SoundFX.mega();
         showBattleCutin(`${atkSp.mega.name} 진화!!`, 'MEGA EVOLUTION', 'from-fuchsia-700 via-purple-600 to-sky-600');
         addBattleLog(`${atkSp.name}(이)가 ${atkSp.mega.name}(으)로 메가진화했다!`);
@@ -3256,7 +3423,10 @@
         const stab = (!isStruggle && atkTypes.includes(mv.type)) ? 1.5 : 1.0;
         const crit = bRand() < (1 / 24);
         const rand = 0.85 + bRand() * 0.15;
-        const base = (((2 * atkMon.level) / 5 + 2) * mPow * (atkMon.atk / Math.max(1, defMon.def))) / 50 + 2;
+        const isSpecial = mv.cat === 'spc' && !isStruggle;
+        const offStat = isSpecial ? atkMon.spAtk : atkMon.atk;
+        const defStat = isSpecial ? defMon.spDef : defMon.def;
+        const base = (((2 * atkMon.level) / 5 + 2) * mPow * (offStat / Math.max(1, defStat))) / 50 + 2;
         const dmg = Math.max(1, Math.floor(base * stab * eff * (crit ? 1.5 : 1) * rand));
 
         defMon.hp = Math.max(0, defMon.hp - dmg);
@@ -3300,8 +3470,10 @@
         winnerMon.level++;
         winnerMon.expNext = winnerMon.level * winnerMon.level * 8;
         const oldMax = winnerMon.maxHp;
-        const st = calcStats(winnerMon.dex, winnerMon.level);
-        winnerMon.maxHp = st.maxHp; winnerMon.atk = st.atk; winnerMon.def = st.def; winnerMon.spd = st.spd;
+        ensurePokemonStats(winnerMon);
+        const st = calcStats(winnerMon.dex, winnerMon.level, winnerMon.nature);
+        winnerMon.maxHp = st.maxHp; winnerMon.atk = st.atk; winnerMon.def = st.def;
+        winnerMon.spAtk = st.spAtk; winnerMon.spDef = st.spDef; winnerMon.spd = st.spd;
         winnerMon.hp = Math.min(winnerMon.maxHp, winnerMon.hp + (winnerMon.maxHp - oldMax));
         winnerMon.moves = buildMovesForLevel(winnerMon.dex, winnerMon.level);
         SoundFX.levelUp(); floatBattleText('p1', `LEVEL UP! Lv.${winnerMon.level}`, 'text-sky-300');
@@ -3312,8 +3484,10 @@
         if (sp.evoLv && winnerMon.level >= sp.evoLv && sp.evoTo && SPECIES[sp.evoTo]) {
           const oldName = sp.name;
           winnerMon.dex = sp.evoTo;
-          const eSt = calcStats(winnerMon.dex, winnerMon.level);
-          winnerMon.maxHp = eSt.maxHp; winnerMon.atk = eSt.atk; winnerMon.def = eSt.def; winnerMon.spd = eSt.spd; winnerMon.hp = winnerMon.maxHp;
+          const eSt = calcStats(winnerMon.dex, winnerMon.level, winnerMon.nature);
+          winnerMon.maxHp = eSt.maxHp; winnerMon.atk = eSt.atk; winnerMon.def = eSt.def;
+          winnerMon.spAtk = eSt.spAtk; winnerMon.spDef = eSt.spDef; winnerMon.spd = eSt.spd;
+          winnerMon.hp = winnerMon.maxHp;
           winnerMon.moves = buildMovesForLevel(winnerMon.dex, winnerMon.level);
           if (!playerData.caughtDex.includes(winnerMon.dex)) playerData.caughtDex.push(winnerMon.dex);
           SoundFX.mega();
