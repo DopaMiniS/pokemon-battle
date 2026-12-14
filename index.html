@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>포켓몬스터 어드벤처 &amp; 온라인 아레나 v6.5</title>
+  <title>포켓몬스터 어드벤처 &amp; 온라인 아레나 v6.6</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -99,9 +99,9 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="font-game text-base sm:text-lg text-white leading-none">포켓몬 어드벤처 PRO</h1>
-            <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-gradient-to-r from-amber-300 via-rose-400 to-sky-400 text-slate-950">v6.5 본가 RPG</span>
+            <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-gradient-to-r from-amber-300 via-rose-400 to-sky-400 text-slate-950">v6.6 본가 RPG</span>
           </div>
-          <p id="header-user-sub" class="text-[11px] text-slate-400">로그인하여 모험을 시작하세요</p>
+          <p id="header-user-sub" class="text-[11px] text-slate-400">닉네임을 입력해 모험을 시작하세요</p>
         </div>
       </div>
 
@@ -126,56 +126,32 @@
 
     <!-- ================= 1. 로그인 & 닉네임 설정 화면 ================= -->
     <section id="screen-login" class="p-6 sm:p-10 flex flex-col items-center justify-center gap-6 min-h-[560px]">
-      <div class="text-center space-y-2">
-        <div class="inline-block px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/40 text-sky-300 text-xs font-extrabold">
-          관동 → 성도 → 호연 3개 지방 • 24개 체육관 • 3대 챔피언 리그 • 본가 공식 사양
-        </div>
+      <div class="text-center">
         <h2 class="font-impact text-3xl sm:text-5xl text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-white to-sky-300">
           포켓몬 어드벤처 온라인
         </h2>
-        <p class="text-xs sm:text-sm text-slate-400">
-          각 지방의 체육관 관장 8명을 이기고 챔피언 리그를 제패해 다음 지방으로 떠나세요!
-        </p>
       </div>
 
       <div class="w-full max-w-md bg-slate-900/90 border-2 border-slate-700/80 rounded-3xl p-6 shadow-2xl space-y-4">
         <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800">
-          <button id="tab-login-new" class="flex-1 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-sky-500 text-slate-950 transition">✨ 새 트레이너 등록</button>
-          <button id="tab-login-load" class="flex-1 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition">🔑 기존 계정 로그인</button>
+          <button id="tab-login-new" class="flex-1 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-sky-500 text-slate-950 transition">✨ 새 모험 시작</button>
+          <button id="tab-login-load" class="flex-1 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition">💾 리포트 이어하기</button>
         </div>
 
         <div id="form-register" class="space-y-3">
           <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">트레이너 닉네임 (게임에 표시될 이름)</label>
+            <label class="block text-xs font-bold text-slate-300 mb-1">트레이너 닉네임</label>
             <input id="reg-nickname" type="text" maxlength="12" placeholder="예: 지우, 레드, 피카츄마스터" class="w-full bg-slate-950 border-2 border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">트레이너 ID (영문/숫자 3~10자 • 중복 불가)</label>
-            <div class="flex gap-2">
-              <input id="reg-userid" type="text" maxlength="10" placeholder="예: RED01" class="flex-1 bg-slate-950 border-2 border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase text-amber-300 outline-none" />
-              <button id="btn-check-id" type="button" class="btn-3d px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-sky-400/50 text-sky-300 text-xs font-extrabold whitespace-nowrap">🔍 중복 확인</button>
-            </div>
-            <p id="reg-id-status" class="hidden text-[11px] font-bold mt-1.5 px-1"></p>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">비밀번호 (PIN 4자리 이상)</label>
-            <input id="reg-pin" type="password" maxlength="8" placeholder="예: 1234" class="w-full bg-slate-950 border-2 border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white outline-none" />
+            <p class="text-[11px] text-slate-400 mt-1.5">모험을 시작하면 서버 검증을 거쳐 나만의 고유 트레이너 코드가 자동 발급됩니다.</p>
           </div>
           <button id="btn-register-submit" class="w-full btn-3d py-3 rounded-2xl bg-gradient-to-r from-sky-400 to-indigo-600 text-white font-game text-lg mt-1">
-            🚀 트레이너 등록하고 모험 시작!
+            🚀 모험 시작하기!
           </button>
         </div>
 
         <div id="form-login" class="hidden space-y-3">
-          <div id="saved-accounts-list" class="space-y-1.5 max-h-36 overflow-y-auto custom-scroll"></div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <input id="login-userid" type="text" maxlength="10" placeholder="트레이너 ID" class="bg-slate-950 border-2 border-slate-700 focus:border-sky-400 rounded-xl px-3 py-2 text-sm font-mono uppercase text-amber-300 outline-none" />
-            <input id="login-pin" type="password" maxlength="8" placeholder="비밀번호" class="bg-slate-950 border-2 border-slate-700 focus:border-sky-400 rounded-xl px-3 py-2 text-sm font-mono text-white outline-none" />
-          </div>
-          <button id="btn-login-submit" class="w-full btn-3d py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-game text-lg">
-            🔓 로그인하여 이어하기
-          </button>
-          <div class="pt-1 border-t border-slate-800 flex items-center justify-center">
+          <div id="saved-accounts-list" class="space-y-2 max-h-56 overflow-y-auto custom-scroll"></div>
+          <div class="pt-2 border-t border-slate-800 flex items-center justify-center">
             <button id="btn-import-save-login" type="button" class="text-[11px] font-bold text-sky-300 hover:text-sky-200 underline underline-offset-2">
               📥 다른 PC 백업 파일(.json) 불러오기
             </button>
@@ -430,7 +406,7 @@
       </div>
 
       <div class="flex gap-2">
-        <input id="input-add-friend" type="text" maxlength="10" placeholder="친구의 트레이너 ID 입력 (예: RED01)" class="flex-1 bg-slate-950 border-2 border-slate-700 focus:border-indigo-400 rounded-xl px-3 py-2 text-sm font-mono uppercase text-white outline-none" />
+        <input id="input-add-friend" type="text" maxlength="12" placeholder="친구의 트레이너 코드 입력 (예: A7K2-9M4Q)" class="flex-1 bg-slate-950 border-2 border-slate-700 focus:border-indigo-400 rounded-xl px-3 py-2 text-sm font-mono uppercase text-white outline-none" />
         <button id="btn-add-friend" class="btn-3d px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">+ 친구 추가</button>
       </div>
       <p id="friend-msg" class="hidden text-xs font-bold text-emerald-300 bg-emerald-950/50 border border-emerald-500/30 rounded-xl px-3 py-1.5"></p>
@@ -863,44 +839,17 @@
     };
 
     /* =========================================================================
-       4. 계정 저장·마이그레이션, 세션 잠금, 포켓몬 생성 & 공식 스프라이트 유틸
+       4. 계정 저장·마이그레이션, 포켓몬 생성 & 공식 스프라이트 유틸
        ========================================================================= */
     const ACCOUNTS_KEY = 'pkm_adv_accounts_v5';
     const KNOWN_IDS_KEY = 'pkm_adv_known_ids_v5';
     let currentUserId = null;
     let playerData = null;
 
-    let sessionChannel = null;
-    try {
-      if (typeof BroadcastChannel !== 'undefined') {
-        sessionChannel = new BroadcastChannel('pkm_adv_session_lock_v5');
-        sessionChannel.onmessage = (ev) => {
-          if (ev.data && ev.data.type === 'ping' && currentUserId && ev.data.uid === currentUserId) {
-            sessionChannel.postMessage({ type: 'pong', uid: currentUserId });
-          }
-        };
-      }
-    } catch (e) {}
-
-    function checkSamePcDuplicateTab(uid) {
-      if (!sessionChannel) return Promise.resolve(false);
-      return new Promise((resolve) => {
-        let found = false;
-        const onMsg = (ev) => {
-          if (ev.data && ev.data.type === 'pong' && ev.data.uid === uid) {
-            found = true; sessionChannel.removeEventListener('message', onMsg); resolve(true);
-          }
-        };
-        sessionChannel.addEventListener('message', onMsg);
-        try { sessionChannel.postMessage({ type: 'ping', uid }); } catch (e) {}
-        setTimeout(() => { sessionChannel.removeEventListener('message', onMsg); if (!found) resolve(false); }, 250);
-      });
-    }
-
     function loadAllAccounts() { try { return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '{}'); } catch { return {}; } }
     function loadKnownGlobalIds() { try { return new Set(JSON.parse(localStorage.getItem(KNOWN_IDS_KEY) || '[]')); } catch { return new Set(); } }
     function recordKnownGlobalIds(ids) {
-      try { const set = loadKnownGlobalIds(); ids.forEach(id => { if (id) set.add(String(id).toUpperCase()); }); localStorage.setItem(KNOWN_IDS_KEY, JSON.stringify([...set].slice(0, 300))); } catch {}
+      try { const set = loadKnownGlobalIds(); ids.forEach(id => { if (id) set.add(String(id).toUpperCase()); }); localStorage.setItem(KNOWN_IDS_KEY, JSON.stringify([...set].slice(0, 500))); } catch {}
     }
 
     function ensureRegionData(p) {
@@ -913,14 +862,27 @@
       if (!p.badges) p.badges = [];
     }
 
-    function createDefaultPlayerData(userId, nickname, pin) {
+    function createDefaultPlayerData(userId, nickname) {
       return {
-        userId, nickname, pin, money: 2000, badges: [], defeatedNpcs: [], starterChosen: false,
+        userId, nickname, money: 2000, badges: [], defeatedNpcs: [], starterChosen: false,
         currentRegion: 1, unlockedRegions: [1], regionBadges: { 1: [], 2: [], 3: [] }, regionLeagueCleared: { 1: false, 2: false, 3: false },
         x: 5, y: 18, dir: 'down', party: [], box: [], caughtDex: [], friends: [],
         bag: { pokeball: 10, greatball: 2, ultraball: 0, potion: 5, superPotion: 1 },
         keyItems: { megaRing: false, dynamaxBand: false, shinyCharm: false }
       };
+    }
+
+    function copyTextSafe(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      } catch (e) {}
     }
 
     function saveCurrentPlayer() {
@@ -993,7 +955,7 @@
         try {
           const parsed = JSON.parse(reader.result);
           const acc = parsed.account || parsed;
-          if (!acc || !acc.userId || !acc.pin || !Array.isArray(acc.party)) {
+          if (!acc || !acc.userId || !Array.isArray(acc.party)) {
             throw new Error('올바른 포켓몬 어드벤처 세이브 파일이 아닙니다.');
           }
           ensureRegionData(acc);
@@ -1003,8 +965,7 @@
           recordKnownGlobalIds([acc.userId]);
           if (fromLogin) {
             renderSavedAccounts();
-            document.getElementById('login-userid').value = acc.userId;
-            showLoginInfo(`✅ [${acc.nickname} #${acc.userId}] 백업 데이터를 불러왔습니다! 비밀번호를 입력해 로그인하세요.`);
+            showLoginInfo(`✅ [${acc.nickname} #${acc.userId}] 백업 데이터를 불러왔습니다! 목록에서 클릭해 이어하세요.`);
           } else {
             if (acc.userId === currentUserId) {
               playerData = acc;
@@ -1121,6 +1082,170 @@
         btn.onclick = () => pickStarterPokemon(dex);
         gridEl.appendChild(btn);
       });
+    }
+
+    /* =========================================================================
+       5. 자동 고유 트레이너 코드 발급(서버 검증) & 실시간 친구 P2P 네트워크 엔진
+       ========================================================================= */
+    const PEER_PREFIX = 'PKMADV-V6-';
+    const net = {
+      peer: null, conns: {}, friendOnline: {}, activeBattleConn: null,
+      incomingInvite: null, role: 'p1', oppName: '', oppParty: [],
+      turnSeed: 1, turnActions: {}, resolvedTurn: 0
+    };
+
+    let rngState = 1234567;
+    function seedRng(s) { rngState = (s >>> 0) || 1; }
+    function bRand() {
+      if (battle.mode !== 'online') return Math.random();
+      rngState = (rngState * 1664525 + 1013904223) >>> 0;
+      return rngState / 4294967296;
+    }
+
+    function normalizeCode(raw) {
+      const clean = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      return clean.length === 8 ? `${clean.slice(0, 4)}-${clean.slice(4)}` : clean;
+    }
+
+    function createRandomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const arr = new Uint32Array(8);
+      if (window.crypto?.getRandomValues) window.crypto.getRandomValues(arr);
+      else for (let i = 0; i < 8; i++) arr[i] = Math.floor(Math.random() * 100000);
+      let s = '';
+      for (let i = 0; i < 8; i++) s += chars[arr[i] % chars.length];
+      return `${s.slice(0, 4)}-${s.slice(4)}`;
+    }
+
+    function tryClaimPeerId(code, timeoutMs = 4000) {
+      return new Promise((resolve) => {
+        if (typeof Peer === 'undefined') return resolve({ ok: true, peer: null });
+        let settled = false;
+        let p = null;
+        const done = (res) => { if (!settled) { settled = true; clearTimeout(timer); resolve(res); } };
+        const timer = setTimeout(() => { try { p?.destroy(); } catch {} done({ ok: true, peer: null }); }, timeoutMs);
+        try {
+          p = new Peer(PEER_PREFIX + code, { debug: 0 });
+          p.on('open', () => done({ ok: true, peer: p }));
+          p.on('error', (err) => {
+            try { p.destroy(); } catch {}
+            if (err && err.type === 'unavailable-id') done({ ok: false, reason: 'TAKEN' });
+            else done({ ok: true, peer: null });
+          });
+        } catch (e) { done({ ok: true, peer: null }); }
+      });
+    }
+
+    async function generateUniqueTrainerCode() {
+      const localAccs = loadAllAccounts();
+      const known = loadKnownGlobalIds();
+      for (let attempt = 0; attempt < 8; attempt++) {
+        const code = createRandomCode();
+        if (localAccs[code] || known.has(code)) continue;
+        const res = await tryClaimPeerId(code, 3500);
+        if (res.ok) return { code, peer: res.peer };
+      }
+      return { code: createRandomCode(), peer: null };
+    }
+
+    function releaseActivePeer() {
+      Object.values(net.conns).forEach(c => { try { c.close(); } catch {} });
+      net.conns = {}; net.friendOnline = {}; net.activeBattleConn = null;
+      if (net.peer) { try { net.peer.destroy(); } catch {} net.peer = null; }
+    }
+
+    function attachActivePeer(existingPeer = null) {
+      releaseActivePeer();
+      if (!currentUserId || typeof Peer === 'undefined') return;
+      const stEl = document.getElementById('my-p2p-status');
+      const bindPeer = (p) => {
+        net.peer = p;
+        if (stEl) { stEl.textContent = '● 온라인'; stEl.className = 'ml-1.5 text-[10px] text-emerald-400 font-bold'; }
+        p.on('connection', (conn) => setupFriendConn(conn));
+        p.on('error', () => { if (stEl) { stEl.textContent = '● 오프라인'; stEl.className = 'ml-1.5 text-[10px] text-slate-400 font-bold'; } });
+        pingAllFriends();
+      };
+      if (existingPeer && !existingPeer.destroyed) { bindPeer(existingPeer); return; }
+      try {
+        const p = new Peer(PEER_PREFIX + currentUserId, { debug: 0 });
+        p.on('open', () => bindPeer(p));
+        p.on('error', () => { if (stEl) { stEl.textContent = '● 오프라인'; stEl.className = 'ml-1.5 text-[10px] text-slate-400 font-bold'; } });
+      } catch (e) {}
+    }
+
+    function setupFriendConn(conn) {
+      const fid = conn.peer.replace(PEER_PREFIX, '');
+      net.conns[fid] = conn;
+      conn.on('open', () => {
+        net.friendOnline[fid] = true;
+        updateFriendOnlineDot();
+        conn.send({ type: 'hello', userId: currentUserId, nickname: playerData?.nickname || currentUserId, knownIds: [...loadKnownGlobalIds()].slice(0, 60) });
+        if (!document.getElementById('modal-friends').classList.contains('hidden')) renderFriendsModal();
+      });
+      conn.on('data', (data) => handlePeerData(conn, fid, data));
+      conn.on('close', () => {
+        net.friendOnline[fid] = false;
+        delete net.conns[fid];
+        updateFriendOnlineDot();
+        if (!document.getElementById('modal-friends').classList.contains('hidden')) renderFriendsModal();
+      });
+    }
+
+    function connectToFriend(fid) {
+      if (!net.peer || net.peer.destroyed) return null;
+      if (net.conns[fid] && net.conns[fid].open) return net.conns[fid];
+      try {
+        const conn = net.peer.connect(PEER_PREFIX + fid, { reliable: true });
+        setupFriendConn(conn);
+        return conn;
+      } catch (e) { return null; }
+    }
+
+    function pingAllFriends() {
+      if (!playerData?.friends?.length || !net.peer || net.peer.destroyed) return;
+      playerData.friends.forEach(f => {
+        const c = net.conns[f.id];
+        if (c && c.open) { net.friendOnline[f.id] = true; }
+        else { connectToFriend(f.id); }
+      });
+      updateFriendOnlineDot();
+    }
+
+    function updateFriendOnlineDot() {
+      const any = Object.values(net.friendOnline).some(Boolean);
+      document.getElementById('friend-online-dot')?.classList.toggle('hidden', !any);
+    }
+
+    function handlePeerData(conn, fid, data) {
+      if (!data || !playerData) return;
+      if (data.type === 'hello' || data.type === 'friend_add') {
+        if (Array.isArray(data.knownIds)) recordKnownGlobalIds(data.knownIds);
+        recordKnownGlobalIds([data.userId]);
+        const existing = playerData.friends.find(f => f.id === data.userId);
+        if (existing) { existing.nickname = data.nickname; }
+        else if (data.type === 'friend_add') { playerData.friends.push({ id: data.userId, nickname: data.nickname }); }
+        saveCurrentPlayer();
+        net.friendOnline[data.userId] = true;
+        updateFriendOnlineDot();
+        if (!document.getElementById('modal-friends').classList.contains('hidden')) renderFriendsModal();
+      } else if (data.type === 'battle_invite') {
+        if (battle.active) { conn.send({ type: 'battle_decline', reason: '이미 배틀 중입니다.' }); return; }
+        net.incomingInvite = { conn, userId: data.userId, nickname: data.nickname, party: data.party, seed: data.seed };
+        document.getElementById('invite-desc').textContent = `[${data.nickname} #${data.userId}]님이 모험 파티 1:1 온라인 대전을 신청했습니다!`;
+        document.getElementById('modal-invite').classList.remove('hidden');
+        SoundFX.encounter();
+      } else if (data.type === 'battle_accept') {
+        document.getElementById('modal-friends').classList.add('hidden');
+        net.activeBattleConn = conn; net.role = 'p1'; net.oppName = data.nickname; net.oppParty = data.party;
+        net.turnSeed = data.seed; net.turnActions = {}; net.resolvedTurn = 0;
+        startOnlineBattle();
+      } else if (data.type === 'battle_decline') {
+        showFriendMsg(`❌ 상대방이 대전을 거절했습니다 (${data.reason || '거절'}).`);
+      } else if (data.type === 'b_action') {
+        if (!net.turnActions[data.turn]) net.turnActions[data.turn] = {};
+        net.turnActions[data.turn][data.role] = data.action;
+        tryResolveOnlineTurn();
+      }
     }
 
     /* =========================================================================
@@ -2256,7 +2381,7 @@
       const hc = document.getElementById('header-controls'); hc.classList.remove('hidden'); hc.classList.add('flex');
       updateHeaderHUD(); attachActivePeer(claimedPeer);
       if (!playerData.starterChosen) {
-        document.getElementById('starter-player-name').textContent = playerData.nickname;
+        document.getElementById('starter-player-name').textContent = `${playerData.nickname} (${playerData.userId})`;
         selectedStarterGen = 1; renderStarterSelector();
         const ss = document.getElementById('screen-starter'); ss.classList.remove('hidden'); ss.classList.add('flex'); BGMPlayer.play('town');
       } else {
@@ -2270,13 +2395,19 @@
 
     function renderSavedAccounts() {
       const accs = loadAllAccounts(), box = document.getElementById('saved-accounts-list'), keys = Object.keys(accs);
-      if (!keys.length) { box.innerHTML = '<div class="text-xs text-slate-500 text-center py-2">저장된 계정이 없습니다.</div>'; return; }
+      if (!keys.length) { box.innerHTML = '<div class="text-xs text-slate-500 text-center py-4">저장된 모험 리포트가 없습니다.<br/>[새 모험 시작]에서 닉네임을 만들어 보세요!</div>'; return; }
       box.innerHTML = '';
       keys.forEach(uid => {
         const a = accs[uid], btn = document.createElement('button');
-        btn.className = 'w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-sky-400 flex items-center justify-between text-left';
-        btn.innerHTML = `<div><b class="text-white text-sm font-game">${a.nickname}</b> <span class="text-xs font-mono text-amber-300">#${a.userId}</span></div><span class="text-[11px] text-slate-400">${REGIONS[a.currentRegion||1].short} • 포켓몬 ${a.party.length}</span>`;
-        btn.onclick = () => { document.getElementById('login-userid').value = a.userId; document.getElementById('login-pin').focus(); };
+        btn.className = 'w-full p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-emerald-400 flex items-center justify-between text-left transition';
+        btn.innerHTML = `<div><b class="text-white text-sm font-game">${a.nickname}</b> <span class="text-xs font-mono text-amber-300">#${a.userId}</span></div><span class="text-[11px] text-emerald-300 font-bold">${REGIONS[a.currentRegion||1].short} • 포켓몬 ${a.party.length} ▶</span>`;
+        btn.onclick = () => {
+          hideLoginMsgs();
+          currentUserId = a.userId;
+          playerData = a;
+          SoundFX.click();
+          enterGameAfterLogin(null);
+        };
         box.appendChild(btn);
       });
     }
@@ -2292,42 +2423,46 @@
       document.getElementById('tab-login-new').onclick = () => { document.getElementById('form-register').classList.remove('hidden'); document.getElementById('form-login').classList.add('hidden'); document.getElementById('tab-login-new').className = 'flex-1 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-sky-500 text-slate-950 transition'; document.getElementById('tab-login-load').className = 'flex-1 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-400 transition'; hideLoginMsgs(); };
       document.getElementById('tab-login-load').onclick = () => { renderSavedAccounts(); document.getElementById('form-register').classList.add('hidden'); document.getElementById('form-login').classList.remove('hidden'); document.getElementById('tab-login-load').className = 'flex-1 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-emerald-500 text-slate-950 transition'; document.getElementById('tab-login-new').className = 'flex-1 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-400 transition'; hideLoginMsgs(); };
 
-      document.getElementById('btn-check-id').onclick = async () => {
+      const startNewAdventure = async () => {
         if (authBusy) return;
-        const uid = document.getElementById('reg-userid').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, ''); document.getElementById('reg-userid').value = uid;
-        const st = document.getElementById('reg-id-status'); st.classList.remove('hidden');
-        if (uid.length < 3) { st.className = 'text-[11px] font-bold mt-1.5 text-rose-400'; st.textContent = '❌ 영문/숫자 3~10자리 입력'; return; }
-        if (loadAllAccounts()[uid] || loadKnownGlobalIds().has(uid)) { st.className = 'text-[11px] font-bold mt-1.5 text-rose-400'; st.textContent = '❌ 이미 존재하는 ID입니다.'; return; }
-        authBusy = true; st.className = 'text-[11px] font-bold mt-1.5 text-amber-300'; st.textContent = '⏳ 온라인 서버 중복 확인 중...';
-        const res = await verifyOrClaimOnlineId(uid, false); authBusy = false;
-        if (res.ok) { st.className = 'text-[11px] font-bold mt-1.5 text-emerald-400'; st.textContent = `✅ [${uid}] 사용 가능!`; }
-        else { st.className = 'text-[11px] font-bold mt-1.5 text-rose-400'; st.textContent = res.reason.startsWith('TAKEN') ? `❌ [${uid}] 이미 사용 중인 ID입니다.` : '⚠️ 서버 응답 지연'; }
+        const nick = document.getElementById('reg-nickname').value.trim();
+        if (!nick) return showLoginErr('트레이너 닉네임을 입력해 주세요!');
+        authBusy = true;
+        showLoginInfo('⏳ 서버에서 중복 없는 고유 트레이너 코드를 발급 중입니다...');
+        const { code, peer } = await generateUniqueTrainerCode();
+        authBusy = false;
+        hideLoginMsgs();
+        currentUserId = code;
+        playerData = createDefaultPlayerData(code, nick);
+        saveCurrentPlayer();
+        SoundFX.click();
+        enterGameAfterLogin(peer);
       };
 
-      document.getElementById('btn-register-submit').onclick = async () => {
-        if (authBusy) return;
-        const nick = document.getElementById('reg-nickname').value.trim(), uid = document.getElementById('reg-userid').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, ''), pin = document.getElementById('reg-pin').value.trim();
-        document.getElementById('reg-userid').value = uid;
-        if (!nick) return showLoginErr('닉네임을 입력해 주세요!');
-        if (uid.length < 3) return showLoginErr('트레이너 ID는 영문/숫자 3~10자리입니다!');
-        if (pin.length < 4) return showLoginErr('비밀번호는 4자리 이상 입력해 주세요!');
-        if (loadAllAccounts()[uid] || loadKnownGlobalIds().has(uid)) return showLoginErr(`❌ [${uid}]는 이미 존재하는 ID입니다.`);
-        authBusy = true; showLoginInfo('⏳ 온라인 ID 중복 확인 중...');
-        const res = await verifyOrClaimOnlineId(uid, true); authBusy = false;
-        if (!res.ok && res.reason.startsWith('TAKEN')) return showLoginErr(`❌ [${uid}]는 이미 사용 중인 ID입니다!`);
-        hideLoginMsgs(); currentUserId = uid; playerData = createDefaultPlayerData(uid, nick, pin); saveCurrentPlayer(); SoundFX.click(); enterGameAfterLogin(res.peer || null);
-      };
+      document.getElementById('btn-register-submit').onclick = startNewAdventure;
+      document.getElementById('reg-nickname').addEventListener('keydown', (e) => { if (e.key === 'Enter') startNewAdventure(); });
 
-      document.getElementById('btn-login-submit').onclick = async () => {
-        if (authBusy) return;
-        const uid = document.getElementById('login-userid').value.trim().toUpperCase(), pin = document.getElementById('login-pin').value.trim(), accs = loadAllAccounts();
-        if (!accs[uid]) return showLoginErr('트레이너 ID를 찾을 수 없습니다.');
-        if (accs[uid].pin !== pin) return showLoginErr('비밀번호가 일치하지 않습니다.');
-        authBusy = true; showLoginInfo('🔐 중복 로그인 확인 중...');
-        const res = await verifyOrClaimOnlineId(uid, true); authBusy = false;
-        if (!res.ok && res.reason.startsWith('TAKEN')) return showLoginErr(`🚫 [${uid}] 계정은 이미 다른 창/기기에서 로그인 중입니다!`);
-        hideLoginMsgs(); currentUserId = uid; playerData = accs[uid]; SoundFX.click(); enterGameAfterLogin(res.peer || null);
-      };
+      // 키보드(WASD / 방향키 / Space / Enter) 및 모바일 D-Pad 조작 연결
+      window.addEventListener('keydown', (e) => {
+        if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+        keysDown[e.code] = true;
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+        if (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyZ') interactFront();
+      });
+      window.addEventListener('keyup', (e) => { keysDown[e.code] = false; });
+
+      document.querySelectorAll('.dpad-btn').forEach(btn => {
+        const dir = btn.dataset.dir;
+        const map = { up: [0, -1, 'ArrowUp'], down: [0, 1, 'ArrowDown'], left: [-1, 0, 'ArrowLeft'], right: [1, 0, 'ArrowRight'] }[dir];
+        const startHold = (ev) => { ev.preventDefault(); keysDown[map[2]] = true; tryMove(map[0], map[1], dir); };
+        const endHold = () => { keysDown[map[2]] = false; };
+        btn.addEventListener('pointerdown', startHold);
+        btn.addEventListener('pointerup', endHold);
+        btn.addEventListener('pointerleave', endHold);
+        btn.addEventListener('pointercancel', endHold);
+      });
+      document.getElementById('btn-interact-pad').onclick = interactFront;
+
       document.getElementById('btn-quick-heal').onclick = () => { healPartyFull(); playerData.x = 5; playerData.y = 18; syncPlayerVisualPos(); syncWorldBgm(); showWorldDialog('간호순', '포켓몬 센터로 귀환하여 HP와 PP를 모두 회복했습니다!'); };
       document.getElementById('btn-open-regions').onclick = openRegionsModal;
       document.getElementById('btn-open-regions-2').onclick = openRegionsModal;
@@ -2353,10 +2488,10 @@
       document.getElementById('btn-open-friends').onclick = openFriends;
       document.getElementById('btn-quick-friend-battle').onclick = openFriends;
       document.getElementById('close-friends').onclick = () => document.getElementById('modal-friends').classList.add('hidden');
-      document.getElementById('btn-copy-mycode').onclick = () => { navigator.clipboard?.writeText(currentUserId); showFriendMsg(`내 코드 [${currentUserId}] 복사 완료!`); };
+      document.getElementById('btn-copy-mycode').onclick = () => { copyTextSafe(currentUserId); showFriendMsg(`내 트레이너 코드 [${currentUserId}] 복사 완료!`); };
       document.getElementById('btn-add-friend').onclick = () => {
-        const fid = document.getElementById('input-add-friend').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-        if (fid.length < 3 || fid === currentUserId) { showFriendMsg('올바른 친구 ID를 입력해 주세요.'); return; }
+        const fid = normalizeCode(document.getElementById('input-add-friend').value.trim());
+        if (fid.length < 4 || fid === currentUserId) { showFriendMsg('올바른 친구 트레이너 코드를 입력해 주세요.'); return; }
         if (!playerData.friends.some(f => f.id === fid)) { playerData.friends.push({ id: fid, nickname: fid }); saveCurrentPlayer(); }
         const conn = connectToFriend(fid);
         if (conn) { const send = () => conn.send({ type: 'friend_add', userId: currentUserId, nickname: playerData.nickname }); if (conn.open) send(); else conn.once('open', send); }
