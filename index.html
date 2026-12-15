@@ -37,7 +37,11 @@
           #15803d 100%);
       position: relative;
       overflow: hidden;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+      transform-origin: center center;
     }
+    .stadium-bg.cam-focus-p1 { transform: scale(1.045) translate(12px, -6px); }
+    .stadium-bg.cam-focus-p2 { transform: scale(1.045) translate(-12px, 6px); }
     .stadium-bg::before {
       content: '';
       position: absolute;
@@ -77,14 +81,45 @@
 
     @keyframes idleBob { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-6px); } }
     .anim-idle { animation: idleBob 2s ease-in-out infinite; }
-    @keyframes dashP1 { 0% { transform: translate(0,0); } 45% { transform: translate(105px,-48px) scale(1.2); } 100% { transform: translate(0,0); } }
-    @keyframes dashP2 { 0% { transform: translate(0,0); } 45% { transform: translate(-105px,48px) scale(1.2); } 100% { transform: translate(0,0); } }
-    .anim-dash-p1 { animation: dashP1 0.48s ease-out; }
-    .anim-dash-p2 { animation: dashP2 0.48s ease-out; }
-    @keyframes castPulse { 0% { transform: scale(1); } 40% { transform: scale(1.14) translateY(-6px); filter: brightness(1.8); } 100% { transform: scale(1); } }
-    .anim-cast { animation: castPulse 0.45s ease-out; }
-    @keyframes hitFlash { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-12px); filter: brightness(2.8); } 50% { transform: translateX(12px); } 75% { transform: translateX(-8px); filter: brightness(2.2); } }
-    .anim-hit { animation: hitFlash 0.44s ease-in-out; }
+    @keyframes dashP1 {
+      0% { transform: translate(0,0) scale(1); }
+      22% { transform: translate(-18px,10px) scale(0.94); }
+      52% { transform: translate(135px,-58px) scale(1.26); filter: brightness(1.35); }
+      75% { transform: translate(40px,-18px) scale(1.06); }
+      100% { transform: translate(0,0) scale(1); }
+    }
+    @keyframes dashP2 {
+      0% { transform: translate(0,0) scale(1); }
+      22% { transform: translate(18px,-10px) scale(0.94); }
+      52% { transform: translate(-135px,58px) scale(1.26); filter: brightness(1.35); }
+      75% { transform: translate(-40px,18px) scale(1.06); }
+      100% { transform: translate(0,0) scale(1); }
+    }
+    .anim-dash-p1 { animation: dashP1 0.56s cubic-bezier(0.2, 0.9, 0.25, 1); }
+    .anim-dash-p2 { animation: dashP2 0.56s cubic-bezier(0.2, 0.9, 0.25, 1); }
+    @keyframes castPulse {
+      0% { transform: scale(1); }
+      30% { transform: scale(0.92) translateY(4px); filter: brightness(1.5); }
+      58% { transform: scale(1.22) translateY(-10px); filter: brightness(2.1) drop-shadow(0 0 18px #ffffff); }
+      100% { transform: scale(1); }
+    }
+    .anim-cast { animation: castPulse 0.54s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes hitRecoilP1 {
+      0% { transform: translate(0,0) scale(1); }
+      18% { transform: translate(-24px, 14px) scale(0.88) rotate(-6deg); filter: brightness(3.2); }
+      42% { transform: translate(12px, -6px) scale(1.04) rotate(3deg); filter: brightness(1.8); }
+      68% { transform: translate(-8px, 4px) rotate(-2deg); }
+      100% { transform: translate(0,0) scale(1) rotate(0deg); }
+    }
+    @keyframes hitRecoilP2 {
+      0% { transform: translate(0,0) scale(1); }
+      18% { transform: translate(24px, -14px) scale(0.88) rotate(6deg); filter: brightness(3.2); }
+      42% { transform: translate(-12px, 6px) scale(1.04) rotate(-3deg); filter: brightness(1.8); }
+      68% { transform: translate(8px, -4px) rotate(2deg); }
+      100% { transform: translate(0,0) scale(1) rotate(0deg); }
+    }
+    .anim-hit-p1 { animation: hitRecoilP1 0.52s cubic-bezier(0.22, 1, 0.36, 1); }
+    .anim-hit-p2 { animation: hitRecoilP2 0.52s cubic-bezier(0.22, 1, 0.36, 1); }
     @keyframes faintDrop { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(50px) scale(0.75); opacity: 0; } }
     .anim-faint { animation: faintDrop 0.6s ease-in forwards; }
     @keyframes stageShake { 0%,100% { transform: translate(0,0); } 20% { transform: translate(-8px,5px); } 45% { transform: translate(8px,-5px); } 70% { transform: translate(-5px,-4px); } }
@@ -1027,9 +1062,9 @@
         wildHigh: [[63,16],[66,18],[92,20],[131,22],[143,24],[147,25],[130,26]],
         legend: { id:'boss_r1', name:'전설의 뮤츠', dex:150, lv:38, icon:'✨', color:'#e879f9', dialog:'강렬한 염력이 느껴진다...! 관동의 전설 뮤츠가 앞을 막아섰다!' },
         storyEvents: [
-          { id:'r1_s1', ch:1, cls:'rival', name:'라이벌 민혁', x:16, y:18, dir:'left', minBadges:0, reward:600, bonusItem:'greatball', bonusQty:3,
-            title:'1장 • 라이벌과의 첫 승부', obj:'마을 동쪽 입구(16, 18)에서 기다리는 라이벌 민혁과 배틀!',
-            dialog:'야! 오박사님께 첫 파트너를 받았구나! 나도 방금 파트너를 받았다고! 누가 더 강한지 첫 승부다!',
+          { id:'r1_s1', ch:1, cls:'rival', name:'라이벌 민혁', x:18, y:18, dir:'left', minBadges:0, reward:600, bonusItem:'greatball', bonusQty:3,
+            title:'1장 • 1번 도로의 라이벌 첫 승부', obj:'동쪽 마을 게이트를 지나 1번 도로 입구(18, 18)에서 라이벌 민혁과 배틀!',
+            dialog:'야! 오박사님 연구소에서 파트너를 받았구나! 나도 방금 파트너를 받았다고! 1번 도로에 나온 기념으로 첫 승부다!',
             after:'칫, 역시 만만치 않네! 난 먼저 동쪽 체육관으로 갈 테니까 뒤처지지 마!', team:[[16,5],[133,6]] },
           { id:'r1_s2', ch:2, cls:'rocket', name:'로켓단 조무래기', x:18, y:14, dir:'down', minBadges:1, reward:1200, bonusItem:'superPotion', bonusQty:2,
             title:'2장 • 로켓단의 길목 봉쇄', obj:'1번 체육관 배지 획득 후 북쪽 교차로(18, 14)의 로켓단을 격퇴!',
@@ -1077,7 +1112,7 @@
         },
         trainers: [
           { id:'r1_t1', cls:'shorts', name:'반바지 꼬마 철수', x:19, y:19, dir:'up', ai:'spin', sight:3, reward:250, dialog:'난 반바지가 좋아! 통풍이 잘되고 편하거든! 눈이 마주쳤으니 승부다!', after:'내 반바지보다 네 포켓몬이 훨씬 쿨하구나!', team:[[19,5],[16,6]] },
-          { id:'r1_t2', cls:'bug', name:'곤충채집소년 민수', x:14, y:20, dir:'right', ai:'patrol', axis:'x', min:13, max:17, sight:3, reward:300, dialog:'숲에서 갓 잡은 내 벌레 포켓몬을 봐줘! 승부하자!', after:'우와, 벌레 포켓몬이 순식간에 당했어!', team:[[10,6],[12,8]] },
+          { id:'r1_t2', cls:'bug', name:'곤충채집소년 민수', x:20, y:20, dir:'right', ai:'patrol', axis:'x', min:19, max:23, sight:3, reward:300, dialog:'숲에서 갓 잡은 내 벌레 포켓몬을 봐줘! 승부하자!', after:'우와, 벌레 포켓몬이 순식간에 당했어!', team:[[10,6],[12,8]] },
           { id:'r1_t3', cls:'lass', name:'짧은치마 보라', x:22, y:17, dir:'down', ai:'spin', sight:3, reward:380, dialog:'어머, 방금 나랑 눈 마주쳤지? 그냥 지나가면 실례야!', after:'흥! 다음엔 내가 꼭 이길 거니까!', team:[[16,9],[25,11]] },
           { id:'r1_t4', cls:'fisher', name:'낚시꾼 대물', x:17, y:10, dir:'left', ai:'spin', sight:4, reward:450, dialog:'월척을 기다리다가 대어 대신 트레이너를 낚았구먼! 한판 붙자!', after:'크허허, 잉어킹이 아직 진화를 못 해서 졌구먼!', team:[[129,12],[129,14],[130,16]] },
           { id:'r1_t5', cls:'picnic', name:'피크닉걸 다솜', x:23, y:19, dir:'up', ai:'patrol', axis:'x', min:21, max:25, sight:3, reward:520, dialog:'도시락 먹기 전에 가볍게 포켓몬 배틀 어때?', after:'배틀하니까 배가 더 고파졌어~', team:[[1,15],[58,16]] },
@@ -1088,7 +1123,7 @@
           { id:'r1_t10', cls:'swimmer', name:'수영팬 파도', x:23, y:6, dir:'down', ai:'patrol', axis:'x', min:21, max:25, sight:4, reward:920, dialog:'헤엄치다 보니 체육관 로드까지 왔어! 물살처럼 붙어보자!', after:'푸하하! 물 먹은 것처럼 졌네!', team:[[121,28],[131,29]] },
           { id:'r1_t11', cls:'dragon', name:'드래곤조련사 룡', x:14, y:6, dir:'down', ai:'patrol', axis:'x', min:11, max:16, sight:4, reward:1050, dialog:'전설의 숲을 지키는 드래곤의 후예다! 각오해라!', after:'훌륭하다... 너라면 전설의 제단으로 갈 자격이 있어.', team:[[147,30],[149,32]] },
           { id:'r1_t12', cls:'ace', name:'엘리트 트레이너 한결', x:34, y:14, dir:'left', ai:'patrol', axis:'y', min:12, max:16, sight:4, reward:1250, dialog:'체육관 배지를 모으고 있나? 챔피언 리그에 갈 자격이 있는지 시험하겠다!', after:'대단해! 너라면 챔피언 레드와도 좋은 승부를 펼칠 거야!', team:[[59,33],[130,34],[448,35]] },
-          { id:'r1_t13', cls:'shorts', name:'반바지 꼬마 영웅', x:11, y:15, dir:'right', ai:'spin', sight:3, reward:420, dialog:'북쪽 길로 가려면 날 먼저 이기고 가야 해!', after:'졌지만 반바지는 절대 안 벗을 거야!', team:[[20,16],[25,18]] },
+          { id:'r1_t13', cls:'shorts', name:'반바지 꼬마 영웅', x:11, y:10, dir:'right', ai:'spin', sight:3, reward:420, dialog:'북쪽 숲길로 가려면 날 먼저 이기고 가야 해!', after:'졌지만 반바지는 절대 안 벗을 거야!', team:[[20,16],[25,18]] },
           { id:'r1_t14', cls:'ace', name:'엘리트 트레이너 세라', x:28, y:6, dir:'down', ai:'spin', sight:4, reward:1400, dialog:'챔피언 리그 문 앞까지 왔구나! 마지막 관문이다!', after:'최고의 트레이너야! 챔피언 리그로 들어가!', team:[[282,35],[445,36],[149,37]] }
         ]
       },
@@ -1101,8 +1136,8 @@
         wildHigh: [[212,42],[208,43],[230,45],[246,44],[248,48],[196,46]],
         legend: { id:'boss_r2', name:'바다의 신 루기아', dex:249, lv:58, icon:'🌊', color:'#38bdf8', dialog:'거센 해풍이 몰아친다...! 성도의 전설 루기아가 모습을 드러냈다!' },
         storyEvents: [
-          { id:'r2_s1', ch:1, cls:'rival', name:'라이벌 민혁', x:16, y:18, dir:'left', minBadges:0, reward:1500, bonusItem:'ultraball', bonusQty:2,
-            title:'1장 • 성도지방 라이벌 재회', obj:'연두마을 동쪽 출구(16, 18)에서 라이벌 민혁과 실력 테스트!',
+          { id:'r2_s1', ch:1, cls:'rival', name:'라이벌 민혁', x:18, y:18, dir:'left', minBadges:0, reward:1500, bonusItem:'ultraball', bonusQty:2,
+            title:'1장 • 성도지방 라이벌 재회', obj:'연두마을 동쪽 게이트 밖 29번 도로(18, 18)에서 라이벌 민혁과 실력 테스트!',
             dialog:'관동 챔피언이 되었다면서? 나도 성도에서 엄청 단련했다고! 다시 한 번 승부하자!',
             after:'역시 대단해! 참, 북쪽 도로에 우주복 같은 옷을 입은 갤럭시단 녀석들이 돌아다니더라!', team:[[169,34],[181,35]] },
           { id:'r2_s2', ch:2, cls:'galactic', name:'갤럭시단 조무래기', x:18, y:14, dir:'down', minBadges:1, reward:2400, bonusItem:'superPotion', bonusQty:3,
@@ -1151,7 +1186,7 @@
         },
         trainers: [
           { id:'r2_t1', cls:'shorts', name:'반바지 꼬마 성민', x:19, y:19, dir:'up', ai:'spin', sight:3, reward:900, dialog:'관동을 제패한 트레이너라고?! 성도에서도 내 반바지는 무적이야!', after:'역시 관동 챔피언 출신은 다르네!', team:[[158,35],[181,36]] },
-          { id:'r2_t2', cls:'bug', name:'곤충채집소년 곤충왕', x:14, y:20, dir:'right', ai:'patrol', axis:'x', min:13, max:17, sight:3, reward:1000, dialog:'성도 숲에서 키운 헤라크로스의 괴력을 봐!', after:'내 헤라크로스가 밀리다니!', team:[[214,38],[212,39]] },
+          { id:'r2_t2', cls:'bug', name:'곤충채집소년 곤충왕', x:20, y:20, dir:'right', ai:'patrol', axis:'x', min:19, max:23, sight:3, reward:1000, dialog:'성도 숲에서 키운 헤라크로스의 괴력을 봐!', after:'내 헤라크로스가 밀리다니!', team:[[214,38],[212,39]] },
           { id:'r2_t3', cls:'lass', name:'짧은치마 소희', x:22, y:17, dir:'down', ai:'spin', sight:3, reward:1100, dialog:'연두마을에서 온 신참이야? 귀여운 포켓몬들로 승부하자!', after:'어머나, 너무 강하잖아!', team:[[152,40],[241,41]] },
           { id:'r2_t4', cls:'fisher', name:'낚시꾼 황금잉어', x:17, y:10, dir:'left', ai:'spin', sight:4, reward:1200, dialog:'성도 호수에서 낚은 붉은 갸라도스급 파워를 보여주지!', after:'줄이 끊어질 뻔했구먼!', team:[[130,43],[230,44]] },
           { id:'r2_t5', cls:'picnic', name:'피크닉걸 연아', x:23, y:19, dir:'up', ai:'patrol', axis:'x', min:21, max:25, sight:3, reward:1300, dialog:'산들바람 맞으며 배틀 한 판 어때요?', after:'상쾌한 패배였어요!', team:[[154,44],[196,45]] },
@@ -1162,7 +1197,7 @@
           { id:'r2_t10', cls:'swimmer', name:'수영팬 해류', x:23, y:6, dir:'down', ai:'patrol', axis:'x', min:21, max:25, sight:4, reward:1800, dialog:'소용돌이 섬을 건너온 실력을 보여주지!', after:'파도에 휩쓸려 버렸어!', team:[[160,54],[131,55]] },
           { id:'r2_t11', cls:'dragon', name:'드래곤조련사 검은먹', x:14, y:6, dir:'down', ai:'patrol', axis:'x', min:11, max:16, sight:4, reward:2000, dialog:'용의 굴에서 수련한 드래곤 트레이너다!', after:'목호님께 도전할 자격이 충분하군!', team:[[230,55],[149,56]] },
           { id:'r2_t12', cls:'ace', name:'엘리트 트레이너 지훈', x:34, y:14, dir:'left', ai:'patrol', axis:'y', min:12, max:16, sight:4, reward:2200, dialog:'성도 리그의 문턱은 높다! 전력을 다해 상대해 주지!', after:'놀라워... 성도의 새로운 전설이 탄생하겠어!', team:[[181,56],[212,57],[248,58]] },
-          { id:'r2_t13', cls:'shorts', name:'반바지 꼬마 찬우', x:11, y:15, dir:'right', ai:'spin', sight:3, reward:1050, dialog:'북쪽 도로 순찰 중! 눈 마주쳤으니 배틀!', after:'반바지가 펄럭일 정도로 강한 바람이었어!', team:[[181,42],[169,43]] },
+          { id:'r2_t13', cls:'shorts', name:'반바지 꼬마 찬우', x:11, y:10, dir:'right', ai:'spin', sight:3, reward:1050, dialog:'북쪽 도로 순찰 중! 눈 마주쳤으니 배틀!', after:'반바지가 펄럭일 정도로 강한 바람이었어!', team:[[181,42],[169,43]] },
           { id:'r2_t14', cls:'ace', name:'엘리트 트레이너 유나', x:28, y:6, dir:'down', ai:'spin', sight:4, reward:2500, dialog:'챔피언 목호님과 만나기 전 마지막 테스트야!', after:'멋진 승부였어! 목호님이 기다리고 계셔!', team:[[196,58],[248,59],[149,60]] }
         ]
       },
@@ -1175,8 +1210,8 @@
         wildHigh: [[282,66],[306,68],[350,68],[373,70],[376,72],[445,72]],
         legend: { id:'boss_r3', name:'천공의 용 레쿠쟈', dex:384, lv:82, icon:'🐉', color:'#34d399', dialog:'하늘이 갈라지며 초록빛 섬광이 내려온다! 호연의 전설 레쿠쟈 강림!' },
         storyEvents: [
-          { id:'r3_s1', ch:1, cls:'rival', name:'라이벌 민혁', x:16, y:18, dir:'left', minBadges:0, reward:2800, bonusItem:'ultraball', bonusQty:3,
-            title:'1장 • 호연지방 라이벌 최종 테스트', obj:'미로마을 동쪽 출구(16, 18)에서 라이벌 민혁과 최종 점검 배틀!',
+          { id:'r3_s1', ch:1, cls:'rival', name:'라이벌 민혁', x:18, y:18, dir:'left', minBadges:0, reward:2800, bonusItem:'ultraball', bonusQty:3,
+            title:'1장 • 호연지방 라이벌 최종 테스트', obj:'미로마을 동쪽 게이트 밖 101번 도로(18, 18)에서 라이벌 민혁과 최종 점검 배틀!',
             dialog:'드디어 마지막 지방 호연이야! 여기서 이기는 사람이 진정한 그랜드 챔피언 후보라고!',
             after:'대단해! 이 앞에는 하얀 기사복을 입은 플라스마단과 N이라는 인물이 기다리고 있어!', team:[[448,56],[149,57]] },
           { id:'r3_s2', ch:2, cls:'plasma', name:'플라스마단 조무래기', x:18, y:14, dir:'down', minBadges:1, reward:3800, bonusItem:'superPotion', bonusQty:4,
@@ -1225,7 +1260,7 @@
         },
         trainers: [
           { id:'r3_t1', cls:'shorts', name:'반바지 꼬마 태양', x:19, y:19, dir:'up', ai:'spin', sight:3, reward:2000, dialog:'호연의 햇살 아래선 반바지가 최고지! 덤벼봐!', after:'호연의 햇살보다 네가 더 눈부셔!', team:[[254,58],[310,60]] },
-          { id:'r3_t2', cls:'bug', name:'곤충채집소년 등화숲', x:14, y:20, dir:'right', ai:'patrol', axis:'x', min:13, max:17, sight:3, reward:2200, dialog:'등화숲에서 단련한 최강 벌레 군단이다!', after:'으악, 벌레 포켓몬이 다 당했어!', team:[[212,61],[214,62]] },
+          { id:'r3_t2', cls:'bug', name:'곤충채집소년 등화숲', x:20, y:20, dir:'right', ai:'patrol', axis:'x', min:19, max:23, sight:3, reward:2200, dialog:'등화숲에서 단련한 최강 벌레 군단이다!', after:'으악, 벌레 포켓몬이 다 당했어!', team:[[212,61],[214,62]] },
           { id:'r3_t3', cls:'lass', name:'짧은치마 리나', x:22, y:17, dir:'down', ai:'spin', sight:3, reward:2400, dialog:'콘테스트만큼 화려한 배틀을 보여줄게!', after:'너무 멋져서 넋을 잃고 말았어!', team:[[282,63],[350,64]] },
           { id:'r3_t4', cls:'fisher', name:'낚시꾼 빈티나', x:17, y:10, dir:'left', ai:'spin', sight:4, reward:2600, dialog:'119번 도로 폭포에서 진화시킨 밀로틱을 봐라!', after:'아름다운 승부였구먼!', team:[[350,66],[130,67]] },
           { id:'r3_t5', cls:'picnic', name:'피크닉걸 하늘', x:23, y:19, dir:'up', ai:'patrol', axis:'x', min:21, max:25, sight:3, reward:2800, dialog:'호연의 푸른 하늘 아래서 신나게 배틀해요!', after:'정말 강한 트레이너시네요!', team:[[334,68],[257,69]] },
@@ -1236,7 +1271,7 @@
           { id:'r3_t10', cls:'swimmer', name:'수영팬 루네', x:23, y:6, dir:'down', ai:'patrol', axis:'x', min:21, max:25, sight:4, reward:3800, dialog:'깊은 바닷속 다이빙으로 단련한 파티야!', after:'심해까지 가라앉은 기분이야!', team:[[260,78],[350,79]] },
           { id:'r3_t11', cls:'dragon', name:'드래곤조련사 유성', x:14, y:6, dir:'down', ai:'patrol', axis:'x', min:11, max:16, sight:4, reward:4200, dialog:'하늘기둥의 전설을 지키는 드래곤 마스터다!', after:'레쿠쟈도 너를 인정할 것이다!', team:[[334,79],[373,80]] },
           { id:'r3_t12', cls:'ace', name:'엘리트 트레이너 카이', x:34, y:14, dir:'left', ai:'patrol', axis:'y', min:12, max:16, sight:4, reward:4500, dialog:'호연 챔피언 리그로 가는 길은 아무에게나 열리지 않는다!', after:'대단해... 그랜드 챔피언의 자질이 보여!', team:[[254,80],[257,81],[260,81]] },
-          { id:'r3_t13', cls:'shorts', name:'반바지 꼬마 혁진', x:11, y:15, dir:'right', ai:'spin', sight:3, reward:2300, dialog:'호연에서도 반바지 꼬마의 자존심을 보여주지!', after:'역대 최강의 트레이너다!', team:[[289,65],[310,66]] },
+          { id:'r3_t13', cls:'shorts', name:'반바지 꼬마 혁진', x:11, y:10, dir:'right', ai:'spin', sight:3, reward:2300, dialog:'호연에서도 반바지 꼬마의 자존심을 보여주지!', after:'역대 최강의 트레이너다!', team:[[289,65],[310,66]] },
           { id:'r3_t14', cls:'ace', name:'엘리트 트레이너 아린', x:28, y:6, dir:'down', ai:'spin', sight:4, reward:5000, dialog:'챔피언 성호님 앞 마지막 관문이다! 전력을 다해!', after:'완벽해! 호연 챔피언 리그의 문을 열어!', team:[[282,82],[373,83],[376,84]] }
         ]
       }
@@ -1360,6 +1395,9 @@
     function ensureRegionData(p) {
       if (!p.gender) p.gender = 'boy';
       if (!p.location) p.location = 'overworld';
+      if (typeof p.tutorialDone !== 'boolean') {
+        p.tutorialDone = Array.isArray(p.defeatedNpcs) && p.defeatedNpcs.length > 0;
+      }
       if (!p.currentGymId) p.currentGymId = null;
       if (!p.currentRegion) p.currentRegion = 1;
       if (!Array.isArray(p.unlockedRegions) || !p.unlockedRegions.length) p.unlockedRegions = [1];
@@ -1375,10 +1413,10 @@
 
     function createDefaultPlayerData(userId, nickname, gender = 'boy') {
       return {
-        userId, nickname, gender, location: 'lab', currentGymId: null, money: 2000, badges: [], defeatedNpcs: [], starterChosen: false,
+        userId, nickname, gender, location: 'lab', tutorialDone: false, currentGymId: null, money: 2000, badges: [], defeatedNpcs: [], starterChosen: false,
         currentRegion: 1, unlockedRegions: [1], regionBadges: { 1: [], 2: [], 3: [] }, regionLeagueCleared: { 1: false, 2: false, 3: false },
         x: 6, y: 5, dir: 'up', party: [], box: [], caughtDex: [], friends: [],
-        bag: { pokeball: 10, greatball: 2, ultraball: 0, potion: 5, superPotion: 1 },
+        bag: { pokeball: 5, greatball: 1, ultraball: 0, potion: 2, superPotion: 0 },
         keyItems: { megaRing: false, dynamaxBand: false, shinyCharm: false }
       };
     }
@@ -1814,10 +1852,9 @@
         if (x >= 29 && x <= 34 && y >= 3 && y <= 4) t = 5;
         if (x === 31 && (y === 4 || y === 5)) t = 1;
 
-        // 야생 풀숲
-        if (x >= 13 && x <= 17 && y >= 19 && y <= 21) t = 3;
-        if (x >= 20 && x <= 25 && y >= 19 && y <= 21) t = 3;
-        if (x >= 27 && x <= 33 && y >= 19 && y <= 21) t = 3;
+        // 야생 풀숲 (마을 밖 1번 도로 & 전설의 숲에만 배치 — 마을 내부에는 야생 없음!)
+        if (x >= 18 && x <= 24 && y >= 19 && y <= 21) t = 3;
+        if (x >= 26 && x <= 33 && y >= 19 && y <= 21) t = 3;
         if (x >= 3 && x <= 9 && y >= 6 && y <= 11) t = 3;
         if (x >= 19 && x <= 25 && y >= 3 && y <= 5) t = 3;
 
@@ -1826,10 +1863,11 @@
         if (x >= 5 && x <= 7 && y >= 2 && y <= 3) t = 10;
         if (x === 6 && y >= 4 && y <= 5) t = 1;
 
-        // 마을 중앙 분수대, 꽃밭 & 울타리
+        // 마을 중앙 분수대, 꽃밭 & 울타리 (마을과 도로를 구분하는 나무/울타리 경계)
         if (x === 7 && y === 15) t = 13;
         if (t === 0 && ((x >= 2 && x <= 3 && y >= 19 && y <= 20) || (x >= 11 && x <= 12 && y >= 19 && y <= 20))) t = 9;
-        if (t === 0 && y === 13 && ((x >= 2 && x <= 9) || (x >= 13 && x <= 16))) t = 11;
+        if (t === 0 && y === 13 && ((x >= 2 && x <= 10) || (x >= 12 && x <= 16))) t = 11;
+        if (t === 0 && x === 16 && ((y >= 14 && y <= 17) || (y >= 19 && y <= 23))) t = 2;
         row.push(t);
       }
       WORLD_MAP.push(row);
@@ -1840,9 +1878,9 @@
       { type: 'lamp', x: 12, y: 16 },
       { type: 'lamp', x: 17, y: 19 },
       { type: 'lamp', x: 25, y: 11 },
-      { type: 'sign', x: 5, y: 17, label: '오박사 포켓몬 연구소' },
+      { type: 'sign', x: 3, y: 17, label: '오박사 포켓몬 연구소' },
       { type: 'sign', x: 10, y: 17, label: '포켓몬 센터' },
-      { type: 'sign', x: 15, y: 17, label: '프렌들리숍' },
+      { type: 'sign', x: 15, y: 17, label: '1번 도로 동쪽 게이트 (이 앞 야생 출몰!)' },
       { type: 'sign', x: 30, y: 5, label: '챔피언 리그 전당' },
       { type: 'bench', x: 8, y: 19 }
     ];
@@ -2038,6 +2076,13 @@
 
     function getCurrentStoryChapter() {
       const reg = getCurrentRegion();
+      if (reg.id === 1 && !playerData?.tutorialDone) {
+        return {
+          id: 'prologue_aide', ch: 0, title: '프롤로그 • 박사 조수 민지의 포획 & 도구 강습',
+          obj: '오박사 연구소 밖(5, 17)의 박사 조수 민지에게 포켓몬 포획법과 도구 사용법을 배우자!',
+          minBadges: 0
+        };
+      }
       const defeated = playerData?.defeatedNpcs || [];
       for (const ev of reg.storyEvents) {
         if (!defeated.includes(ev.id)) return ev;
@@ -2117,14 +2162,14 @@
           reward: reg.league.reward, dialog: reg.league.dialog, team: reg.league.team
         }];
       }
-
-      // 오버월드: 건물 앞이 100% 비어 있는 깔끔한 배치!
+      // 오버월드: 마을 내부는 평화롭게, 도로 밖으로 나가야 라이벌·악의 조직·트레이너 등장!
       const list = [
+        { id: 'aide_field', role: 'aide', cls: 'picnic', name: '박사 조수 민지', x: 5, y: 17, dir: 'left' },
         { id: 'captain', role: 'captain', cls: 'captain', name: '항구 선장', x: 6, y: 22, dir: 'up' },
-        { id: 'v1', role: 'villager', cls: 'picnic', name: '마을 주민 보미', x: 8, y: 17, dir: 'down',
-          dialog: `어서 오세요! 여기는 [${reg.name}] ${reg.town}입니다. 빨간 지붕 포켓몬 센터와 파란 지붕 프렌들리숍 문으로 들어가 보세요!` },
-        { id: 'v2', role: 'villager', cls: 'hiker', name: '모험가 건우', x: 19, y: 17, dir: 'down',
-          dialog: '동쪽 거리를 따라 8개의 체육관 건물이 늘어서 있어요! 문으로 들어가 관장님께 도전하세요!' },
+        { id: 'v1', role: 'villager', cls: 'lass', name: '마을 주민 보미', x: 8, y: 17, dir: 'down',
+          dialog: `어서 오세요! 여기는 [${reg.name}] ${reg.town}입니다. 마을 안은 평화로워서 야생 포켓몬이 나타나지 않아요!` },
+        { id: 'v2', role: 'villager', cls: 'hiker', name: '게이트 경비원 건우', x: 15, y: 19, dir: 'up',
+          dialog: '동쪽 나무 아치(16, 18)를 지나면 [1번 도로]가 시작됩니다! 거기서부터 야생 포켓몬과 트레이너들이 등장하니 준비를 단단히 하세요!' },
         { id: 'v3', role: 'villager', cls: 'lass', name: '안내원 지수', x: 30, y: 6, dir: 'down',
           dialog: '이 앞 황금 지붕 건물이 챔피언 리그 전당이에요! 8개 배지를 모두 모으면 챔피언이 기다립니다!' }
       ];
@@ -2160,9 +2205,10 @@
       if (loc !== 'overworld' && INDOOR_MAPS[loc]) {
         return { name: INDOOR_MAPS[loc].name, hint: INDOOR_MAPS[loc].hint, bgm: 'town' };
       }
-      if (x <= 16 && y >= 13) return { name: `🏡 [${reg.short}] ${reg.town}`, hint: `연구소 · 센터 · 상점 문으로 직접 입장 • 남쪽 항구 선착장`, bgm: 'town' };
+      if (x <= 16 && y >= 13) return { name: `🏡 [${reg.short}] ${reg.town}`, hint: `평화로운 시작 마을 • 동쪽 게이트(16,18)로 나가면 1번 도로!`, bgm: 'town' };
       if (x <= 11 && y <= 11) return { name: `🔮 [${reg.short}] 전설의 숲 & 제단`, hint: `악의 조직: ${reg.evilOrg} 출몰 구역 • 제단 위 ${reg.legend.name}`, bgm: 'route' };
       if (x >= 28 && y <= 6) return { name: `🏆 [${reg.short}] 챔피언 리그 전당 입구`, hint: `배지 8개 획득 시 리그 전당 입장 가능!`, bgm: 'route' };
+      if (x <= 25 && y >= 13) return { name: `🌿 [${reg.short}] 1번 도로 (모험의 길)`, hint: `풀숲에서 야생 포켓몬 출몰 • 트레이너 시선(!) 배틀 주의!`, bgm: 'route' };
       return { name: `🏅 [${reg.short}] 체육관 로드 (1~8번 도장)`, hint: `동쪽 8개 체육관 건물 입장 • 트레이너 시선(!) 배틀 주의!`, bgm: 'route' };
     }
 
@@ -2401,18 +2447,49 @@
       const m = INDOOR_MAPS[loc];
       if (!m) return;
       SoundFX.click();
+      const wasInLabFirstTime = (loc === 'lab' && playerData.starterChosen && !playerData.tutorialDone);
       startScreenFade(() => {
         playerData.location = 'overworld';
         playerData.x = m.exitTo.x;
         playerData.y = m.exitTo.y;
-        playerData.dir = m.exitTo.dir;
+        playerData.dir = wasInLabFirstTime ? 'right' : m.exitTo.dir;
         syncPlayerVisualPos();
         const z = getZoneInfo(playerData.x, playerData.y);
         document.getElementById('world-zone-name').textContent = z.name;
         document.getElementById('world-zone-hint').textContent = z.hint;
         syncWorldBgm();
         saveCurrentPlayer();
+        if (wasInLabFirstTime) {
+          setTimeout(() => runAideTutorialSequence(true), 260);
+        }
       });
+    }
+
+    function runAideTutorialSequence(isFirstAuto = false) {
+      if (!playerData) return;
+      if (!playerData.tutorialDone) {
+        playerData.tutorialDone = true;
+        playerData.bag.pokeball = (playerData.bag.pokeball || 0) + 5;
+        playerData.bag.potion = (playerData.bag.potion || 0) + 3;
+        saveCurrentPlayer();
+      }
+      const leadName = SPECIES[playerData.party[0]?.dex || 25].name;
+      const introPrefix = isFirstAuto
+        ? `잠깐만요, ${playerData.nickname}님! 오박사님께 첫 파트너 [${leadName}](을)를 받으셨군요! 저는 오박사님의 조수 민지예요. `
+        : `다시 복습해 드릴게요, ${playerData.nickname}님! `;
+
+      showWorldDialog('박사 조수 민지',
+        `${introPrefix}마을 밖 [1번 도로]로 나가기 전에 ① 야생 포켓몬은 기술로 HP를 줄인 뒤 [가방 → 🔴 몬스터볼]로 포획하고, ② 다쳤을 땐 [가방 → 🧪 상처약]이나 포켓몬 센터에서 회복해야 해요! 기념으로 [몬스터볼 5개]와 [상처약 3개]를 드렸어요! 지금 바로 실전 포획 연습을 해볼까요?`,
+        [
+          { label: '🎯 실전 포획 연습하기!', cls: 'bg-emerald-600 text-white', fn: () => {
+            closeWorldDialog();
+            triggerBattleTransition(() => startWildBattle(16, 3, false, null, true));
+          }},
+          { label: '🚀 바로 1번 도로로 출발!', cls: 'bg-sky-600 text-white', fn: () => {
+            showWorldDialog('박사 조수 민지', '좋아요! 동쪽 나무 게이트(16, 18)를 지나면 [1번 도로]가 펼쳐집니다. 라이벌 민혁이 기다리고 있으니 멋진 모험 되세요!');
+          }}
+        ]
+      );
     }
 
     function tryMove(dx, dy, dir, isChained = false) {
@@ -2429,6 +2506,13 @@
       playerData.dir = dir;
       const nx = playerData.x + dx, ny = playerData.y + dy;
       const loc = playerData.location || 'overworld';
+
+      // 튜토리얼 완료 전 마을 밖 도로 진출 차단 안내
+      if (loc === 'overworld' && playerData.currentRegion === 1 && !playerData.tutorialDone && (nx >= 17 || ny <= 12)) {
+        SoundFX.click();
+        showWorldDialog('박사 조수 민지', '잠깐만요! 마을 밖 도로에는 야생 포켓몬이 튀어나와요! 먼저 오박사 연구소 앞(5, 17)에 있는 저에게 포켓몬 잡는 법과 도구 사용법을 배우고 출발하세요!');
+        return;
+      }
 
       if (loc !== 'overworld') {
         const m = INDOOR_MAPS[loc];
@@ -2591,7 +2675,9 @@
 
       if (npc) {
         SoundFX.click();
-        if (npc.role === 'nurse') {
+        if (npc.role === 'aide') {
+          runAideTutorialSequence(false);
+        } else if (npc.role === 'nurse') {
           healAllParty();
           worldAnim.healGlow = 36;
           showWorldDialog('간호순', '기다려 주셔서 감사합니다! 맡겨주신 포켓몬과 기술 PP가 모두 건강해졌습니다!');
@@ -3313,6 +3399,23 @@
 
       drawDockFerry(ctx);
 
+      // 마을 ↔ 도로 경계 아치 게이트 (동쪽 1번 도로 입구 & 북쪽 숲길 입구)
+      const drawRouteGate = (gx, gy, label) => {
+        const px = gx * TILE, py = gy * TILE;
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(px + 2, py - 10, 7, TILE + 8);
+        ctx.fillRect(px + TILE - 9, py - 10, 7, TILE + 8);
+        ctx.fillStyle = '#b45309';
+        ctx.beginPath(); ctx.roundRect(px - 4, py - 16, TILE + 8, 12, 4); ctx.fill();
+        ctx.fillStyle = '#fef08a';
+        ctx.font = 'bold 9px "Noto Sans KR"';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, px + TILE / 2, py - 7);
+        ctx.textAlign = 'left';
+      };
+      drawRouteGate(16, 18, '1번 도로');
+      drawRouteGate(11, 13, '숲길 입구');
+
       // 북서쪽 전설의 제단 위 전설 포켓몬
       const lg = reg.legend;
       const lx = 6 * TILE, ly = 2.4 * TILE + Math.sin(worldAnim.tick * 0.09) * 4;
@@ -3577,21 +3680,18 @@
           <p class="text-[11px] text-slate-400 mt-1">상대: <b class="text-amber-300">${ev.name}</b> • 보상: ₽ ${ev.reward.toLocaleString()}</p>`;
         body.appendChild(card);
       });
-
-      const lg = reg.legend;
-      const lgDone = defeated.includes(lg.id);
-      const sealBroken = reg.storyEvents.every(ev => defeated.includes(ev.id));
-      const lgCard = document.createElement('div');
-      lgCard.className = `p-4 rounded-2xl border-2 ${lgDone ? 'bg-emerald-950/35 border-emerald-500/40' : (sealBroken ? 'bg-fuchsia-950/35 border-fuchsia-400/70' : 'bg-slate-950/60 border-slate-800 opacity-70')}`;
-      lgCard.innerHTML = `
-        <div class="flex items-center justify-between gap-2 mb-1">
-          <span class="font-game text-base text-fuchsia-300">5장 • 전설의 제단 (${lg.name} Lv.${lg.lv})</span>
-          <span class="text-[11px] font-black px-2 py-0.5 rounded-lg ${lgDone ? 'bg-emerald-500/20 text-emerald-300' : (sealBroken ? 'bg-fuchsia-500/20 text-fuchsia-300' : 'bg-slate-800 text-slate-400')}">
-            ${lgDone ? '✅ 제압/포획 완료' : (sealBroken ? '✨ 봉인 해제됨' : '🔒 1~4장 스토리 클리어 필요')}
-          </span>
-        </div>
-        <p class="text-xs text-slate-200 font-bold">📍 북서쪽 전설의 제단(6, 2)에서 ${lg.name}에게 도전하세요!</p>`;
-      body.appendChild(lgCard);
+      if (reg.id === 1) {
+        const pDone = !!playerData.tutorialDone;
+        const pCard = document.createElement('div');
+        pCard.className = `p-4 rounded-2xl border-2 ${pDone ? 'bg-emerald-950/35 border-emerald-500/40' : 'bg-slate-950 border-sky-400/80'}`;
+        pCard.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-game text-base ${pDone ? 'text-emerald-300' : 'text-sky-300'}">프롤로그 • 박사 조수 민지의 포획 &amp; 도구 강습</span>
+            <span class="text-[11px] font-black px-2 py-0.5 rounded-lg ${pDone ? 'bg-emerald-500/20 text-emerald-300' : 'bg-sky-500/20 text-sky-300'}">${pDone ? '✅ 수료 완료' : '🔥 진행 중'}</span>
+          </div>
+          <p class="text-xs text-slate-200 font-bold">📍 오박사 연구소 밖(5, 17)의 박사 조수 민지에게 포획법과 도구 사용법을 배우세요!</p>`;
+        body.prepend(pCard);
+      }
 
       document.getElementById('modal-story').classList.remove('hidden');
     }
@@ -3608,23 +3708,19 @@
         const myBadges = playerData.regionBadges[rid] || [];
         const leagueCleared = !!playerData.regionLeagueCleared[rid];
 
-        const card = document.createElement('div');
-        card.className = `p-4 rounded-2xl border-2 ${isCurrent ? 'bg-slate-950 border-amber-400/80' : (unlocked ? 'bg-slate-950/90 border-slate-700' : 'bg-slate-950/50 border-slate-800 opacity-70')}`;
-
         const badgesHtml = reg.gyms.map(g => {
           const got = myBadges.includes(g.badge);
-          return `<span class="px-2 py-1 rounded-lg text-[11px] font-bold border ${got ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-200' : 'bg-slate-900 border-slate-800 text-slate-500'}">${got ? '🏅' : '🔒'} ${g.num}.${g.badge}</span>`;
+          return `<span class="text-[11px] font-bold px-2 py-1 rounded-lg border ${got ? 'bg-amber-400/20 border-amber-400/60 text-amber-200' : 'bg-slate-900 border-slate-800 text-slate-500'}">${got ? g.icon : '🔒'} ${g.badge}</span>`;
         }).join('');
 
-        let actionHtml = '';
-        if (!unlocked) {
-          actionHtml = `<span class="text-xs font-extrabold text-slate-500">🔒 이전 지방 챔피언 리그 클리어 시 해금</span>`;
-        } else if (isCurrent) {
-          actionHtml = `<span class="px-3 py-1 rounded-xl bg-amber-400/20 border border-amber-400/50 text-amber-300 text-xs font-extrabold">📍 현재 모험 중인 지방</span>`;
-        } else {
-          actionHtml = `<button data-travel="${rid}" class="btn-3d px-3.5 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-extrabold">🚢 ${reg.short}지방으로 항해 이동</button>`;
-        }
+        const actionHtml = isCurrent
+          ? '<span class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-black">📍 현재 모험 중</span>'
+          : (unlocked
+            ? `<button data-travel="${rid}" class="btn-3d px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold">🚢 이동하기</button>`
+            : '<span class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-400 text-xs font-bold">🔒 이전 리그 제패 필요</span>');
 
+        const card = document.createElement('div');
+        card.className = `p-4 rounded-2xl border-2 ${isCurrent ? 'bg-slate-950 border-sky-400/70' : (unlocked ? 'bg-slate-950/90 border-slate-700' : 'bg-slate-950/50 border-slate-800 opacity-70')}`;
         card.innerHTML = `
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <div>
@@ -3773,7 +3869,7 @@
        8. 배틀 엔진 (야생 포획 · 스토리 · 트레이너 · 24체육관 · 3대 챔피언 · 온라인 1:1)
        ========================================================================= */
     const battle = {
-      active: false, mode: 'wild', turn: 1, p1Party: [], p2Party: [], p1Idx: 0, p2Idx: 0,
+      active: false, mode: 'wild', isTutorial: false, turn: 1, p1Party: [], p2Party: [], p1Idx: 0, p2Idx: 0,
       npcInfo: null, legendId: null, busy: false, pendingP1Act: null
     };
     const p1Active = () => battle.p1Party[battle.p1Idx];
@@ -3790,15 +3886,128 @@
       });
     }
 
-    function startWildBattle(dex, level, isLegend = false, legendId = null) {
+    function getMonTypes(mon) {
+      const sp = SPECIES[mon.dex] || SPECIES[25];
+      if (mon.isMega && sp.mega?.types) return sp.mega.types;
+      return sp.types;
+    }
+
+    function getMonStats(mon) {
+      ensurePokemonStats(mon);
+      const sp = SPECIES[mon.dex] || SPECIES[25];
+      const mg = mon.isMega && sp.mega ? sp.mega : null;
+      return {
+        atk: Math.max(1, mon.atk + (mg?.atkB || 0)),
+        def: Math.max(1, mon.def + (mg?.defB || 0)),
+        spAtk: Math.max(1, mon.spAtk + (mg?.spAtkB || 0)),
+        spDef: Math.max(1, mon.spDef + (mg?.spDefB || 0)),
+        spd: Math.max(1, mon.spd + (mg?.spdB || 0))
+      };
+    }
+
+    function getMonDisplayName(mon) {
+      const sp = SPECIES[mon.dex] || SPECIES[25];
+      const base = mon.isMega && sp.mega ? sp.mega.name : (mon.isGmax && sp.gmax ? sp.gmax.name : sp.name);
+      return `${mon.shiny ? '✨' : ''}${base}`;
+    }
+
+    function setBattleMessage(msg) {
+      const el = document.getElementById('b-message');
+      if (el) el.textContent = msg;
+    }
+
+    function addBattleLog(msg) {
+      const log = document.getElementById('b-log');
+      if (!log) return;
+      const line = document.createElement('div');
+      line.textContent = `• ${msg}`;
+      log.appendChild(line);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function showBattleMenu(menu) {
+      ['main', 'moves', 'bag', 'party', 'wait'].forEach(k => {
+        const el = document.getElementById(`b-menu-${k}`);
+        if (!el) return;
+        if (k === menu) {
+          el.classList.remove('hidden');
+          if (k !== 'main') el.classList.add('flex');
+        } else {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }
+      });
+      if (menu === 'moves') renderMovesMenu();
+      else if (menu === 'bag') renderBagMenu();
+      else if (menu === 'party') renderBattlePartyMenu();
+    }
+
+    function renderBattleHUD() {
+      const isOnlineP2 = battle.mode === 'online' && net.role === 'p2';
+      const myMon = isOnlineP2 ? p2Active() : p1Active();
+      const oppMon = isOnlineP2 ? p1Active() : p2Active();
+      const myParty = isOnlineP2 ? battle.p2Party : battle.p1Party;
+      const oppParty = isOnlineP2 ? battle.p1Party : battle.p2Party;
+      if (!myMon || !oppMon) return;
+
+      document.getElementById('b-turn-badge').textContent = `TURN ${battle.turn}`;
+
+      // 상대 HUD
+      document.getElementById('b-opp-tag').textContent = battle.mode === 'wild' ? '야생' : (battle.mode === 'online' ? '상대' : '트레이너');
+      document.getElementById('b-opp-name').textContent = `${getMonDisplayName(oppMon)}${oppMon.gender || ''}`;
+      document.getElementById('b-opp-lv').textContent = `Lv.${oppMon.level}`;
+      document.getElementById('b-opp-types').innerHTML = getMonTypes(oppMon).map(t => `<span class="text-[9px] font-black px-1.5 py-0.5 rounded ${TYPE_INFO[t].bg} ${TYPE_INFO[t].text}">${TYPE_INFO[t].name}</span>`).join('');
+      const oppPct = Math.max(0, Math.min(100, (oppMon.hp / oppMon.maxHp) * 100));
+      const oppBar = document.getElementById('b-opp-hp-bar');
+      oppBar.style.width = `${oppPct}%`;
+      oppBar.className = `hp-fill h-full rounded-full ${oppPct > 50 ? 'bg-emerald-400' : (oppPct > 20 ? 'bg-amber-400' : 'bg-rose-500')}`;
+      document.getElementById('b-opp-hp-text').textContent = `${oppMon.hp} / ${oppMon.maxHp}`;
+      document.getElementById('b-opp-balls').innerHTML = oppParty.map(m => `<span class="w-2.5 h-2.5 rounded-full inline-block border border-slate-700 ${m.hp > 0 ? 'bg-rose-500' : 'bg-slate-400'}"></span>`).join('');
+      const oppGim = document.getElementById('b-opp-gimmick');
+      if (oppMon.isMega) { oppGim.textContent = '💎 메가'; oppGim.className = 'text-[10px] font-black px-1.5 py-0.5 rounded bg-purple-600 text-white'; }
+      else if (oppMon.isGmax) { oppGim.textContent = `🔥 거다이(${oppMon.gmaxTurns})`; oppGim.className = 'text-[10px] font-black px-1.5 py-0.5 rounded bg-rose-600 text-white'; }
+      else { oppGim.className = 'hidden'; }
+
+      const p2Box = document.getElementById('p2-sprite-box');
+      p2Box.style.opacity = '1';
+      p2Box.className = `w-full h-full flex items-center justify-center anim-idle ${oppMon.isMega ? 'mega-aura' : ''} ${oppMon.isGmax ? 'gmax-aura' : ''}`;
+      p2Box.innerHTML = buildImg(oppMon, true, false);
+
+      // 내 HUD
+      document.getElementById('b-my-name').textContent = `${getMonDisplayName(myMon)}${myMon.gender || ''}`;
+      document.getElementById('b-my-lv').textContent = `Lv.${myMon.level}`;
+      document.getElementById('b-my-types').innerHTML = getMonTypes(myMon).map(t => `<span class="text-[9px] font-black px-1.5 py-0.5 rounded ${TYPE_INFO[t].bg} ${TYPE_INFO[t].text}">${TYPE_INFO[t].name}</span>`).join('');
+      const myPct = Math.max(0, Math.min(100, (myMon.hp / myMon.maxHp) * 100));
+      const myBar = document.getElementById('b-my-hp-bar');
+      myBar.style.width = `${myPct}%`;
+      myBar.className = `hp-fill h-full rounded-full ${myPct > 50 ? 'bg-emerald-400' : (myPct > 20 ? 'bg-amber-400' : 'bg-rose-500')}`;
+      const expPct = myMon.expNext ? Math.max(0, Math.min(100, ((myMon.exp || 0) / myMon.expNext) * 100)) : 0;
+      document.getElementById('b-my-exp-bar').style.width = `${expPct}%`;
+      document.getElementById('b-my-hp-text').textContent = `${myMon.hp} / ${myMon.maxHp}`;
+      document.getElementById('b-my-balls').innerHTML = myParty.map(m => `<span class="w-2.5 h-2.5 rounded-full inline-block border border-slate-700 ${m.hp > 0 ? 'bg-sky-500' : 'bg-slate-400'}"></span>`).join('');
+      const myGim = document.getElementById('b-my-gimmick');
+      if (myMon.isMega) { myGim.textContent = '💎 메가'; myGim.className = 'text-[10px] font-black px-1.5 py-0.5 rounded bg-purple-600 text-white'; }
+      else if (myMon.isGmax) { myGim.textContent = `🔥 거다이(${myMon.gmaxTurns})`; myGim.className = 'text-[10px] font-black px-1.5 py-0.5 rounded bg-rose-600 text-white'; }
+      else { myGim.className = 'hidden'; }
+
+      const p1Box = document.getElementById('p1-sprite-box');
+      p1Box.style.opacity = '1';
+      p1Box.className = `w-full h-full flex items-center justify-center anim-idle ${myMon.isMega ? 'mega-aura' : ''} ${myMon.isGmax ? 'gmax-aura' : ''}`;
+      p1Box.innerHTML = buildImg(myMon, true, true);
+    }
+
+    function startWildBattle(dex, level, isLegend = false, legendId = null, isTutorial = false) {
       if (!playerData.party.some(m => m.hp > 0)) { healAllParty(); }
-      const wildMon = createPokemonInstance(dex, level, 'roll');
-      battle.active = true; battle.mode = 'wild'; battle.turn = 1;
+      const wildMon = createPokemonInstance(dex, level, isTutorial ? false : 'roll');
+      battle.active = true; battle.mode = 'wild'; battle.isTutorial = isTutorial; battle.turn = 1;
       battle.p1Party = playerData.party; battle.p2Party = [wildMon];
       battle.p1Idx = Math.max(0, battle.p1Party.findIndex(m => m.hp > 0)); battle.p2Idx = 0;
       battle.npcInfo = null; battle.legendId = legendId; battle.busy = false;
-      enterBattleScreen(isLegend ? '👑 전설의 포켓몬' : '🌿 야생 배틀', isLegend ? 'champion' : 'wild');
-      if (wildMon.shiny) {
+      enterBattleScreen(isTutorial ? '🎓 조수 민지의 포획 실습' : (isLegend ? '👑 전설의 포켓몬' : '🌿 야생 배틀'), isLegend ? 'champion' : 'wild');
+      if (isTutorial) {
+        addBattleLog('💡 조수 민지: 먼저 [⚔️ 싸우기]로 야생 구구의 HP를 줄인 뒤 [🎒 가방 → 🔴 몬스터볼]을 던져보세요!');
+        setBattleMessage(`포획 연습용 야생 ${SPECIES[dex].name}(Lv.${level})가 나타났다! 먼저 공격해 HP를 줄여보자!`);
+      } else if (wildMon.shiny) {
         SoundFX.shinySparkle();
         spawnFloat('p2', '✨ 이로치 등장!', '#fde047');
         setBattleMessage(`앗! 색이 다른 ✨ 야생 ${SPECIES[dex].name}(Lv.${level})가 나타났다!`);
@@ -3809,7 +4018,7 @@
 
     function startTrainerBattle(npc) {
       if (!playerData.party.some(m => m.hp > 0)) { healAllParty(); }
-      battle.active = true; battle.mode = npc.role; battle.turn = 1;
+      battle.active = true; battle.mode = npc.role; battle.isTutorial = false; battle.turn = 1;
       battle.p1Party = playerData.party;
       battle.p2Party = npc.team.map(([d, lv]) => createPokemonInstance(d, lv, false));
       battle.p1Idx = Math.max(0, battle.p1Party.findIndex(m => m.hp > 0)); battle.p2Idx = 0;
@@ -3824,7 +4033,7 @@
 
     function startOnlineBattle() {
       seedRng(net.turnSeed);
-      battle.active = true; battle.mode = 'online'; battle.turn = 1;
+      battle.active = true; battle.mode = 'online'; battle.isTutorial = false; battle.turn = 1;
       const myClone = clonePartyForOnline(playerData.party);
       const oppClone = clonePartyForOnline(net.oppParty);
       battle.p1Party = net.role === 'p1' ? myClone : oppClone;
@@ -3852,7 +4061,9 @@
     }
 
     function exitBattleToWorld() {
+      const wasTutorial = battle.isTutorial;
       battle.active = false;
+      battle.isTutorial = false;
       [...battle.p1Party, ...battle.p2Party].forEach(m => { if (m) { m.isMega = false; m.isGmax = false; m.gmaxTurns = 0; } });
       if (net.activeBattleConn) { try { net.activeBattleConn.close(); } catch {} net.activeBattleConn = null; }
       saveCurrentPlayer();
@@ -3861,98 +4072,9 @@
       syncPlayerVisualPos();
       renderWorldQuickParty();
       syncWorldBgm();
-    }
-
-    function setBattleMessage(msg) { document.getElementById('b-message').textContent = msg; }
-    function addBattleLog(msg) {
-      const box = document.getElementById('b-log'); const d = document.createElement('div'); d.textContent = '• ' + msg;
-      box.appendChild(d); box.scrollTop = box.scrollHeight;
-    }
-
-    function getMonDisplayName(m) {
-      const sp = SPECIES[m.dex];
-      const base = m.isMega ? sp.mega.name : (m.isGmax ? sp.gmax.name : sp.name);
-      return `${m.shiny ? '✨' : ''}${base}${m.gender || ''}`;
-    }
-    function getMonTypes(m) { const sp = SPECIES[m.dex]; return (m.isMega && sp.mega?.types) ? sp.mega.types : sp.types; }
-    function getMonStats(m) {
-      ensurePokemonStats(m);
-      const sp = SPECIES[m.dex];
-      let atk = m.atk, def = m.def, spAtk = m.spAtk, spDef = m.spDef, spd = m.spd;
-      if (m.isMega && sp.mega) {
-        atk = Math.max(10, atk + (sp.mega.atkB || 0));
-        def = Math.max(10, def + (sp.mega.defB || 0));
-        spAtk = Math.max(10, spAtk + (sp.mega.spAtkB || 0));
-        spDef = Math.max(10, spDef + (sp.mega.spDefB || 0));
-        spd = Math.max(10, spd + (sp.mega.spdB || 0));
-      }
-      return { atk, def, spAtk, spDef, spd };
-    }
-
-    function renderBattleHUD() {
-      const isOnlineP2 = battle.mode === 'online' && net.role === 'p2';
-      const myMon = isOnlineP2 ? p2Active() : p1Active();
-      const oppMon = isOnlineP2 ? p1Active() : p2Active();
-      const myParty = isOnlineP2 ? battle.p2Party : battle.p1Party;
-      const oppParty = isOnlineP2 ? battle.p1Party : battle.p2Party;
-
-      document.getElementById('b-turn-badge').textContent = `TURN ${battle.turn}`;
-      document.getElementById('b-my-name').textContent = getMonDisplayName(myMon);
-      document.getElementById('b-my-lv').textContent = `Lv.${myMon.level}`;
-      document.getElementById('b-my-types').innerHTML = getMonTypes(myMon).map(t => `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded ${TYPE_INFO[t].bg} ${TYPE_INFO[t].text}">${TYPE_INFO[t].name}</span>`).join('');
-      const myPct = Math.max(0, Math.min(100, (myMon.hp / myMon.maxHp) * 100));
-      const myBar = document.getElementById('b-my-hp-bar'); myBar.style.width = `${myPct}%`;
-      myBar.className = `hp-fill h-full rounded-full ${myPct > 50 ? 'bg-emerald-400' : (myPct > 20 ? 'bg-amber-400' : 'bg-rose-500')}`;
-      document.getElementById('b-my-hp-text').textContent = `${myMon.hp} / ${myMon.maxHp}`;
-      document.getElementById('b-my-exp-bar').style.width = battle.mode === 'online' ? '0%' : `${Math.min(100, (myMon.exp / myMon.expNext) * 100)}%`;
-      document.getElementById('b-my-balls').innerHTML = myParty.map(m => `<span class="w-2.5 h-2.5 rounded-full ${m.hp > 0 ? 'bg-emerald-400' : 'bg-slate-600'}"></span>`).join('');
-      const myGim = document.getElementById('b-my-gimmick');
-      if (myMon.isMega) { myGim.textContent = '💎MEGA'; myGim.className = 'text-[10px] font-black px-1.5 py-0.5 rounded bg-fuchsia-600 text-white'; myGim.classList.remove('hidden'); }
-      else if (myMon.isGmax) { myGim.textContent = `🔥GMAX(${myMon.gmaxTurns})`; myGim.className = 'text-[10px] font-black px-1.5 py-0.5 rounded bg-rose-600 text-white'; myGim.classList.remove('hidden'); }
-      else myGim.classList.add('hidden');
-
-      document.getElementById('b-opp-tag').textContent = battle.mode === 'wild' ? '야생' : (battle.mode === 'online' ? net.oppName : battle.npcInfo.name);
-      document.getElementById('b-opp-name').textContent = getMonDisplayName(oppMon);
-      document.getElementById('b-opp-lv').textContent = `Lv.${oppMon.level}`;
-      document.getElementById('b-opp-types').innerHTML = getMonTypes(oppMon).map(t => `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded ${TYPE_INFO[t].bg} ${TYPE_INFO[t].text}">${TYPE_INFO[t].name}</span>`).join('');
-      const oppPct = Math.max(0, Math.min(100, (oppMon.hp / oppMon.maxHp) * 100));
-      const oppBar = document.getElementById('b-opp-hp-bar'); oppBar.style.width = `${oppPct}%`;
-      oppBar.className = `hp-fill h-full rounded-full ${oppPct > 50 ? 'bg-emerald-400' : (oppPct > 20 ? 'bg-amber-400' : 'bg-rose-500')}`;
-      document.getElementById('b-opp-hp-text').textContent = `${oppMon.hp} / ${oppMon.maxHp}`;
-      document.getElementById('b-opp-balls').innerHTML = oppParty.map(m => `<span class="w-2.5 h-2.5 rounded-full ${m.hp > 0 ? 'bg-rose-400' : 'bg-slate-600'}"></span>`).join('');
-      const oppGim = document.getElementById('b-opp-gimmick');
-      if (oppMon.isMega) { oppGim.textContent = '💎MEGA'; oppGim.className = 'text-[10px] font-black px-1.5 py-0.5 rounded bg-fuchsia-600 text-white'; oppGim.classList.remove('hidden'); }
-      else if (oppMon.isGmax) { oppGim.textContent = `🔥GMAX(${oppMon.gmaxTurns})`; oppGim.className = 'text-[10px] font-black px-1.5 py-0.5 rounded bg-rose-600 text-white'; oppGim.classList.remove('hidden'); }
-      else oppGim.classList.add('hidden');
-
-      const p1Box = document.getElementById('p1-sprite-box'), p2Box = document.getElementById('p2-sprite-box');
-      p1Box.innerHTML = buildImg(myMon, true, true);
-      p2Box.innerHTML = buildImg(oppMon, true, false);
-      p1Box.className = `w-full h-full flex items-center justify-center anim-idle ${myMon.isMega ? 'mega-aura' : ''} ${myMon.isGmax ? 'gmax-aura' : ''}`;
-      p2Box.className = `w-full h-full flex items-center justify-center anim-idle ${oppMon.isMega ? 'mega-aura' : ''} ${oppMon.isGmax ? 'gmax-aura' : ''}`;
-      document.getElementById('pokeball-anim').classList.add('hidden');
-      p2Box.style.opacity = '1';
-    }
-
-    function showBattleMenu(menu) {
-      ['b-menu-main', 'b-menu-moves', 'b-menu-bag', 'b-menu-party', 'b-menu-wait'].forEach(id => {
-        const el = document.getElementById(id); el.classList.add('hidden'); el.classList.remove('flex', 'grid');
-      });
-      if (menu === 'main') {
-        document.getElementById('b-menu-main').classList.remove('hidden'); document.getElementById('b-menu-main').classList.add('grid');
-        document.getElementById('b-cmd-bag').disabled = battle.mode === 'online';
-        document.getElementById('b-cmd-run').textContent = battle.mode === 'wild' ? '🏃 도망친다' : '🏳️ 항복';
-      } else if (menu === 'moves') {
-        renderMovesMenu();
-        document.getElementById('b-menu-moves').classList.remove('hidden'); document.getElementById('b-menu-moves').classList.add('flex');
-      } else if (menu === 'bag') {
-        renderBagMenu();
-        document.getElementById('b-menu-bag').classList.remove('hidden'); document.getElementById('b-menu-bag').classList.add('flex');
-      } else if (menu === 'party') {
-        renderBattlePartyMenu();
-        document.getElementById('b-menu-party').classList.remove('hidden'); document.getElementById('b-menu-party').classList.add('flex');
-      } else if (menu === 'wait') {
-        document.getElementById('b-menu-wait').classList.remove('hidden'); document.getElementById('b-menu-wait').classList.add('flex');
+      if (wasTutorial) {
+        healAllParty();
+        showWorldDialog('박사 조수 민지', '완벽해요! 이제 포켓몬 포획과 도구 사용법을 완벽히 익히셨네요! 파티도 회복해 드렸으니 동쪽 게이트(16, 18)를 지나 [1번 도로]로 모험을 떠나세요!');
       }
     }
 
@@ -3996,6 +4118,10 @@
     }
 
     function renderBagMenu() {
+      if (battle.isTutorial && (playerData.bag.pokeball || 0) <= 0) {
+        playerData.bag.pokeball = 1;
+        addBattleLog('💡 조수 민지: 연습용 몬스터볼을 하나 더 건네주었다!');
+      }
       const grid = document.getElementById('b-bag-grid'); grid.innerHTML = '';
       const entries = [
         { id: 'pokeball', name: '🔴 몬스터볼', mult: 1.0, kind: 'ball' },
@@ -4077,7 +4203,7 @@
         if (it.kind === 'ball') {
           const wild = p2Active(), sp = SPECIES[wild.dex];
           const hpFactor = (3 * wild.maxHp - 2 * wild.hp) / (3 * wild.maxHp);
-          const rate = Math.min(0.95, Math.max(0.08, sp.catchRate * it.mult * hpFactor));
+          const rate = battle.isTutorial ? 1.0 : Math.min(0.95, Math.max(0.08, sp.catchRate * it.mult * hpFactor));
           const ballEl = document.getElementById('pokeball-anim'), ballSvg = document.getElementById('pokeball-svg');
           ballEl.classList.remove('hidden');
           ballEl.style.right = 'auto';
@@ -4172,37 +4298,47 @@
 
         if (mv.kind === 'heal') {
           const rec = Math.round(atk.maxHp * 0.5); atk.hp = Math.min(atk.maxHp, atk.hp + rec);
-          SoundFX.heal(); spawnFloat(atkVisual, `+${rec} HP`, '#34d399'); renderBattleHUD(); await wait(700);
+          SoundFX.heal();
+          await playChampionsAttackVfx(atkVisual, atkVisual, mv, 1, false, true);
+          spawnFloat(atkVisual, `+${rec} HP`, '#34d399'); renderBattleHUD(); await wait(520);
         } else {
           const eff = mv.isStruggle ? 1 : getEff(mv.type, getMonTypes(def));
           const aSt = getMonStats(atk), dSt = getMonStats(def);
           const pow = isGmax ? Math.min(160, Math.round(mv.power * 1.35)) : mv.power;
           const stab = (!mv.isStruggle && getMonTypes(atk).includes(mv.type)) ? 1.5 : 1;
-          const isCrit = eff > 0 && bRand() < (1 / 24);
+          const isCrit = !battle.isTutorial && eff > 0 && bRand() < (1 / 24);
           const critMult = isCrit ? 1.5 : 1;
           const rnd = 0.85 + bRand() * 0.15;
 
           const atkStat = mv.cat === 'spc' ? aSt.spAtk : aSt.atk;
           const defStat = mv.cat === 'spc' ? dSt.spDef : dSt.def;
           const baseDmg = (((2 * atk.level) / 5 + 2) * pow * (atkStat / Math.max(1, defStat))) / 50 + 2;
-          const dmg = eff === 0 ? 0 : Math.max(1, Math.round(baseDmg * stab * eff * critMult * rnd));
+          let dmg = eff === 0 ? 0 : Math.max(1, Math.round(baseDmg * stab * eff * critMult * rnd));
+          if (battle.isTutorial && atkSide === 'p1' && def.hp - dmg <= 0) {
+            dmg = Math.max(1, def.hp - 2);
+          }
 
+          // 포켓몬 챔피언스 스타일 다이나믹 카메라 줌인 + 에너지 차지 + 궤적/참격 VFX
+          const stg = document.getElementById('battle-stage');
+          stg.classList.add(`cam-focus-${atkVisual}`);
           const aBox = document.getElementById(`${atkVisual}-sprite-box`), dBox = document.getElementById(`${defVisual}-sprite-box`);
           aBox.classList.add(mv.cat === 'spc' ? 'anim-cast' : `anim-dash-${atkVisual}`);
-          await wait(240);
-          spawnParticles(defVisual, TYPE_INFO[mv.type].hex, eff >= 2 ? 26 : 14);
+
+          await playChampionsAttackVfx(atkVisual, defVisual, mv, eff, isCrit, false);
+
+          stg.classList.remove('cam-focus-p1', 'cam-focus-p2');
+          if (eff > 0) stg.classList.add(`cam-focus-${defVisual}`);
           SoundFX.hit(eff);
           aBox.classList.remove('anim-cast', 'anim-dash-p1', 'anim-dash-p2');
 
           if (eff === 0) {
             spawnFloat(defVisual, '효과가 없다...', '#cbd5e1');
             addBattleLog(`하지만 ${getMonDisplayName(def)}에게는 효과가 없는 듯하다!`);
-            await wait(750);
+            await wait(700);
           } else {
             def.hp = Math.max(0, def.hp - dmg);
-            dBox.classList.add('anim-hit');
+            dBox.classList.add(`anim-hit-${defVisual}`);
             if (eff >= 2 || isCrit) {
-              const stg = document.getElementById('battle-stage');
               stg.classList.add('anim-stage-shake');
               setTimeout(() => stg.classList.remove('anim-stage-shake'), 420);
             }
@@ -4210,6 +4346,9 @@
             if (eff >= 2) addBattleLog('효과가 굉장했다!');
             else if (eff < 1) addBattleLog('효과가 별로인 듯하다...');
             if (isCrit) addBattleLog('급소에 맞았다!');
+            if (battle.isTutorial && atkSide === 'p1') {
+              addBattleLog('💡 조수 민지: 잘했어요! 이제 [🎒 가방 → 🔴 몬스터볼]을 던져 포획해 보세요!');
+            }
 
             if (mv.drain) {
               const dr = Math.max(1, Math.round(dmg * mv.drain)); atk.hp = Math.min(atk.maxHp, atk.hp + dr);
@@ -4221,9 +4360,10 @@
               addBattleLog(`${getMonDisplayName(atk)}(은)는 반동 데미지를 입었다!`);
             }
             renderBattleHUD();
-            await wait(550);
-            dBox.classList.remove('anim-hit');
+            await wait(520);
+            dBox.classList.remove('anim-hit-p1', 'anim-hit-p2');
           }
+          stg.classList.remove('cam-focus-p1', 'cam-focus-p2');
         }
 
         if (def.hp <= 0) {
@@ -4347,106 +4487,178 @@
     }
 
     const vfxCanvas = document.getElementById('vfx-canvas'), vfxCtx = vfxCanvas.getContext('2d');
-    let particles = [], vfxRunning = false;
+    let particles = [], shockwaves = [], slashArcs = [], vfxBeam = null, vfxFlashAlpha = 0, vfxFlashColor = '#ffffff', vfxRunning = false;
     function resizeBattleCanvas() { const s = document.getElementById('battle-stage'); vfxCanvas.width = s.clientWidth || 960; vfxCanvas.height = s.clientHeight || 395; }
-    function spawnParticles(side, color, count) {
-      const rect = document.getElementById(`${side}-sprite-anchor`).getBoundingClientRect(), sRect = document.getElementById('battle-stage').getBoundingClientRect();
-      const cx = (rect.left - sRect.left) + rect.width / 2, cy = (rect.top - sRect.top) + rect.height / 2;
-      for (let i = 0; i < count; i++) {
-        const ang = Math.random() * Math.PI * 2, spd = 2 + Math.random() * 6;
-        particles.push({ x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: 3 + Math.random() * 5, a: 1, color });
-      }
+
+    function getAnchorCenter(side) {
+      const rect = document.getElementById(`${side}-sprite-anchor`).getBoundingClientRect();
+      const sRect = document.getElementById('battle-stage').getBoundingClientRect();
+      return {
+        x: (rect.left - sRect.left) + rect.width / 2,
+        y: (rect.top - sRect.top) + rect.height / 2
+      };
+    }
+
+    function ensureVfxLoop() {
       if (!vfxRunning) { vfxRunning = true; requestAnimationFrame(stepVfx); }
     }
+
+    function spawnParticles(side, color, count) {
+      const { x: cx, y: cy } = getAnchorCenter(side);
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2, spd = 2.5 + Math.random() * 7.5;
+        particles.push({ x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: 3 + Math.random() * 5.5, a: 1, color });
+      }
+      ensureVfxLoop();
+    }
+
+    function playChampionsAttackVfx(atkSide, defSide, mv, eff, isCrit, isHeal) {
+      return new Promise((resolve) => {
+        resizeBattleCanvas();
+        const hex = isHeal ? '#34d399' : (TYPE_INFO[mv.type]?.hex || '#facc15');
+        const src = getAnchorCenter(atkSide);
+        const dst = getAnchorCenter(defSide);
+
+        // 1단계: 에너지 차지 & 수렴 파티클
+        shockwaves.push({ x: src.x, y: src.y, r: 48, maxR: 8, alpha: 0.95, color: hex, shrink: true });
+        for (let i = 0; i < 16; i++) {
+          const ang = (Math.PI * 2 * i) / 16;
+          particles.push({
+            x: src.x + Math.cos(ang) * 44, y: src.y + Math.sin(ang) * 44,
+            vx: -Math.cos(ang) * 3.1, vy: -Math.sin(ang) * 3.1,
+            r: 3.5, a: 1, color: i % 2 === 0 ? hex : '#ffffff'
+          });
+        }
+        ensureVfxLoop();
+
+        if (isHeal) {
+          setTimeout(() => {
+            shockwaves.push({ x: src.x, y: src.y, r: 10, maxR: 72, alpha: 0.95, color: '#34d399', shrink: false });
+            for (let i = 0; i < 20; i++) {
+              particles.push({
+                x: src.x + (Math.random() - 0.5) * 60, y: src.y + 20,
+                vx: (Math.random() - 0.5) * 1.2, vy: -2.5 - Math.random() * 3.5,
+                r: 4, a: 1, color: i % 2 === 0 ? '#6ee7b7' : '#fef08a'
+              });
+            }
+            ensureVfxLoop();
+            setTimeout(resolve, 240);
+          }, 180);
+          return;
+        }
+
+        // 2단계: 특수기(에너지 빔/구체 발사) vs 물리기(돌진 참격 아크)
+        setTimeout(() => {
+          if (mv.cat === 'spc') {
+            vfxBeam = { sx: src.x, sy: src.y, dx: dst.x, dy: dst.y, progress: 0, color: hex };
+            ensureVfxLoop();
+          } else {
+            for (let i = 0; i < 3; i++) {
+              const t = (i + 1) / 4;
+              particles.push({
+                x: src.x + (dst.x - src.x) * t, y: src.y + (dst.y - src.y) * t,
+                vx: 0, vy: 0, r: 22 - i * 4, a: 0.55, color: hex
+              });
+            }
+          }
+
+          // 3단계: 명중 순간 충격파 + 화면 플래시 + 파편 폭발
+          setTimeout(() => {
+            vfxBeam = null;
+            if (eff > 0) {
+              vfxFlashColor = isCrit ? '#fef08a' : (eff >= 2 ? hex : '#ffffff');
+              vfxFlashAlpha = (isCrit || eff >= 2) ? 0.55 : 0.28;
+              shockwaves.push({ x: dst.x, y: dst.y, r: 12, maxR: (isCrit || eff >= 2) ? 105 : 75, alpha: 1, color: hex, shrink: false });
+              if (eff >= 2 || isCrit) {
+                shockwaves.push({ x: dst.x, y: dst.y, r: 6, maxR: 65, alpha: 0.9, color: '#ffffff', shrink: false });
+              }
+              if (mv.cat === 'phy') {
+                slashArcs.push({ x: dst.x, y: dst.y, angle: -0.7, len: 68, alpha: 1, color: '#ffffff' });
+                slashArcs.push({ x: dst.x, y: dst.y, angle: 0.7, len: 68, alpha: 1, color: hex });
+              }
+              spawnParticles(defSide, hex, eff >= 2 ? 30 : 18);
+              spawnParticles(defSide, '#ffffff', 10);
+            }
+            resolve();
+          }, 210);
+        }, 170);
+      });
+    }
+
     function stepVfx() {
       vfxCtx.clearRect(0, 0, vfxCanvas.width, vfxCanvas.height);
+
+      if (vfxFlashAlpha > 0.01) {
+        vfxCtx.globalAlpha = vfxFlashAlpha;
+        vfxCtx.fillStyle = vfxFlashColor;
+        vfxCtx.fillRect(0, 0, vfxCanvas.width, vfxCanvas.height);
+        vfxFlashAlpha *= 0.78;
+      }
+
+      if (vfxBeam) {
+        vfxBeam.progress = Math.min(1, vfxBeam.progress + 0.16);
+        const curX = vfxBeam.sx + (vfxBeam.dx - vfxBeam.sx) * vfxBeam.progress;
+        const curY = vfxBeam.sy + (vfxBeam.dy - vfxBeam.sy) * vfxBeam.progress;
+        vfxCtx.save();
+        vfxCtx.lineCap = 'round';
+        vfxCtx.strokeStyle = vfxBeam.color;
+        vfxCtx.lineWidth = 18;
+        vfxCtx.globalAlpha = 0.65;
+        vfxCtx.beginPath(); vfxCtx.moveTo(vfxBeam.sx, vfxBeam.sy); vfxCtx.lineTo(curX, curY); vfxCtx.stroke();
+        vfxCtx.strokeStyle = '#ffffff';
+        vfxCtx.lineWidth = 7;
+        vfxCtx.globalAlpha = 0.95;
+        vfxCtx.beginPath(); vfxCtx.moveTo(vfxBeam.sx, vfxBeam.sy); vfxCtx.lineTo(curX, curY); vfxCtx.stroke();
+        vfxCtx.fillStyle = '#ffffff';
+        vfxCtx.beginPath(); vfxCtx.arc(curX, curY, 15, 0, Math.PI * 2); vfxCtx.fill();
+        vfxCtx.restore();
+        particles.push({ x: curX, y: curY, vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 4, r: 4, a: 0.9, color: vfxBeam.color });
+      }
+
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const sw = shockwaves[i];
+        if (sw.shrink) {
+          sw.r -= 3.2; sw.alpha -= 0.07;
+          if (sw.r <= sw.maxR || sw.alpha <= 0) { shockwaves.splice(i, 1); continue; }
+        } else {
+          sw.r += 5.5; sw.alpha -= 0.065;
+          if (sw.r >= sw.maxR || sw.alpha <= 0) { shockwaves.splice(i, 1); continue; }
+        }
+        vfxCtx.save();
+        vfxCtx.globalAlpha = Math.max(0, sw.alpha);
+        vfxCtx.strokeStyle = sw.color;
+        vfxCtx.lineWidth = 4;
+        vfxCtx.beginPath(); vfxCtx.arc(sw.x, sw.y, Math.max(1, sw.r), 0, Math.PI * 2); vfxCtx.stroke();
+        vfxCtx.restore();
+      }
+
+      for (let i = slashArcs.length - 1; i >= 0; i--) {
+        const sl = slashArcs[i];
+        sl.alpha -= 0.075;
+        if (sl.alpha <= 0) { slashArcs.splice(i, 1); continue; }
+        vfxCtx.save();
+        vfxCtx.globalAlpha = sl.alpha;
+        vfxCtx.translate(sl.x, sl.y);
+        vfxCtx.rotate(sl.angle);
+        vfxCtx.fillStyle = sl.color;
+        vfxCtx.beginPath();
+        vfxCtx.ellipse(0, 0, sl.len, 5, 0, 0, Math.PI * 2);
+        vfxCtx.fill();
+        vfxCtx.restore();
+      }
+
       particles = particles.filter(p => p.a > 0.02);
       particles.forEach(p => {
-        p.x += p.vx; p.y += p.vy; p.a *= 0.9;
+        p.x += p.vx; p.y += p.vy; p.a *= 0.89;
         vfxCtx.globalAlpha = p.a; vfxCtx.fillStyle = p.color;
         vfxCtx.beginPath(); vfxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); vfxCtx.fill();
       });
       vfxCtx.globalAlpha = 1;
-      if (particles.length) requestAnimationFrame(stepVfx); else vfxRunning = false;
-    }
 
-    /* =========================================================================
-       9. 친구 목록 모달 & 로그인 / UI 이벤트 초기화
-       ========================================================================= */
-    function showFriendMsg(msg) { const el = document.getElementById('friend-msg'); el.textContent = msg; el.classList.remove('hidden'); setTimeout(() => el.classList.add('hidden'), 3500); }
-
-    function renderFriendsModal() {
-      document.getElementById('my-friend-code').textContent = currentUserId;
-      const list = document.getElementById('friends-list'); list.innerHTML = '';
-      if (!playerData.friends.length) {
-        list.innerHTML = '<div class="text-xs text-slate-400 text-center py-8">아직 등록된 친구가 없습니다. 친구의 트레이너 코드를 추가해 보세요!</div>';
-        return;
-      }
-      playerData.friends.forEach((f, idx) => {
-        const online = !!net.friendOnline[f.id];
-        const row = document.createElement('div');
-        row.className = 'bg-slate-950 border border-slate-800 rounded-2xl p-3 flex items-center justify-between gap-2';
-        row.innerHTML = `
-          <div class="flex items-center gap-2.5">
-            <span class="w-2.5 h-2.5 rounded-full ${online ? 'bg-emerald-400 animate-pulse' : 'bg-slate-600'}"></span>
-            <div>
-              <div class="font-game text-sm text-white">${f.nickname || f.id} <span class="text-[11px] font-mono text-slate-400">#${f.id}</span></div>
-              <div class="text-[10px] ${online ? 'text-emerald-400 font-bold' : 'text-slate-500'}">${online ? '● 온라인 (대전 가능)' : '○ 오프라인 (상대가 접속하면 자동 연결)'}</div>
-            </div>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button ${!online ? 'disabled' : ''} data-duel="${f.id}" class="btn-3d px-3 py-1.5 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 text-slate-950 text-xs font-black">⚔️ 대전 신청</button>
-            <button data-del="${idx}" class="px-2 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-400 hover:text-white text-xs font-bold">✕</button>
-          </div>`;
-        row.querySelector('[data-duel]')?.addEventListener('click', () => {
-          const conn = connectToFriend(f.id);
-          if (!conn || !conn.open) { showFriendMsg('상대방이 현재 오프라인입니다.'); return; }
-          const seed = Math.floor(Math.random() * 999999) + 1;
-          conn.send({ type: 'battle_invite', userId: currentUserId, nickname: playerData.nickname, party: playerData.party, seed });
-          showFriendMsg(`📨 [${f.nickname || f.id}]님에게 온라인 대전 초대를 보냈습니다!`);
-        });
-        row.querySelector('[data-del]')?.addEventListener('click', () => {
-          playerData.friends.splice(idx, 1); saveCurrentPlayer(); renderFriendsModal();
-        });
-        list.appendChild(row);
-      });
-    }
-
-    function updateHeaderHUD() {
-      if (!playerData) return;
-      ensureRegionData(playerData);
-      const reg = getCurrentRegion();
-      const gIcon = playerData.gender === 'girl' ? '👧' : '👦';
-      document.getElementById('header-user-sub').textContent = `${gIcon} 트레이너 ${playerData.nickname} (#${currentUserId})`;
-      document.getElementById('hdr-money').textContent = `₽ ${playerData.money.toLocaleString()}`;
-      document.getElementById('hdr-region-badge').textContent = `${reg.short} 🏅 ${(playerData.regionBadges[reg.id] || []).length}/8`;
-      updateStoryBanner();
-    }
-
-    function enterLoggedInSession(userId, preClaimedPeer = null) {
-      const accs = loadAllAccounts();
-      currentUserId = userId;
-      playerData = accs[userId];
-      ensureRegionData(playerData);
-      recordKnownGlobalIds([userId, ...(playerData.friends || []).map(f => f.id)]);
-      syncPlayerVisualPos();
-
-      document.getElementById('screen-login').classList.add('hidden');
-      const hc = document.getElementById('header-controls'); hc.classList.remove('hidden'); hc.classList.add('flex');
-      updateHeaderHUD();
-      attachActivePeer(preClaimedPeer);
-
-      if (!playerData.starterChosen || !playerData.party.length) {
-        document.getElementById('starter-player-name').textContent = playerData.nickname;
-        const ss = document.getElementById('screen-starter'); ss.classList.remove('hidden'); ss.classList.add('flex');
-        renderStarterSelector();
-        BGMPlayer.play('town');
+      if (particles.length || shockwaves.length || slashArcs.length || vfxBeam || vfxFlashAlpha > 0.01) {
+        requestAnimationFrame(stepVfx);
       } else {
-        const ws = document.getElementById('screen-world'); ws.classList.remove('hidden'); ws.classList.add('flex');
-        const z = getZoneInfo(playerData.x, playerData.y);
-        document.getElementById('world-zone-name').textContent = z.name;
-        document.getElementById('world-zone-hint').textContent = z.hint;
-        renderWorldQuickParty(); startWorldLoop(); syncWorldBgm();
+        vfxRunning = false;
       }
     }
 
@@ -4463,11 +4675,114 @@
       document.getElementById('login-info').classList.add('hidden');
     }
 
+    function updateHeaderHUD() {
+      if (!playerData) return;
+      const reg = getCurrentRegion();
+      const myBadges = (playerData.regionBadges?.[reg.id] || []).length;
+      const gIcon = playerData.gender === 'girl' ? '👧' : '👦';
+      document.getElementById('header-user-sub').textContent = `${gIcon} ${playerData.nickname} (#${playerData.userId}) • ${reg.name}`;
+      document.getElementById('hdr-money').textContent = `₽ ${playerData.money.toLocaleString()}`;
+      document.getElementById('hdr-region-badge').textContent = `${reg.short} 🏅 ${myBadges}/8`;
+      updateStoryBanner();
+    }
+
+    function showFriendMsg(msg) {
+      const el = document.getElementById('friend-msg');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function renderFriendsModal() {
+      if (!playerData) return;
+      document.getElementById('my-friend-code').textContent = currentUserId || '-';
+      const list = document.getElementById('friends-list');
+      list.innerHTML = '';
+      if (!playerData.friends.length) {
+        list.innerHTML = '<div class="text-xs text-slate-400 text-center py-6 bg-slate-950/70 border border-slate-800 rounded-2xl">등록된 친구가 없습니다.<br/>위 입력창에 친구의 트레이너 코드를 입력해 추가해 보세요!</div>';
+        return;
+      }
+      playerData.friends.forEach((f, idx) => {
+        const online = !!net.friendOnline[f.id];
+        const row = document.createElement('div');
+        row.className = 'p-3 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2';
+        row.innerHTML = `
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full ${online ? 'bg-emerald-400' : 'bg-slate-600'}"></span>
+              <span class="font-game text-sm text-white truncate">${f.nickname || f.id}</span>
+              <span class="text-[11px] font-mono text-amber-300">#${f.id}</span>
+            </div>
+            <div class="text-[11px] ${online ? 'text-emerald-400' : 'text-slate-500'} mt-0.5">${online ? '● 온라인 접속 중' : '○ 오프라인 (재연결 대기)'}</div>
+          </div>
+          <div class="flex items-center gap-1.5 flex-shrink-0">
+            <button type="button" data-battle-f class="btn-3d px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold">⚔️ 대전 신청</button>
+            <button type="button" data-del-f class="px-2 py-1.5 rounded-xl bg-slate-900 hover:bg-rose-600/80 border border-slate-700 text-slate-400 hover:text-white text-xs font-bold">✕</button>
+          </div>`;
+
+        row.querySelector('[data-battle-f]').onclick = () => {
+          const conn = connectToFriend(f.id);
+          if (!conn) { showFriendMsg('❌ P2P 네트워크가 준비되지 않았습니다. 잠시 후 다시 시도하세요.'); return; }
+          const sendInvite = () => {
+            const seed = Math.floor(Math.random() * 900000) + 100000;
+            conn.send({ type: 'battle_invite', userId: currentUserId, nickname: playerData.nickname, party: playerData.party, seed });
+            showFriendMsg(`📨 [${f.nickname || f.id}]님에게 실시간 온라인 대전 신청을 보냈습니다!`);
+          };
+          if (conn.open) sendInvite();
+          else conn.on('open', sendInvite);
+        };
+        row.querySelector('[data-del-f]').onclick = () => {
+          playerData.friends.splice(idx, 1);
+          saveCurrentPlayer();
+          renderFriendsModal();
+        };
+        list.appendChild(row);
+      });
+    }
+
+    function enterLoggedInSession(userId, preClaimedPeer = null) {
+      const accs = loadAllAccounts();
+      const data = accs[userId];
+      if (!data) { showLoginErr('저장된 리포트를 불러올 수 없습니다.'); return; }
+
+      currentUserId = userId;
+      playerData = data;
+      ensureRegionData(playerData);
+      saveCurrentPlayer();
+      attachActivePeer(preClaimedPeer);
+
+      document.getElementById('screen-login').classList.add('hidden');
+      const hdr = document.getElementById('header-controls');
+      hdr.classList.remove('hidden');
+      hdr.classList.add('flex');
+
+      if (!playerData.starterChosen || !playerData.party || !playerData.party.length) {
+        document.getElementById('starter-player-name').textContent = playerData.nickname;
+        const ss = document.getElementById('screen-starter');
+        ss.classList.remove('hidden');
+        ss.classList.add('flex');
+        renderStarterSelector();
+      } else {
+        const ws = document.getElementById('screen-world');
+        ws.classList.remove('hidden');
+        ws.classList.add('flex');
+        syncPlayerVisualPos();
+        const z = getZoneInfo(playerData.x, playerData.y);
+        document.getElementById('world-zone-name').textContent = z.name;
+        document.getElementById('world-zone-hint').textContent = z.hint;
+        renderWorldQuickParty();
+        startWorldLoop();
+        syncWorldBgm();
+      }
+    }
+
     function renderSavedAccounts() {
-      const accs = loadAllAccounts(), box = document.getElementById('saved-accounts-list');
+      const box = document.getElementById('saved-accounts-list');
+      if (!box) return;
+      const accs = loadAllAccounts();
       const entries = Object.values(accs);
       if (!entries.length) {
-        box.innerHTML = '<div class="text-xs text-slate-400 text-center py-6 bg-slate-950/70 border border-slate-800 rounded-2xl">이 PC에 저장된 모험 리포트가 없습니다.<br/><span class="text-sky-300">[✨ 새 모험 시작]</span>에서 닉네임을 만들어 시작해 보세요!</div>';
+        box.innerHTML = '<div class="text-xs text-slate-400 text-center py-6 bg-slate-950/70 border border-slate-800 rounded-2xl">저장된 리포트가 없습니다.<br/>[✨ 새 모험 시작]에서 닉네임을 입력해 시작하세요!</div>';
         return;
       }
       box.innerHTML = '';
