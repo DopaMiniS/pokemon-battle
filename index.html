@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>포켓몬스터 어드벤처 &amp; 온라인 아레나 v14.0</title>
+  <title>포켓몬스터 어드벤처 &amp; 온라인 아레나 v14.5</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -166,7 +166,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="font-game text-base sm:text-lg text-white leading-none">포켓몬 어드벤처 PRO</h1>
-            <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-gradient-to-r from-amber-300 via-rose-400 to-sky-400 text-slate-950">v14.0 HGSS REMASTER</span>
+            <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-gradient-to-r from-amber-300 via-rose-400 to-sky-400 text-slate-950">v14.5 CHAMPIONS VFX</span>
           </div>
           <p id="header-user-sub" class="text-[11px] text-slate-400">캐릭터와 닉네임을 선택해 모험을 시작하세요</p>
         </div>
@@ -2002,7 +2002,7 @@
       fadeAlpha: 0, fadeDir: 0, fadeMidCb: null,
       shutterProgress: 0, shutterActive: false,
       runToggle: false, turnGrace: 0, heldDpadDir: null,
-      partner: { active: false, x: 6, y: 6, vx: 6, vy: 6, fromX: 6, fromY: 6, toX: 6, toY: 6, dir: 'up' },
+      partner: { active: false, x: 6, y: 6, vx: 6, vy: 6, fromX: 6, fromY: 6, toX: 6, toY: 6, dir: 'up', hopTimer: 0 },
       timeIdx: 0, weatherIdx: 0,
       encounterLock: false, exclaimTimer: 0, grassRustle: 0, healGlow: 0,
       leafParticles: [], dustParticles: [],
@@ -2013,6 +2013,10 @@
         phase: i * 0.7, isButterfly: i % 3 === 0, color: i % 2 === 0 ? '#fef08a' : '#bae6fd'
       })),
       npcRuntime: {},
+      talkingNpcId: null,
+      npcTalkDir: {},
+      npcHopId: null,
+      npcHopTimer: 0,
       spottedTrainer: null,
       hoverTile: { x: -1, y: -1 }
     };
@@ -2048,7 +2052,7 @@
       worldAnim.partner = {
         active: !!(playerData.party && playerData.party.length > 0),
         x: px, y: py, vx: px, vy: py, fromX: px, fromY: py, toX: px, toY: py,
-        dir: playerData.dir || 'down'
+        dir: playerData.dir || 'down', hopTimer: 0
       };
     }
 
@@ -2116,32 +2120,33 @@
     function getActiveNpcs() {
       const reg = getCurrentRegion();
       const loc = playerData?.location || 'overworld';
+      const applyTalkDir = (arr) => arr.map(n => (worldAnim.npcTalkDir[n.id] ? { ...n, dir: worldAnim.npcTalkDir[n.id] } : n));
 
       if (loc === 'lab') {
-        return [
+        return applyTalkDir([
           { id: 'oak', role: 'oak', cls: 'oak', name: '오박사', x: 6, y: 3, dir: 'down' },
           { id: 'aide1', role: 'villager', cls: 'ace', name: '연구원 수진', x: 3, y: 5, dir: 'right',
             dialog: '이 연구소에서는 1세대부터 9세대까지 모든 지방의 스타팅 포켓몬을 연구하고 있어요!' },
           { id: 'aide2', role: 'villager', cls: 'picnic', name: '연구원 태오', x: 10, y: 6, dir: 'left',
             dialog: `현재 [${reg.name}]에는 [${reg.evilOrg}]의 움직임이 포착되었습니다. 스토리 수첩(📜)을 확인해 보세요!` }
-        ];
+        ]);
       }
       if (loc === 'center') {
-        return [
+        return applyTalkDir([
           { id: 'nurse', role: 'nurse', cls: 'nurse', name: '간호순', x: 5, y: 2, dir: 'down' },
           { id: 'pc_term', role: 'pc', cls: 'pc', name: 'PC 단말기', x: 11, y: 2, dir: 'down' },
           { id: 'c_guest1', role: 'villager', cls: 'camper', name: '여행자 도현', x: 3, y: 6, dir: 'right',
             dialog: '체육관 관장에게 도전하기 전에는 꼭 간호순님께 포켓몬을 회복시키는 게 정석이지!' },
           { id: 'c_guest2', role: 'villager', cls: 'lass', name: '트레이너 아영', x: 9, y: 7, dir: 'up',
             dialog: '오른쪽 위 PC 단말기를 조사하면 잡은 포켓몬 파티와 박스를 바로 정리할 수 있어!' }
-        ];
+        ]);
       }
       if (loc === 'shop') {
-        return [
+        return applyTalkDir([
           { id: 'clerk', role: 'shop', cls: 'clerk', name: '상점 점원', x: 3, y: 2, dir: 'down' },
           { id: 's_guest1', role: 'villager', cls: 'hiker', name: '등산가 만수', x: 8, y: 4, dir: 'left',
             dialog: '상점에서 ✨빛나는부적을 사면 색이 다른 이로치 포켓몬을 만날 확률이 3배로 올라간다네!' }
-        ];
+        ]);
       }
       if (loc === 'gym') {
         const g = reg.gyms.find(item => item.id === playerData.currentGymId) || reg.gyms[0];
@@ -2155,13 +2160,13 @@
             reward: Math.floor(g.reward * 0.4), dialog: g.apprentice.dialog, after: '훌륭한 실력이야! 안쪽의 관장님께 도전해 봐!', team: g.apprentice.team
           });
         }
-        return list;
+        return applyTalkDir(list);
       }
       if (loc === 'league_hall') {
-        return [{
+        return applyTalkDir([{
           id: reg.league.id, role: 'league', cls: 'champion', name: reg.league.name, x: 6, y: 2, dir: 'down',
           reward: reg.league.reward, dialog: reg.league.dialog, team: reg.league.team
-        }];
+        }]);
       }
       // 오버월드: 마을 내부는 평화롭게, 도로 밖으로 나가야 라이벌·악의 조직·트레이너 등장!
       const list = [
@@ -2193,7 +2198,7 @@
         list.push({ ...t, role: 'trainer', x: rt.x, y: rt.y, dir: rt.dir });
       });
 
-      return list;
+      return applyTalkDir(list);
     }
 
     function getZoneInfo(x, y) {
@@ -2247,6 +2252,7 @@
       const defeated = playerData.defeatedNpcs || [];
 
       for (const t of reg.trainers) {
+        if (worldAnim.talkingNpcId === t.id) continue;
         const rt = worldAnim.npcRuntime[t.id] || { x: t.x, y: t.y, dir: t.dir, step: 0, wait: 35 };
         worldAnim.npcRuntime[t.id] = rt;
 
@@ -2342,6 +2348,8 @@
           if (worldAnim.grassRustle > 0) worldAnim.grassRustle = Math.max(0, worldAnim.grassRustle - frameScale);
           if (worldAnim.exclaimTimer > 0) worldAnim.exclaimTimer = Math.max(0, worldAnim.exclaimTimer - frameScale);
           if (worldAnim.healGlow > 0) worldAnim.healGlow = Math.max(0, worldAnim.healGlow - frameScale);
+          if (worldAnim.npcHopTimer > 0) worldAnim.npcHopTimer = Math.max(0, worldAnim.npcHopTimer - frameScale);
+          if (worldAnim.partner.hopTimer > 0) worldAnim.partner.hopTimer = Math.max(0, worldAnim.partner.hopTimer - frameScale);
           if (worldAnim.turnGrace > 0) worldAnim.turnGrace = Math.max(0, worldAnim.turnGrace - dt);
 
           // 어나더레드 스타일 암전 페이드 인/아웃 처리
@@ -2431,6 +2439,8 @@
         playerData.x = spawnX;
         playerData.y = spawnY;
         playerData.dir = 'up';
+        worldAnim.npcTalkDir = {};
+        worldAnim.talkingNpcId = null;
         if (locKey === 'gym' && gymObj) {
           playerData.currentGymId = gymObj.id;
           INDOOR_MAPS.gym.exitTo = { x: gymObj.doorX, y: gymObj.doorY + 1, dir: 'down' };
@@ -2454,6 +2464,8 @@
         playerData.x = m.exitTo.x;
         playerData.y = m.exitTo.y;
         playerData.dir = wasInLabFirstTime ? 'right' : m.exitTo.dir;
+        worldAnim.npcTalkDir = {};
+        worldAnim.talkingNpcId = null;
         syncPlayerVisualPos();
         const z = getZoneInfo(playerData.x, playerData.y);
         document.getElementById('world-zone-name').textContent = z.name;
@@ -2634,15 +2646,18 @@
 
       const loc = playerData.location || 'overworld';
       const d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[playerData.dir];
+      const facePlayerDir = { up: 'down', down: 'up', left: 'right', right: 'left' }[playerData.dir];
       const tx = playerData.x + d[0], ty = playerData.y + d[1];
 
-      // 뒤따라오는 파트너 포켓몬과 대화하기
+      // 뒤따라오는 파트너 포켓몬과 대화하기 (주인공 쪽을 바라보며 반갑게 점프!)
       if (worldAnim.partner.active && playerData.party?.length > 0 && worldAnim.partner.x === tx && worldAnim.partner.y === ty) {
         const lead = playerData.party[0];
         const sp = SPECIES[lead.dex];
         const hpRatio = lead.hp / lead.maxHp;
+        worldAnim.partner.dir = facePlayerDir;
+        worldAnim.partner.hopTimer = 14;
         const moods = lead.shiny
-          ? [`✨ 반짝이는 ${sp.name}(은)는 자랑스러워하며 당신 주위를 한 바퀴 돌았다!`, `✨ ${sp.name}(은)는 기분 좋게 울음소리를 내며 발걸음을 맞춘다!`]
+          ? [`✨ 반짝이는 ${sp.name}(은)는 당신 쪽을 바라보며 자랑스러워 한 바퀴 돌았다!`, `✨ ${sp.name}(은)는 기분 좋게 울음소리를 내며 발걸음을 맞춘다!`]
           : hpRatio < 0.35
             ? [`${sp.name}(은)는 조금 지친 표정이지만 당신을 믿고 씩씩하게 서 있다!`]
             : [`${sp.name}(은)는 기분 좋게 꼬리를 흔들며 다음 모험을 기대하고 있다!`, `${sp.name}(은)는 당신의 얼굴을 올려다보며 반갑게 인사했다!`];
@@ -2693,6 +2708,14 @@
       }
 
       if (npc) {
+        // 대화하는 순간 NPC가 주인공 방향으로 고개를 돌리고 반갑게 살짝 인사 점프!
+        worldAnim.talkingNpcId = npc.id;
+        worldAnim.npcTalkDir[npc.id] = facePlayerDir;
+        worldAnim.npcHopId = npc.id;
+        worldAnim.npcHopTimer = 11;
+        if (worldAnim.npcRuntime[npc.id]) {
+          worldAnim.npcRuntime[npc.id].dir = facePlayerDir;
+        }
         SoundFX.click();
         if (npc.role === 'aide') {
           runAideTutorialSequence(false);
@@ -2794,6 +2817,8 @@
         playerData.y = 20;
         playerData.dir = 'up';
         worldAnim.npcRuntime = {};
+        worldAnim.npcTalkDir = {};
+        worldAnim.talkingNpcId = null;
         syncPlayerVisualPos();
         const z = getZoneInfo(playerData.x, playerData.y);
         document.getElementById('world-zone-name').textContent = z.name;
@@ -2828,6 +2853,7 @@
       }
       dialogTypewriter.typing = false;
       dialogTypewriter.primaryAction = null;
+      worldAnim.talkingNpcId = null;
       document.getElementById('world-dialog')?.classList.add('hidden');
     }
 
@@ -3644,7 +3670,7 @@
     }
 
     function drawTrainerSprite(ctx, px, py, opts) {
-      const { cls = 'boy', dir = 'down', frame = 0, badgeColor = '#38bdf8', isSpotting = false } = opts;
+      const { cls = 'boy', dir = 'down', frame = 0, badgeColor = '#38bdf8', isSpotting = false, hopOffset = 0 } = opts;
       const cx = px + TILE * 0.5;
       const baseY = py + TILE * 0.9;
 
@@ -3653,7 +3679,7 @@
       ctx.beginPath(); ctx.ellipse(cx, baseY, 11.5, 4.4, 0, 0, Math.PI * 2); ctx.fill();
 
       const spr = getHGSSChibiSprite(cls, dir, frame, badgeColor);
-      ctx.drawImage(spr, px + 2, py - 12, TILE - 4, (TILE - 4) * 1.4);
+      ctx.drawImage(spr, px + 2, py - 12 - hopOffset, TILE - 4, (TILE - 4) * 1.4);
 
       if (isSpotting) {
         const sy = py - 34;
@@ -3671,7 +3697,8 @@
       const py = worldAnim.partner.vy * TILE;
       const cx = px + TILE * 0.5;
       const baseY = py + TILE * 0.9;
-      const hop = Math.abs(Math.sin(worldAnim.tick * 0.16)) * 3.2;
+      const talkHop = worldAnim.partner.hopTimer > 0 ? Math.sin((worldAnim.partner.hopTimer / 14) * Math.PI) * 8 : 0;
+      const hop = Math.abs(Math.sin(worldAnim.tick * 0.16)) * 3.2 + talkHop;
 
       ctx.fillStyle = 'rgba(63, 53, 44, 0.25)';
       ctx.beginPath(); ctx.ellipse(cx, baseY, 13, 4.8, 0, 0, Math.PI * 2); ctx.fill();
@@ -3680,6 +3707,11 @@
       if (img && img.complete && img.naturalWidth > 0) {
         ctx.save();
         ctx.imageSmoothingEnabled = true;
+        if (worldAnim.partner.dir === 'right') {
+          ctx.translate(px + TILE * 0.5, 0);
+          ctx.scale(-1, 1);
+          ctx.translate(-(px + TILE * 0.5), 0);
+        }
         if (lead.shiny) {
           ctx.shadowColor = 'rgba(250, 204, 21, 0.85)';
           ctx.shadowBlur = 9;
@@ -3864,9 +3896,11 @@
         if (n.cls === 'pc') return;
         const cleared = (n.role === 'gym' && (playerData?.regionBadges?.[reg.id] || []).includes(n.badge))
                      || (n.role === 'trainer' && (playerData?.defeatedNpcs || []).includes(n.id));
+        const hopOff = (worldAnim.npcHopId === n.id && worldAnim.npcHopTimer > 0)
+          ? Math.sin((worldAnim.npcHopTimer / 11) * Math.PI) * 5.5 : 0;
         indoorChars.push({
           sortY: n.y * TILE,
-          draw: () => drawTrainerSprite(ctx, n.x * TILE, n.y * TILE, { cls: n.cls, dir: n.dir || 'down', name: n.name, badgeColor: n.color, badgeNum: n.num, defeated: cleared })
+          draw: () => drawTrainerSprite(ctx, n.x * TILE, n.y * TILE, { cls: n.cls, dir: n.dir || 'down', name: n.name, badgeColor: n.color, badgeNum: n.num, defeated: cleared, hopOffset: hopOff })
         });
       });
       if (worldAnim.partner.active) {
@@ -4059,12 +4093,15 @@
       getActiveNpcs().forEach(n => {
         const cleared = (n.role === 'trainer' && (playerData?.defeatedNpcs || []).includes(n.id));
         const rt = worldAnim.npcRuntime[n.id];
+        const hopOff = (worldAnim.npcHopId === n.id && worldAnim.npcHopTimer > 0)
+          ? Math.sin((worldAnim.npcHopTimer / 11) * Math.PI) * 5.5 : 0;
         renderables.push({
           sortY: n.y * TILE + TILE * 0.85,
           draw: () => {
             drawTrainerSprite(ctx, n.x * TILE, n.y * TILE, {
               cls: n.cls, dir: n.dir || 'down', frame: rt ? rt.step : 0,
-              name: n.name, defeated: cleared, isSpotting: worldAnim.spottedTrainer === n.id
+              name: n.name, defeated: cleared, isSpotting: worldAnim.spottedTrainer === n.id,
+              hopOffset: hopOff
             });
             if (worldAnim.hoverTile.x === n.x && worldAnim.hoverTile.y === n.y) {
               const cx = (n.x + 0.5) * TILE, by = n.y * TILE - 14;
@@ -5118,7 +5155,8 @@
     }
 
     const vfxCanvas = document.getElementById('vfx-canvas'), vfxCtx = vfxCanvas.getContext('2d');
-    let particles = [], shockwaves = [], slashArcs = [], vfxBeam = null, vfxFlashAlpha = 0, vfxFlashColor = '#ffffff', vfxRunning = false;
+    let particles = [], shockwaves = [], slashArcs = [], vfxBeams = [], vfxProjectiles = [], vfxBolts = [], vfxSpeedLines = [];
+    let vfxDimAlpha = 0, vfxFlashAlpha = 0, vfxFlashColor = '#ffffff', vfxRunning = false;
     function resizeBattleCanvas() { const s = document.getElementById('battle-stage'); vfxCanvas.width = s.clientWidth || 960; vfxCanvas.height = s.clientHeight || 395; }
 
     function getAnchorCenter(side) {
@@ -5134,13 +5172,71 @@
       if (!vfxRunning) { vfxRunning = true; requestAnimationFrame(stepVfx); }
     }
 
-    function spawnParticles(side, color, count) {
-      const { x: cx, y: cy } = getAnchorCenter(side);
+    function spawnParticles(side, color, count, opts = {}) {
+      const { x: cx, y: cy } = typeof side === 'string' ? getAnchorCenter(side) : side;
       for (let i = 0; i < count; i++) {
-        const ang = Math.random() * Math.PI * 2, spd = 2.5 + Math.random() * 7.5;
-        particles.push({ x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: 3 + Math.random() * 5.5, a: 1, color });
+        const ang = Math.random() * Math.PI * 2;
+        const spd = (opts.minSpd || 2.8) + Math.random() * (opts.maxSpd || 8.5);
+        particles.push({
+          x: cx + (Math.random() - 0.5) * (opts.spread || 12),
+          y: cy + (Math.random() - 0.5) * (opts.spread || 12),
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - (opts.upBias || 0),
+          gravity: opts.gravity || 0.14,
+          r: (opts.minR || 3) + Math.random() * (opts.maxR || 5.5),
+          a: 1,
+          decay: opts.decay || 0.91,
+          color: Array.isArray(color) ? color[i % color.length] : color,
+          ring: !!opts.ring
+        });
       }
       ensureVfxLoop();
+    }
+
+    function spawnSpeedLines(cx, cy, color, count = 24, inward = false) {
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.12;
+        vfxSpeedLines.push({
+          cx, cy, ang,
+          r1: inward ? 190 + Math.random() * 60 : 25 + Math.random() * 20,
+          r2: inward ? 45 + Math.random() * 25 : 230 + Math.random() * 90,
+          alpha: 0.85,
+          width: 2 + Math.random() * 3,
+          color: i % 3 === 0 ? '#ffffff' : color
+        });
+      }
+      ensureVfxLoop();
+    }
+
+    function buildLightningChain(x1, y1, x2, y2, jitter = 28) {
+      const pts = [{ x: x1, y: y1 }];
+      const segs = 7;
+      for (let i = 1; i < segs; i++) {
+        const t = i / segs;
+        pts.push({
+          x: x1 + (x2 - x1) * t + (Math.random() - 0.5) * jitter * 2,
+          y: y1 + (y2 - y1) * t + (Math.random() - 0.5) * jitter * 2
+        });
+      }
+      pts.push({ x: x2, y: y2 });
+      return pts;
+    }
+
+    function classifyMoveVfx(mv) {
+      const n = mv.name || '';
+      if (n.includes('클로') || n.includes('자르기') || n.includes('크로스') || n.includes('슬래시')) return 'claw';
+      if (n.includes('물기') || n.includes('부수기')) return 'bite';
+      if (n.includes('용성군')) return 'meteor';
+      if (n.includes('지진') || n.includes('대지')) return 'quake';
+      if (mv.type === 'electric') return 'lightning';
+      if (mv.type === 'fire') return mv.cat === 'phy' ? 'flare_dash' : 'flamethrower';
+      if (mv.type === 'water') return 'hydro';
+      if (mv.type === 'ice') return 'blizzard';
+      if (mv.type === 'grass') return 'leaf_orb';
+      if (mv.type === 'rock') return 'rock_slide';
+      if (mv.type === 'psychic' || mv.type === 'ghost' || mv.type === 'dark' || mv.type === 'fairy') return 'mystic_beam';
+      if (mv.type === 'dragon') return 'dragon_pulse';
+      return mv.cat === 'spc' ? 'energy_beam' : 'heavy_slam';
     }
 
     function playChampionsAttackVfx(atkSide, defSide, mv, eff, isCrit, isHeal) {
@@ -5149,143 +5245,372 @@
         const hex = isHeal ? '#34d399' : (TYPE_INFO[mv.type]?.hex || '#facc15');
         const src = getAnchorCenter(atkSide);
         const dst = getAnchorCenter(defSide);
+        const style = isHeal ? 'heal' : classifyMoveVfx(mv);
+        const isBigMove = (mv.power >= 80) || isCrit || eff >= 2;
 
-        // 1단계: 에너지 차지 & 수렴 파티클
-        shockwaves.push({ x: src.x, y: src.y, r: 48, maxR: 8, alpha: 0.95, color: hex, shrink: true });
-        for (let i = 0; i < 16; i++) {
-          const ang = (Math.PI * 2 * i) / 16;
+        // 1단계: 시네마틱 기 모으기 (화면 암전 + 수렴 에너지 링 + 속도선)
+        vfxDimAlpha = isBigMove ? 0.36 : 0.18;
+        shockwaves.push({ x: src.x, y: src.y, r: 66, maxR: 8, alpha: 0.98, color: hex, shrink: true, width: 5 });
+        shockwaves.push({ x: src.x, y: src.y, r: 46, maxR: 6, alpha: 0.9, color: '#ffffff', shrink: true, width: 3 });
+        spawnSpeedLines(src.x, src.y, hex, 18, true);
+        for (let i = 0; i < 22; i++) {
+          const ang = (Math.PI * 2 * i) / 22;
+          const dist = 54 + (i % 3) * 14;
           particles.push({
-            x: src.x + Math.cos(ang) * 44, y: src.y + Math.sin(ang) * 44,
-            vx: -Math.cos(ang) * 3.1, vy: -Math.sin(ang) * 3.1,
-            r: 3.5, a: 1, color: i % 2 === 0 ? hex : '#ffffff'
+            x: src.x + Math.cos(ang) * dist, y: src.y + Math.sin(ang) * dist,
+            vx: -Math.cos(ang) * 3.8, vy: -Math.sin(ang) * 3.8,
+            gravity: 0, r: 4, a: 1, decay: 0.92, color: i % 2 === 0 ? hex : '#ffffff'
           });
         }
         ensureVfxLoop();
 
         if (isHeal) {
           setTimeout(() => {
-            shockwaves.push({ x: src.x, y: src.y, r: 10, maxR: 72, alpha: 0.95, color: '#34d399', shrink: false });
-            for (let i = 0; i < 20; i++) {
+            shockwaves.push({ x: src.x, y: src.y, r: 10, maxR: 88, alpha: 0.95, color: '#34d399', shrink: false, width: 5, oval: true });
+            for (let i = 0; i < 28; i++) {
               particles.push({
-                x: src.x + (Math.random() - 0.5) * 60, y: src.y + 20,
-                vx: (Math.random() - 0.5) * 1.2, vy: -2.5 - Math.random() * 3.5,
-                r: 4, a: 1, color: i % 2 === 0 ? '#6ee7b7' : '#fef08a'
+                x: src.x + (Math.random() - 0.5) * 76, y: src.y + 28,
+                vx: (Math.random() - 0.5) * 1.6, vy: -3.2 - Math.random() * 4.2,
+                gravity: -0.04, r: 4.5, a: 1, decay: 0.93, color: i % 2 === 0 ? '#6ee7b7' : '#fef08a'
               });
             }
             ensureVfxLoop();
-            setTimeout(resolve, 240);
-          }, 180);
+            setTimeout(() => { vfxDimAlpha = 0; resolve(); }, 300);
+          }, 210);
           return;
         }
 
-        // 2단계: 특수기(에너지 빔/구체 발사) vs 물리기(돌진 참격 아크)
+        // 2단계: 기술 유형별 화려한 투사체 / 빔 / 돌진 연출
         setTimeout(() => {
-          if (mv.cat === 'spc') {
-            vfxBeam = { sx: src.x, sy: src.y, dx: dst.x, dy: dst.y, progress: 0, color: hex };
-            ensureVfxLoop();
+          if (style === 'lightning') {
+            vfxBolts.push({ pts: buildLightningChain(src.x, src.y, dst.x, dst.y, 26), alpha: 1, color: '#facc15', width: 6 });
+            vfxBolts.push({ pts: buildLightningChain(dst.x + 15, 0, dst.x, dst.y, 34), alpha: 1, color: '#fef08a', width: 9 });
+            vfxBolts.push({ pts: buildLightningChain(dst.x - 25, 0, dst.x, dst.y, 28), alpha: 0.9, color: '#38bdf8', width: 4 });
+            spawnParticles(dst, ['#facc15', '#ffffff', '#38bdf8'], 24, { minSpd: 4, maxSpd: 12, gravity: 0.05 });
+          } else if (style === 'meteor') {
+            for (let m = 0; m < 5; m++) {
+              vfxProjectiles.push({
+                kind: 'meteor',
+                sx: dst.x - 160 - m * 35, sy: -30 - m * 28,
+                dx: dst.x + (m - 2) * 24, dy: dst.y + (m % 2) * 14,
+                progress: -m * 0.14, speed: 0.13, r: 18 + (m % 2) * 5,
+                color: m % 2 === 0 ? '#6366f1' : '#f97316'
+              });
+            }
+          } else if (style === 'rock_slide' || style === 'quake') {
+            for (let r = 0; r < 6; r++) {
+              vfxProjectiles.push({
+                kind: 'boulder',
+                sx: dst.x + (r - 2.5) * 26, sy: style === 'quake' ? dst.y + 45 : dst.y - 160 - r * 22,
+                dx: dst.x + (r - 2.5) * 24, dy: dst.y + (style === 'quake' ? -24 : 8),
+                progress: -r * 0.08, speed: 0.15, r: 14 + (r % 3) * 4,
+                color: style === 'quake' ? '#d97706' : '#a8a29e'
+              });
+            }
+          } else if (style === 'flamethrower' || style === 'hydro' || style === 'blizzard' || style === 'mystic_beam' || style === 'dragon_pulse' || style === 'energy_beam') {
+            vfxBeams.push({
+              style, sx: src.x, sy: src.y, dx: dst.x, dy: dst.y,
+              progress: 0, alpha: 1, color: hex
+            });
+          } else if (style === 'leaf_orb') {
+            vfxProjectiles.push({
+              kind: 'orb', sx: src.x, sy: src.y, dx: dst.x, dy: dst.y,
+              progress: 0, speed: 0.14, r: 22, color: '#22c55e'
+            });
+            for (let lf = 0; lf < 10; lf++) {
+              vfxProjectiles.push({
+                kind: 'leaf', sx: src.x + (Math.random() - 0.5) * 30, sy: src.y + (Math.random() - 0.5) * 30,
+                dx: dst.x + (Math.random() - 0.5) * 35, dy: dst.y + (Math.random() - 0.5) * 35,
+                progress: -lf * 0.05, speed: 0.14, r: 9, color: lf % 2 === 0 ? '#4ade80' : '#bef264'
+              });
+            }
           } else {
-            for (let i = 0; i < 3; i++) {
-              const t = (i + 1) / 4;
+            // 물리 돌진기 잔상 & 집중 속도선
+            spawnSpeedLines(dst.x, dst.y, hex, 22, false);
+            for (let i = 0; i < 5; i++) {
+              const t = (i + 1) / 6;
               particles.push({
                 x: src.x + (dst.x - src.x) * t, y: src.y + (dst.y - src.y) * t,
-                vx: 0, vy: 0, r: 22 - i * 4, a: 0.55, color: hex
+                vx: 0, vy: 0, gravity: 0, r: 28 - i * 3, a: 0.65, decay: 0.86, color: hex, ring: true
               });
             }
           }
+          ensureVfxLoop();
 
-          // 3단계: 명중 순간 충격파 + 화면 플래시 + 파편 폭발
+          // 3단계: 명중 클라이맥스 폭발 + 기술별 타격 이펙트 + 역경직 플래시
           setTimeout(() => {
-            vfxBeam = null;
             if (eff > 0) {
               vfxFlashColor = isCrit ? '#fef08a' : (eff >= 2 ? hex : '#ffffff');
-              vfxFlashAlpha = (isCrit || eff >= 2) ? 0.62 : 0.32;
-              shockwaves.push({ x: dst.x, y: dst.y, r: 12, maxR: (isCrit || eff >= 2) ? 115 : 82, alpha: 1, color: hex, shrink: false });
-              shockwaves.push({ x: dst.x, y: dst.y, r: 6, maxR: 68, alpha: 0.95, color: '#ffffff', shrink: false });
-              if (mv.cat === 'phy') {
-                slashArcs.push({ x: dst.x, y: dst.y, angle: -0.75, len: 76, progress: 0.2, alpha: 1, color: '#ffffff' });
-                slashArcs.push({ x: dst.x, y: dst.y, angle: 0.75, len: 76, progress: 0.2, alpha: 1, color: hex });
+              vfxFlashAlpha = isBigMove ? 0.72 : 0.42;
+              spawnSpeedLines(dst.x, dst.y, hex, isBigMove ? 28 : 16, false);
+
+              // 입체 타원형 지면 충격파 + 구형 충격파 2중 발사
+              shockwaves.push({ x: dst.x, y: dst.y + 24, r: 14, maxR: isBigMove ? 135 : 95, alpha: 1, color: hex, shrink: false, width: 6, oval: true });
+              shockwaves.push({ x: dst.x, y: dst.y, r: 10, maxR: isBigMove ? 115 : 80, alpha: 0.95, color: '#ffffff', shrink: false, width: 4, oval: false });
+
+              if (style === 'claw') {
+                // 3갈래 거대 발톱 참격
+                [-22, 0, 22].forEach((off, idx) => {
+                  slashArcs.push({ kind: 'claw', x: dst.x + off, y: dst.y + off * 0.4, angle: -0.78, len: 96, progress: 0.15, alpha: 1, color: idx === 1 ? '#ffffff' : hex });
+                });
+              } else if (style === 'bite') {
+                // 위아래 거대 송곳니 물기
+                slashArcs.push({ kind: 'bite', x: dst.x, y: dst.y, angle: 0, len: 74, progress: 0.15, alpha: 1, color: hex });
+              } else if (mv.cat === 'phy') {
+                // 교차 타격 스타버스트
+                slashArcs.push({ kind: 'cross', x: dst.x, y: dst.y, angle: -0.72, len: 95, progress: 0.18, alpha: 1, color: '#ffffff' });
+                slashArcs.push({ kind: 'cross', x: dst.x, y: dst.y, angle: 0.72, len: 95, progress: 0.18, alpha: 1, color: hex });
               }
-              spawnParticles(defSide, hex, eff >= 2 ? 32 : 20);
-              spawnParticles(defSide, '#ffffff', 12);
+
+              // 흡수 기술이면 상대에게서 내 포켓몬으로 회복 에너지 구슬이 날아옴!
+              if (mv.drain) {
+                for (let d = 0; d < 8; d++) {
+                  vfxProjectiles.push({
+                    kind: 'orb', sx: dst.x + (Math.random() - 0.5) * 30, sy: dst.y + (Math.random() - 0.5) * 30,
+                    dx: src.x, dy: src.y, progress: -d * 0.06, speed: 0.13, r: 9, color: '#4ade80'
+                  });
+                }
+              }
+
+              spawnParticles(dst, [hex, '#ffffff', '#fde047'], isBigMove ? 42 : 26, {
+                minSpd: 3.5, maxSpd: 11.5, upBias: 2.5, gravity: 0.22, minR: 3.5, maxR: 7
+              });
             }
+            vfxDimAlpha = 0;
             resolve();
-          }, 210);
-        }, 170);
+          }, 260);
+        }, 200);
       });
     }
 
     function stepVfx() {
       vfxCtx.clearRect(0, 0, vfxCanvas.width, vfxCanvas.height);
 
+      // 시네마틱 배틀 암전 비네트
+      if (vfxDimAlpha > 0.01) {
+        vfxCtx.fillStyle = `rgba(9, 13, 28, ${vfxDimAlpha})`;
+        vfxCtx.fillRect(0, 0, vfxCanvas.width, vfxCanvas.height);
+      }
+
+      // 명중 역경직 화면 플래시
       if (vfxFlashAlpha > 0.01) {
         vfxCtx.globalAlpha = vfxFlashAlpha;
         vfxCtx.fillStyle = vfxFlashColor;
         vfxCtx.fillRect(0, 0, vfxCanvas.width, vfxCanvas.height);
-        vfxFlashAlpha *= 0.78;
+        vfxFlashAlpha *= 0.74;
       }
 
-      if (vfxBeam) {
-        vfxBeam.progress = Math.min(1, vfxBeam.progress + 0.16);
-        const curX = vfxBeam.sx + (vfxBeam.dx - vfxBeam.sx) * vfxBeam.progress;
-        const curY = vfxBeam.sy + (vfxBeam.dy - vfxBeam.sy) * vfxBeam.progress;
+      // 집중/방사 속도선 (Speed Lines)
+      for (let i = vfxSpeedLines.length - 1; i >= 0; i--) {
+        const sl = vfxSpeedLines[i];
+        sl.alpha -= 0.065;
+        if (sl.alpha <= 0) { vfxSpeedLines.splice(i, 1); continue; }
         vfxCtx.save();
-        vfxCtx.lineCap = 'round';
-        vfxCtx.strokeStyle = vfxBeam.color;
-        vfxCtx.lineWidth = 18;
-        vfxCtx.globalAlpha = 0.65;
-        vfxCtx.beginPath(); vfxCtx.moveTo(vfxBeam.sx, vfxBeam.sy); vfxCtx.lineTo(curX, curY); vfxCtx.stroke();
-        vfxCtx.strokeStyle = '#ffffff';
-        vfxCtx.lineWidth = 7;
-        vfxCtx.globalAlpha = 0.95;
-        vfxCtx.beginPath(); vfxCtx.moveTo(vfxBeam.sx, vfxBeam.sy); vfxCtx.lineTo(curX, curY); vfxCtx.stroke();
-        vfxCtx.fillStyle = '#ffffff';
-        vfxCtx.beginPath(); vfxCtx.arc(curX, curY, 15, 0, Math.PI * 2); vfxCtx.fill();
+        vfxCtx.globalAlpha = sl.alpha;
+        vfxCtx.strokeStyle = sl.color;
+        vfxCtx.lineWidth = sl.width;
+        vfxCtx.beginPath();
+        vfxCtx.moveTo(sl.cx + Math.cos(sl.ang) * sl.r1, sl.cy + Math.sin(sl.ang) * sl.r1);
+        vfxCtx.lineTo(sl.cx + Math.cos(sl.ang) * sl.r2, sl.cy + Math.sin(sl.ang) * sl.r2);
+        vfxCtx.stroke();
         vfxCtx.restore();
-        particles.push({ x: curX, y: curY, vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 4, r: 4, a: 0.9, color: vfxBeam.color });
       }
 
+      // 속성별 빔 & 스트림 (화염방사 / 하이드로펌프 / 냉동빔 / 사이코 / 용의숨결)
+      for (let i = vfxBeams.length - 1; i >= 0; i--) {
+        const bm = vfxBeams[i];
+        bm.progress = Math.min(1, bm.progress + 0.14);
+        if (bm.progress >= 1) bm.alpha -= 0.09;
+        if (bm.alpha <= 0) { vfxBeams.splice(i, 1); continue; }
+
+        const curX = bm.sx + (bm.dx - bm.sx) * bm.progress;
+        const curY = bm.sy + (bm.dy - bm.sy) * bm.progress;
+        const ang = Math.atan2(bm.dy - bm.sy, bm.dx - bm.sx);
+        const perpX = -Math.sin(ang), perpY = Math.cos(ang);
+
+        vfxCtx.save();
+        vfxCtx.globalAlpha = bm.alpha;
+        vfxCtx.lineCap = 'round';
+
+        // 외곽 에너지 글로우 코어
+        vfxCtx.strokeStyle = bm.color;
+        vfxCtx.lineWidth = bm.style === 'hydro' ? 28 : 22;
+        vfxCtx.beginPath(); vfxCtx.moveTo(bm.sx, bm.sy); vfxCtx.lineTo(curX, curY); vfxCtx.stroke();
+
+        vfxCtx.strokeStyle = '#ffffff';
+        vfxCtx.lineWidth = 9;
+        vfxCtx.beginPath(); vfxCtx.moveTo(bm.sx, bm.sy); vfxCtx.lineTo(curX, curY); vfxCtx.stroke();
+
+        // 나선형 파동 오라
+        vfxCtx.strokeStyle = bm.style === 'flamethrower' ? '#fde047' : (bm.style === 'hydro' ? '#bae6fd' : '#ffffff');
+        vfxCtx.lineWidth = 3.5;
+        vfxCtx.beginPath();
+        const steps = 18;
+        for (let s = 0; s <= steps; s++) {
+          const t = (s / steps) * bm.progress;
+          const bx = bm.sx + (bm.dx - bm.sx) * t;
+          const by = bm.sy + (bm.dy - bm.sy) * t;
+          const wave = Math.sin(t * 22 - performance.now() * 0.025) * 16;
+          if (s === 0) vfxCtx.moveTo(bx + perpX * wave, by + perpY * wave);
+          else vfxCtx.lineTo(bx + perpX * wave, by + perpY * wave);
+        }
+        vfxCtx.stroke();
+
+        // 선두 구체
+        vfxCtx.fillStyle = '#ffffff';
+        vfxCtx.beginPath(); vfxCtx.arc(curX, curY, 18, 0, Math.PI * 2); vfxCtx.fill();
+        vfxCtx.restore();
+
+        particles.push({
+          x: curX + (Math.random() - 0.5) * 18, y: curY + (Math.random() - 0.5) * 18,
+          vx: (Math.random() - 0.5) * 5, vy: (Math.random() - 0.5) * 5 - (bm.style === 'flamethrower' ? 2 : 0),
+          gravity: bm.style === 'hydro' ? 0.25 : 0, r: 5, a: 0.95, decay: 0.88, color: bm.color
+        });
+      }
+
+      // 번개 체인 (10만볼트 / 번개)
+      for (let i = vfxBolts.length - 1; i >= 0; i--) {
+        const bt = vfxBolts[i];
+        bt.alpha -= 0.075;
+        if (bt.alpha <= 0) { vfxBolts.splice(i, 1); continue; }
+        vfxCtx.save();
+        vfxCtx.globalAlpha = bt.alpha;
+        vfxCtx.lineCap = 'round';
+        vfxCtx.lineJoin = 'round';
+        vfxCtx.strokeStyle = bt.color;
+        vfxCtx.lineWidth = bt.width + 6;
+        vfxCtx.beginPath();
+        bt.pts.forEach((pt, idx) => idx === 0 ? vfxCtx.moveTo(pt.x, pt.y) : vfxCtx.lineTo(pt.x, pt.y));
+        vfxCtx.stroke();
+
+        vfxCtx.strokeStyle = '#ffffff';
+        vfxCtx.lineWidth = Math.max(2, bt.width * 0.45);
+        vfxCtx.stroke();
+        vfxCtx.restore();
+      }
+
+      // 투사체 (용성군 유성 / 에너지볼 / 잎날 / 바위)
+      for (let i = vfxProjectiles.length - 1; i >= 0; i--) {
+        const pr = vfxProjectiles[i];
+        pr.progress += pr.speed;
+        if (pr.progress < 0) continue;
+        if (pr.progress >= 1) {
+          spawnParticles({ x: pr.dx, y: pr.dy }, [pr.color, '#ffffff'], 8, { minSpd: 2, maxSpd: 6 });
+          vfxProjectiles.splice(i, 1);
+          continue;
+        }
+        const cx = pr.sx + (pr.dx - pr.sx) * pr.progress;
+        const cy = pr.sy + (pr.dy - pr.sy) * pr.progress - (pr.kind === 'orb' ? Math.sin(pr.progress * Math.PI) * 28 : 0);
+        vfxCtx.save();
+        if (pr.kind === 'meteor') {
+          vfxCtx.strokeStyle = pr.color;
+          vfxCtx.lineWidth = pr.r * 1.1;
+          vfxCtx.lineCap = 'round';
+          vfxCtx.globalAlpha = 0.55;
+          vfxCtx.beginPath(); vfxCtx.moveTo(cx - 34, cy - 34); vfxCtx.lineTo(cx, cy); vfxCtx.stroke();
+          vfxCtx.globalAlpha = 1;
+          vfxCtx.fillStyle = pr.color;
+          vfxCtx.beginPath(); vfxCtx.arc(cx, cy, pr.r, 0, Math.PI * 2); vfxCtx.fill();
+          vfxCtx.fillStyle = '#fef08a';
+          vfxCtx.beginPath(); vfxCtx.arc(cx, cy, pr.r * 0.55, 0, Math.PI * 2); vfxCtx.fill();
+        } else if (pr.kind === 'boulder') {
+          vfxCtx.fillStyle = '#44403c';
+          vfxCtx.beginPath(); vfxCtx.arc(cx, cy, pr.r + 2, 0, Math.PI * 2); vfxCtx.fill();
+          vfxCtx.fillStyle = pr.color;
+          vfxCtx.beginPath(); vfxCtx.arc(cx - 2, cy - 2, pr.r, 0, Math.PI * 2); vfxCtx.fill();
+        } else if (pr.kind === 'leaf') {
+          vfxCtx.translate(cx, cy);
+          vfxCtx.rotate(pr.progress * 14);
+          vfxCtx.fillStyle = pr.color;
+          vfxCtx.beginPath(); vfxCtx.ellipse(0, 0, pr.r, pr.r * 0.42, 0, 0, Math.PI * 2); vfxCtx.fill();
+        } else {
+          vfxCtx.fillStyle = pr.color;
+          vfxCtx.beginPath(); vfxCtx.arc(cx, cy, pr.r, 0, Math.PI * 2); vfxCtx.fill();
+          vfxCtx.fillStyle = '#ffffff';
+          vfxCtx.beginPath(); vfxCtx.arc(cx - pr.r * 0.25, cy - pr.r * 0.25, pr.r * 0.45, 0, Math.PI * 2); vfxCtx.fill();
+        }
+        vfxCtx.restore();
+      }
+
+      // 충격파 링 (원형 & 2.5D 지면 타원형)
       for (let i = shockwaves.length - 1; i >= 0; i--) {
         const sw = shockwaves[i];
         if (sw.shrink) {
-          sw.r -= 3.2; sw.alpha -= 0.07;
+          sw.r -= 3.8; sw.alpha -= 0.065;
           if (sw.r <= sw.maxR || sw.alpha <= 0) { shockwaves.splice(i, 1); continue; }
         } else {
-          sw.r += 5.5; sw.alpha -= 0.065;
+          sw.r += 6.5; sw.alpha -= 0.06;
           if (sw.r >= sw.maxR || sw.alpha <= 0) { shockwaves.splice(i, 1); continue; }
         }
         vfxCtx.save();
         vfxCtx.globalAlpha = Math.max(0, sw.alpha);
         vfxCtx.strokeStyle = sw.color;
-        vfxCtx.lineWidth = 4;
-        vfxCtx.beginPath(); vfxCtx.arc(sw.x, sw.y, Math.max(1, sw.r), 0, Math.PI * 2); vfxCtx.stroke();
+        vfxCtx.lineWidth = sw.width || 4.5;
+        vfxCtx.beginPath();
+        if (sw.oval) vfxCtx.ellipse(sw.x, sw.y, Math.max(1, sw.r), Math.max(1, sw.r * 0.34), 0, 0, Math.PI * 2);
+        else vfxCtx.arc(sw.x, sw.y, Math.max(1, sw.r), 0, Math.PI * 2);
+        vfxCtx.stroke();
         vfxCtx.restore();
       }
 
+      // 근접 참격 (3갈래 발톱 / 물기 송곳니 / 교차 스타버스트)
       for (let i = slashArcs.length - 1; i >= 0; i--) {
         const sl = slashArcs[i];
-        sl.progress = Math.min(1, (sl.progress || 0) + 0.18);
-        sl.alpha -= 0.07;
+        sl.progress = Math.min(1, (sl.progress || 0) + 0.16);
+        sl.alpha -= 0.065;
         if (sl.alpha <= 0) { slashArcs.splice(i, 1); continue; }
         vfxCtx.save();
         vfxCtx.globalAlpha = sl.alpha;
         vfxCtx.translate(sl.x, sl.y);
-        vfxCtx.rotate(sl.angle);
-        vfxCtx.fillStyle = sl.color;
-        vfxCtx.beginPath();
-        vfxCtx.ellipse(0, 0, sl.len * sl.progress, 6 * (1.2 - sl.progress * 0.4), 0, 0, Math.PI * 2);
-        vfxCtx.fill();
+
+        if (sl.kind === 'bite') {
+          const gap = (1 - sl.progress) * 34;
+          vfxCtx.fillStyle = sl.color;
+          [-1, 1].forEach(dirY => {
+            [-28, 0, 28].forEach(tx => {
+              vfxCtx.beginPath();
+              vfxCtx.moveTo(tx - 11, dirY * (8 + gap));
+              vfxCtx.lineTo(tx, dirY * (34 + gap));
+              vfxCtx.lineTo(tx + 11, dirY * (8 + gap));
+              vfxCtx.closePath();
+              vfxCtx.fill();
+            });
+          });
+        } else {
+          vfxCtx.rotate(sl.angle);
+          vfxCtx.fillStyle = sl.color;
+          vfxCtx.beginPath();
+          vfxCtx.ellipse(0, 0, sl.len * sl.progress, 8 * (1.2 - sl.progress * 0.45), 0, 0, Math.PI * 2);
+          vfxCtx.fill();
+          vfxCtx.fillStyle = '#ffffff';
+          vfxCtx.beginPath();
+          vfxCtx.ellipse(0, 0, sl.len * sl.progress * 0.72, 3, 0, 0, Math.PI * 2);
+          vfxCtx.fill();
+        }
         vfxCtx.restore();
       }
 
       particles = particles.filter(p => p.a > 0.02);
       particles.forEach(p => {
-        p.x += p.vx; p.y += p.vy; p.a *= 0.89;
-        vfxCtx.globalAlpha = p.a; vfxCtx.fillStyle = p.color;
-        vfxCtx.beginPath(); vfxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); vfxCtx.fill();
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += (p.gravity || 0);
+        p.a *= (p.decay || 0.9);
+        vfxCtx.save();
+        vfxCtx.globalAlpha = p.a;
+        if (p.ring) {
+          vfxCtx.strokeStyle = p.color;
+          vfxCtx.lineWidth = 3;
+          vfxCtx.beginPath(); vfxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); vfxCtx.stroke();
+        } else {
+          vfxCtx.fillStyle = p.color;
+          vfxCtx.beginPath(); vfxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); vfxCtx.fill();
+        }
+        vfxCtx.restore();
       });
       vfxCtx.globalAlpha = 1;
 
-      if (particles.length || shockwaves.length || slashArcs.length || vfxBeam || vfxFlashAlpha > 0.01) {
+      if (particles.length || shockwaves.length || slashArcs.length || vfxBeams.length || vfxProjectiles.length || vfxBolts.length || vfxSpeedLines.length || vfxFlashAlpha > 0.01) {
         requestAnimationFrame(stepVfx);
       } else {
         vfxRunning = false;
