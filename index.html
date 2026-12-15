@@ -1,4 +1,362 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>포켓몬스터 어드벤처 & 온라인 아레나 — PC 패키지 에디션 (Game.exe Style)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&family=Noto+Sans+KR:wght@400;600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: #050811;
+      color: #f8fafc;
+      user-select: none;
+      overflow-x: hidden;
+    }
+    .font-game { font-family: 'Jua', sans-serif; }
+    .font-impact { font-family: 'Black Han Sans', sans-serif; }
+
+    /* RPG Maker XP / 본가 포켓몬 윈도우 프레임 감성 */
+    .rmxp-window {
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      border: 3px solid #e2e8f0;
+      box-shadow:
+        inset 0 0 0 2px #334155,
+        0 10px 25px rgba(0, 0, 0, 0.65);
+    }
+    .rmxp-light-window {
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      border: 3px solid #1e293b;
+      box-shadow:
+        inset 0 0 0 2px #94a3b8,
+        0 6px 0 rgba(15, 23, 42, 0.45);
+      color: #0f172a;
+    }
+    .rmxp-cursor-blink {
+      animation: cursorBlink 0.9s infinite;
+    }
+    @keyframes cursorBlink {
+      0%, 100% { opacity: 1; transform: translateX(0); }
+      50% { opacity: 0.45; transform: translateX(3px); }
+    }
+    @keyframes pressStartPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.98); }
+    }
+    .press-start-anim {
+      animation: pressStartPulse 1.4s ease-in-out infinite;
+    }
+
+    .gba-hud-box {
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+      border: 3px solid #1e293b;
+      box-shadow: 0 5px 0 rgba(15, 23, 42, 0.6), inset 0 2px 0 #ffffff;
+      color: #0f172a;
+    }
+    .gba-dialog-frame {
+      background: #f8fafc;
+      border: 4px solid #1e293b;
+      box-shadow: inset 0 0 0 3px #60a5fa, 0 8px 20px rgba(0, 0, 0, 0.45);
+      color: #0f172a;
+    }
+
+    /* 배틀 스테이지 배경 & 발판 */
+    .stadium-bg {
+      background:
+        radial-gradient(ellipse at 50% 18%, rgba(255, 255, 255, 0.65) 0%, rgba(186, 230, 253, 0.3) 35%, transparent 68%),
+        linear-gradient(180deg, #38bdf8 0%, #bae6fd 44%, #86efac 44%, #4ade80 65%, #16a34a 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .stadium-bg.night-mode {
+      background:
+        radial-gradient(ellipse at 50% 18%, rgba(129, 140, 248, 0.3) 0%, transparent 65%),
+        linear-gradient(180deg, #0f172a 0%, #1e1b4b 44%, #14532d 44%, #064e3b 100%);
+    }
+    .arena-pad-p2 {
+      background: radial-gradient(ellipse at center, #dcfce7 0%, #86efac 58%, #22c55e 85%, #15803d 100%);
+      border: 3px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 10px 18px rgba(0, 0, 0, 0.32);
+    }
+    .arena-pad-p1 {
+      background: radial-gradient(ellipse at center, #dcfce7 0%, #4ade80 60%, #16a34a 88%, #14532d 100%);
+      border: 4px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 14px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .hp-fill { transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.35s ease; }
+
+    /* 스프라이트 애니메이션 */
+    @keyframes idleFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-5px) scale(1.015); }
+    }
+    .anim-idle { animation: idleFloat 2.3s ease-in-out infinite; }
+
+    @keyframes lungeP1 {
+      0% { transform: translate(0, 0) scale(1); }
+      35% { transform: translate(75px, -35px) scale(1.12); }
+      60% { transform: translate(85px, -40px) scale(1.14); }
+      100% { transform: translate(0, 0) scale(1); }
+    }
+    @keyframes lungeP2 {
+      0% { transform: translate(0, 0) scale(1); }
+      35% { transform: translate(-75px, 35px) scale(1.12); }
+      60% { transform: translate(-85px, 40px) scale(1.14); }
+      100% { transform: translate(0, 0) scale(1); }
+    }
+    .anim-lunge-p1 { animation: lungeP1 0.48s cubic-bezier(0.22, 1, 0.36, 1); }
+    .anim-lunge-p2 { animation: lungeP2 0.48s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    @keyframes hitShake {
+      0%, 100% { transform: translateX(0); filter: brightness(1); }
+      20% { transform: translateX(-14px); filter: brightness(2.5) saturate(0.2); }
+      40% { transform: translateX(14px); filter: brightness(1.8); }
+      60% { transform: translateX(-10px); }
+      80% { transform: translateX(10px); }
+    }
+    .anim-hit { animation: hitShake 0.45s ease-in-out; }
+
+    @keyframes faintDrop {
+      0% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(45px) scale(0.75); opacity: 0; }
+    }
+    .anim-faint { animation: faintDrop 0.6s ease-in forwards; }
+
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translateY(8px) scale(0.85); }
+      20% { opacity: 1; transform: translateY(0px) scale(1.06); }
+      80% { opacity: 1; transform: translateY(-20px) scale(1); }
+      100% { opacity: 0; transform: translateY(-32px) scale(0.95); }
+    }
+    .floating-text {
+      position: absolute;
+      left: 50%;
+      top: 12%;
+      transform: translateX(-50%);
+      pointer-events: none;
+      white-space: nowrap;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.9), 0 0 2px #000;
+      animation: floatUp 1s ease-out forwards;
+    }
+
+    .mega-aura {
+      filter: drop-shadow(0 0 12px rgba(217, 70, 239, 0.9)) drop-shadow(0 0 22px rgba(56, 189, 248, 0.8));
+    }
+    .gmax-aura {
+      transform: scale(1.22);
+      filter: drop-shadow(0 0 14px rgba(239, 68, 68, 0.95)) drop-shadow(0 0 26px rgba(249, 115, 22, 0.85));
+    }
+
+    .btn-3d {
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+    .btn-3d:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-3d:active:not(:disabled) { transform: translateY(2px); }
+    .btn-3d:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); border-radius: 999px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-2 sm:p-4">
+
+  <!-- PC 패키지(Game.exe) 느낌의 메인 컨테이너 -->
+  <div id="app-shell" class="w-full max-w-[1060px] bg-slate-950 border-2 border-slate-700/90 rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+
+    <!-- PC 패키지 상단 타이틀 바 (Game.exe 느낌 + 사운드/리포트 빠른 제어) -->
+    <header class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 border-b border-slate-700 px-3 py-1.5 flex items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-rose-600 border border-white text-[10px] font-black text-white shadow">P</span>
+        <span class="font-game text-amber-300 tracking-wide truncate">포켓몬스터 어드벤처 & 온라인 아레나.exe</span>
+        <span class="hidden sm:inline-block px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-[10px] text-slate-400 font-mono">RPG ENGINE v16.5</span>
+      </div>
+      <div class="flex items-center gap-1.5 flex-shrink-0">
+        <button type="button" id="btn-toggle-bgm" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold text-sky-300">🎵 BGM ON</button>
+        <button type="button" id="btn-toggle-sfx" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold text-emerald-300">🔊 효과음 ON</button>
+      </div>
+    </header>
+
+    <!-- ================= 1. 클래식 PC 패키지 타이틀 화면 ================= -->
+    <section id="screen-title" class="relative min-h-[600px] flex flex-col justify-between p-5 sm:p-8 bg-gradient-to-b from-sky-950 via-indigo-950 to-slate-950 overflow-hidden">
+      <!-- 배경 장식 오라 -->
+      <div class="pointer-events-none absolute inset-0 opacity-35" style="background-image: radial-gradient(circle at 22% 25%, #38bdf8 0%, transparent 45%), radial-gradient(circle at 78% 35%, #f59e0b 0%, transparent 45%), radial-gradient(circle at 50% 85%, #ef4444 0%, transparent 50%);"></div>
+
+      <!-- 상단 타이틀 로고 & 마스코트 -->
+      <div class="relative z-10 flex flex-col items-center text-center mt-2">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/80 border border-amber-400/50 text-amber-300 text-xs font-extrabold mb-3">
+          <span>★ 관동 · 성도 · 호연 3개 지방 오픈월드</span>
+          <span>•</span>
+          <span>6대 능력치 & 25성격</span>
+          <span>•</span>
+          <span>온라인 친구 대전</span>
+        </div>
+
+        <h1 class="font-impact text-3xl sm:text-5xl text-transparent bg-clip-text bg-gradient-to-b from-amber-200 via-amber-400 to-orange-500 drop-shadow-[0_4px_0_rgba(15,23,42,0.95)] tracking-tight">
+          포켓몬스터 어드벤처 & 온라인 아레나
+        </h1>
+        <p class="font-game text-sky-200 text-sm sm:text-base mt-1">POKÉMON ADVENTURE & CHAMPION ARENA — PC EDITION</p>
+
+        <!-- 타이틀 마스코트 3마리 -->
+        <div class="flex items-center justify-center gap-4 sm:gap-8 my-4">
+          <div class="w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center anim-idle" style="animation-delay: 0s;">
+            <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/6.png" alt="리자몽" class="w-full h-full object-contain drop-shadow-[0_8px_12px_rgba(0,0,0,0.65)]" />
+          </div>
+          <div class="w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center anim-idle" style="animation-delay: 0.35s;">
+            <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png" alt="피카츄" class="w-full h-full object-contain drop-shadow-[0_8px_12px_rgba(0,0,0,0.65)]" />
+          </div>
+          <div class="w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center anim-idle" style="animation-delay: 0.7s;">
+            <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/384.png" alt="레쿠쟈" class="w-full h-full object-contain drop-shadow-[0_8px_12px_rgba(0,0,0,0.65)]" />
+          </div>
+        </div>
+
+        <div class="press-start-anim font-impact text-amber-300 text-sm sm:text-base tracking-widest mb-2">
+          — PRESS START / 메뉴를 선택하세요 —
+        </div>
+      </div>
+
+      <!-- 중앙 RPG Maker XP 스타일 타이틀 커맨드 윈도우 -->
+      <div class="relative z-10 w-full max-w-md mx-auto rmxp-window rounded-2xl p-4 space-y-2">
+        <!-- 현재 저장된 최신 리포트 요약 미리보기 -->
+        <div id="title-save-preview" class="bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs mb-2">
+          <div class="flex items-center justify-between text-slate-400">
+            <span>💾 최근 모험 리포트</span>
+            <span id="title-save-slot-badge" class="font-mono text-amber-300 font-bold">리포트 없음</span>
+          </div>
+          <p id="title-save-summary" class="text-slate-200 font-bold mt-1">저장된 모험 기록이 없습니다. [새로 시작하기]로 모험을 떠나세요!</p>
+        </div>
+
+        <button type="button" id="btn-title-continue" data-title-idx="0" class="title-menu-btn w-full text-left px-4 py-3 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 border-2 border-emerald-400/70 text-white font-game text-base sm:text-lg flex items-center justify-between transition">
+          <span class="flex items-center gap-2">
+            <span class="title-cursor text-amber-300 rmxp-cursor-blink">▶</span>
+            <span>이어하기 (리포트 불러오기)</span>
+          </span>
+          <span class="text-xs font-sans font-bold text-emerald-300">LOAD SAVE</span>
+        </button>
+
+        <button type="button" id="btn-title-newgame" data-title-idx="1" class="title-menu-btn w-full text-left px-4 py-3 rounded-xl bg-slate-800/90 hover:bg-sky-600/35 border-2 border-slate-600 hover:border-sky-400 text-white font-game text-base sm:text-lg flex items-center justify-between transition">
+          <span class="flex items-center gap-2">
+            <span class="title-cursor text-amber-300 opacity-0">▶</span>
+            <span>새로 시작하기 (1~9세대 스타팅 선택)</span>
+          </span>
+          <span class="text-xs font-sans font-bold text-sky-300">NEW GAME</span>
+        </button>
+
+        <button type="button" id="btn-title-manage-saves" data-title-idx="2" class="title-menu-btn w-full text-left px-4 py-2.5 rounded-xl bg-slate-800/90 hover:bg-amber-600/30 border-2 border-slate-600 hover:border-amber-400 text-slate-100 font-game text-sm sm:text-base flex items-center justify-between transition">
+          <span class="flex items-center gap-2">
+            <span class="title-cursor text-amber-300 opacity-0">▶</span>
+            <span>리포트 슬롯 관리 / 리포트 삭제하기</span>
+          </span>
+          <span class="text-xs font-sans font-bold text-amber-300">3 SLOTS</span>
+        </button>
+      </div>
+
+      <!-- 하단 키 조작 안내 -->
+      <div class="relative z-10 mt-4 text-center text-[11px] text-slate-400 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+        <span>이동: <strong class="text-slate-200">방향키 / WASD</strong></span>
+        <span>결정 · 대화: <strong class="text-slate-200">Space / Enter / Z</strong></span>
+        <span>시스템 메뉴: <strong class="text-amber-300">ESC / X</strong></span>
+        <span>달리기: <strong class="text-slate-200">Shift</strong></span>
+      </div>
+    </section>
+
+    <!-- ================= 2. 1~9세대 전체 스타팅 포켓몬 선택 화면 ================= -->
+    <section id="screen-starter" class="hidden min-h-[600px] flex-col justify-between p-4 sm:p-6 bg-gradient-to-b from-slate-900 via-slate-950 to-slate-900">
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+          <div>
+            <span class="text-[11px] font-black px-2 py-0.5 rounded bg-amber-400 text-slate-950">오박사 연구소 — 파트너 선택</span>
+            <h2 class="font-game text-2xl sm:text-3xl text-white mt-1">모험을 함께할 첫 번째 파트너를 골라주세요!</h2>
+          </div>
+          <button type="button" id="btn-starter-back-title" class="btn-3d px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200">← 타이틀 화면</button>
+        </div>
+
+        <!-- 트레이너 이름 입력 + 세대별 필터 탭 -->
+        <div class="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900/90 border border-slate-800 rounded-2xl p-3">
+          <div class="flex items-center gap-2">
+            <label for="input-trainer-name" class="text-xs font-extrabold text-amber-300 whitespace-nowrap">🧢 트레이너 이름:</label>
+            <input id="input-trainer-name" type="text" maxlength="10" value="레드" placeholder="이름 입력" class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold text-white w-36 focus:outline-none focus:border-amber-400" />
+          </div>
+          <div id="starter-gen-tabs" class="flex flex-wrap items-center gap-1"></div>
+        </div>
+
+        <!-- 스타팅 포켓몬 카드 그리드 (1~9세대 총 27종, 최종진화 표기 없음) -->
+        <div id="starter-grid" class="mt-3 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 max-h-[380px] overflow-y-auto custom-scroll pr-1"></div>
+      </div>
+
+      <!-- 하단 선택 확인 바 -->
+      <div class="mt-4 pt-3 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div id="starter-selected-info" class="text-xs sm:text-sm font-bold text-sky-300">
+          1~9세대 27종의 스타팅 포켓몬 중 1마리를 선택해 주세요! (성격 & 개체값 자동 부여)
+        </div>
+        <button type="button" id="btn-confirm-starter" disabled class="btn-3d w-full sm:w-auto px-6 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-game text-lg shadow-lg">
+          🚀 이 파트너로 모험 시작!
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= 3. 3개 지방 오픈월드 탐험 화면 ================= -->
+    <section id="screen-world" class="hidden flex-col">
+      <!-- 상단 HUD 바: 현재 지방, 배지, 소지금, 스토리 목표, 단축 버튼 -->
+      <div class="bg-slate-900 border-b-2 border-slate-800 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="hud-region-badge" class="px-2.5 py-1 rounded-xl bg-indigo-600 text-white font-game text-xs sm:text-sm">🌏 관동지방</span>
+          <span id="hud-area-name" class="font-game text-sm sm:text-base text-amber-300">태초마을</span>
+          <span id="hud-badges" class="px-2 py-0.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-extrabold text-amber-200">🏅 배지 0/8</span>
+          <span id="hud-money" class="px-2 py-0.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-extrabold text-emerald-300">💰 3,000원</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" id="btn-open-story" class="btn-3d px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/60 text-amber-200 text-xs font-extrabold">📜 스토리 수첩</button>
+          <button type="button" id="btn-open-regions" class="btn-3d px-2.5 py-1 rounded-lg bg-indigo-500/25 hover:bg-indigo-500/40 border border-indigo-400/60 text-indigo-200 text-xs font-extrabold">🗺️ 3개 지방 이동</button>
+          <button type="button" id="btn-open-tcard" class="btn-3d px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/60 text-cyan-200 text-xs font-extrabold">🪪 트레이너 카드</button>
+          <button type="button" id="btn-toggle-run" class="px-2 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-200">👟 달리기</button>
+          <button type="button" id="btn-cycle-time" class="px-2 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-bold text-sky-300">☀️ 낮</button>
+          <button type="button" id="btn-cycle-weather" class="px-2 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-bold text-teal-300">🌤️ 맑음</button>
+        </div>
+      </div>
+
+      <!-- 현재 메인 스토리 퀘스트 안내 배너 -->
+      <div class="bg-slate-950/95 border-b border-slate-800 px-3 py-1.5 flex items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="px-1.5 py-0.5 rounded bg-rose-600 text-white font-black text-[10px] flex-shrink-0">STORY</span>
+          <span id="hud-quest-text" class="text-slate-200 font-bold truncate">오박사 연구소 또는 1번 도로에서 첫 야생 포켓몬과 트레이너에 도전하자!</span>
+        </div>
+        <span id="hud-party-mini" class="text-[11px] font-bold text-emerald-300 flex-shrink-0">파티 1/6</span>
+      </div>
+
+      <!-- 2D 타일맵 오픈월드 캔버스 + 오버레이(RPG 대화창 & 우측 시스템 메뉴) -->
+      <div class="relative w-full bg-slate-950" style="height: 410px;">
+        <canvas id="world-canvas" class="w-full h-full block"></canvas>
+
+        <!-- RPG Maker XP 스타일 필드 대화창 -->
+        <div id="world-dialog" class="hidden absolute bottom-3 left-3 right-3 sm:left-6 sm:right-6 z-30 rmxp-light-window rounded-2xl p-3.5 sm:p-4">
+          <div class="flex items-center justify-between mb-1">
+            <span id="dialog-speaker" class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-amber-300 font-game text-xs sm:text-sm">안내</span>
+            <span class="text-[11px] font-bold text-slate-500">Space / Enter / 클릭으로 계속</span>
+          </div>
+          <p id="dialog-text" class="text-sm sm:text-base font-extrabold text-slate-900 leading-relaxed min-h-[42px]"></p>
+          <div id="dialog-choices" class="hidden mt-2.5 flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- 본가 스타일 우측 세로 시스템 메뉴 (ESC / X / 메뉴 버튼) -->
+        <div id="world-sysmenu" class="hidden absolute top-3 right-3 z-40 w-56 rmxp-window rounded-2xl p-3 space-y-1.5">
+          <div class="flex items-center justify-between pb-1.5 border-b border-slate-700">
+            <span class="font-game text-sm text-amber-300">☰ 시스템 메뉴</span>
+            <button type="button" id="btn-close-sysmenu" class="text-xs font-bold text-slate-400 hover:text-white px-1.5 py-0.5 rounded bg-slate-800">ESC</button>
+          </div>
+          <button type="button" data-sys="pokedex" class="sys-item-btn w-full text-left px-3 py-2 rounded-xl hover:bg-sky-600/30 text-sm font-game text-white flex items-center gap-2"><span>📖</span> 포켓몬 도감</button>
+          <button type="button" data-sys="party" class="sys-item-btn w-full text-left px-3 py-2 rounded-xl hover:bg-emerald-600/30 text-sm font-game text-white flex items-center gap-2"><span>🔴</span> 포켓몬 (능력치/성격)</button>
+          <button type="button" data-sys="bag" class="sys-item-btn w-full text-left px-3 py-2 rounded-xl hover:bg-amber-600/30 text-sm font-game text-white flex items-center gap-2"><span>🎒</span> 가방 / 프렌들리숍</button>
+          <button type="button" data-sys="tcard" class="sys-item-btn w-full text-left px-3 py-2 rounded-xl hover:bg-cyan-600/30 text-sm font-game text-white flex items-center gap-2"><span>🪪</span> 트레이너 카드</button>
+          <button type="button" data-sys="story" class="sys-item-btn w-full text-left px-3 py-2 rounded-xl hover:bg-rose-600/30 text-sm font-game text-white flex items-center gap-2"><span>📜</span> 메인 스토리 수첩</button>
+          <button type="button" data-sys="regions" class="sys-item-btn w-full text-left px-3 py-2 rounded-xl hover:bg-indigo-600/30 text-sm font-game text-white flex items-center gap-2"><span>🗺️</span> 3개 지방 이동</button>
+          <button type="button" data-sys="save" class="sys-item-btn w-full text-left px-3 py-2 rounded-xl hover:bg-teal-600/30 text-sm font-game text-emerald-300 flex items-center gap-2"><span>💾</span> 리포트 (저장/불러오기)</button>
+          <button type="button" data-sys="title" class="sys-item-btn w-full text-left px-3 py-2 rounded-xl hover:bg-rose-600/30 text-sm font-game text-rose-300 flex items-center gap-2"><span>🏠</span> 타이틀 화면으로</button>
           <div class="border-t border-slate-800 pt-2 text-[10px] text-slate-400 flex items-center justify-between">
             <span>플레이 타임</span>
             <span id="sysmenu-playtime" class="font-mono text-amber-200 font-bold">00:00:00</span>
@@ -189,28 +547,1822 @@
       </div>
     </section>
   </div>
-<!-- ... existing code ... -->
-```
-```html:포켓몬스터 어드벤처 & 온라인 아레나 v15.5:pokemon_battle.html
-// ... existing code ...
-      document.getElementById('modal-tcard').classList.remove('hidden');
+
+  <!-- ================= 모달 1: 포켓몬 파티 & 6대 능력치·성격·개체값 상세 요약 / PC 박스 ================= -->
+  <div id="modal-party" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="w-full max-w-4xl rmxp-window rounded-2xl p-4 sm:p-5 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-700">
+        <div>
+          <h3 class="font-game text-xl sm:text-2xl text-emerald-300">🔴 내 포켓몬 & 상세 능력치 (6대 능력치 · 25종 성격 · IV)</h3>
+          <p class="text-xs text-slate-400">포켓몬을 클릭하면 우측에서 HP·공격·방어·특수공격·특수방어·스피드와 성격 보정(▲/▼)을 확인할 수 있습니다.</p>
+        </div>
+        <button type="button" id="close-party" class="btn-3d px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">✕ 닫기</button>
+      </div>
+
+      <div class="mt-3 grid grid-cols-1 lg:grid-cols-12 gap-4 overflow-y-auto custom-scroll pr-1">
+        <!-- 좌측: 현재 지닌 포켓몬(최대 6마리) + PC 박스 -->
+        <div class="lg:col-span-6 space-y-3">
+          <div>
+            <h4 class="text-xs font-black text-amber-300 mb-1.5">지닌 포켓몬 (최대 6마리 — 선두 설정 가능)</h4>
+            <div id="modal-party-list" class="space-y-2"></div>
+          </div>
+          <div class="pt-2 border-t border-slate-800">
+            <h4 class="text-xs font-black text-sky-300 mb-1.5">💻 PC 보관 박스 (<span id="pc-count">0</span>마리)</h4>
+            <div id="modal-pc-list" class="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto custom-scroll"></div>
+          </div>
+        </div>
+
+        <!-- 우측: 선택된 포켓몬의 본가 스타일 스테이터스 & 성격 요약 창 -->
+        <div id="pokemon-summary-panel" class="lg:col-span-6 bg-slate-900/95 border-2 border-slate-700 rounded-2xl p-4 flex flex-col justify-between">
+          <div class="text-center text-slate-400 text-sm py-12">좌측에서 포켓몬을 선택해 상세 능력치를 확인하세요.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 모달 2: 가방 & 프렌들리숍 ================= -->
+  <div id="modal-bag" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="w-full max-w-2xl rmxp-window rounded-2xl p-4 sm:p-5 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-700">
+        <div>
+          <h3 class="font-game text-xl text-amber-300">🎒 가방 & 프렌들리숍</h3>
+          <p class="text-xs text-slate-400">보유 소지금: <span id="bag-money-text" class="text-emerald-300 font-extrabold">3,000원</span></p>
+        </div>
+        <button type="button" id="close-bag" class="btn-3d px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold">✕ 닫기</button>
+      </div>
+      <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-4 overflow-y-auto custom-scroll">
+        <div>
+          <h4 class="text-xs font-black text-sky-300 mb-2">보유 도구 (클릭 시 선두 포켓몬에 사용)</h4>
+          <div id="bag-owned-list" class="space-y-2"></div>
+        </div>
+        <div>
+          <h4 class="text-xs font-black text-amber-300 mb-2">🏪 프렌들리숍 구매</h4>
+          <div id="bag-shop-list" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 모달 3: 포켓몬 도감 ================= -->
+  <div id="modal-pokedex" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="w-full max-w-3xl rmxp-window rounded-2xl p-4 sm:p-5 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-700">
+        <div>
+          <h3 class="font-game text-xl text-sky-300">📖 전국 포켓몬 도감</h3>
+          <p id="pokedex-progress" class="text-xs text-slate-400">포획한 포켓몬: 1종</p>
+        </div>
+        <button type="button" id="close-pokedex" class="btn-3d px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold">✕ 닫기</button>
+      </div>
+      <div id="pokedex-grid" class="mt-3 grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2.5 overflow-y-auto custom-scroll pr-1"></div>
+    </div>
+  </div>
+
+  <!-- ================= 모달 4: 트레이너 카드 & 3개 지방 배지 케이스 ================= -->
+  <div id="modal-tcard" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="w-full max-w-xl rmxp-window rounded-2xl p-5">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-700">
+        <h3 class="font-game text-xl text-cyan-300">🪪 트레이너 카드 & 3개 지방 배지 케이스</h3>
+        <button type="button" id="close-tcard" class="btn-3d px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold">✕ 닫기</button>
+      </div>
+      <div id="tcard-body" class="mt-4 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ================= 모달 5: 메인 스토리 수첩 ================= -->
+  <div id="modal-story" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="w-full max-w-2xl rmxp-window rounded-2xl p-5 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-700">
+        <h3 class="font-game text-xl text-amber-300">📜 메인 스토리 & 체육관 배지 연대기</h3>
+        <button type="button" id="close-story" class="btn-3d px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold">✕ 닫기</button>
+      </div>
+      <div id="story-list" class="mt-3 space-y-2.5 overflow-y-auto custom-scroll pr-1"></div>
+    </div>
+  </div>
+
+  <!-- ================= 모달 6: 3개 지방(관동 · 성도 · 호연) 월드맵 이동 ================= -->
+  <div id="modal-regions" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="w-full max-w-2xl rmxp-window rounded-2xl p-5">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-700">
+        <div>
+          <h3 class="font-game text-xl text-indigo-300">🗺️ 3개 지방 오픈월드 이동 (관동 · 성도 · 호연)</h3>
+          <p class="text-xs text-slate-400">각 지방마다 고유한 야생 포켓몬, 스토리, 체육관 관장, 전설의 포켓몬이 등장합니다.</p>
+        </div>
+        <button type="button" id="close-regions" class="btn-3d px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold">✕ 닫기</button>
+      </div>
+      <div id="regions-grid" class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- ================= 모달 7: 리포트 저장 · 불러오기 · 삭제 (3슬롯) ================= -->
+  <div id="modal-save" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="w-full max-w-xl rmxp-window rounded-2xl p-5">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-700">
+        <div>
+          <h3 class="font-game text-xl text-teal-300">💾 모험 리포트 (저장 · 불러오기 · 삭제)</h3>
+          <p class="text-xs text-slate-400">최대 3개의 슬롯에 모험 데이터(파티·능력치·성격·스토리·배지)를 저장하거나 삭제할 수 있습니다.</p>
+        </div>
+        <button type="button" id="close-save" class="btn-3d px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold">✕ 닫기</button>
+      </div>
+      <div id="save-slots-list" class="mt-4 space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- ================= 모달 8: 통신 케이블 클럽 (친구 대전 / 라이벌 아레나) ================= -->
+  <div id="modal-friends" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="w-full max-w-xl rmxp-window rounded-2xl p-5">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-700">
+        <div>
+          <h3 class="font-game text-xl text-purple-300">⚔️ 통신 케이블 클럽 & 라이벌 아레나</h3>
+          <p class="text-xs text-slate-400">내 트레이너 코드를 복사해 친구에게 공유하거나, 라이벌 트레이너와 즉시 대결하세요!</p>
+        </div>
+        <button type="button" id="close-friends" class="btn-3d px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold">✕ 닫기</button>
+      </div>
+
+      <div class="mt-4 space-y-3">
+        <div class="bg-slate-900 border border-slate-700 rounded-xl p-3 flex items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] text-slate-400">내 트레이너 통신 코드</span>
+            <p id="my-trainer-code" class="font-mono text-base font-black text-amber-300">PKM-8824</p>
+          </div>
+          <button type="button" id="btn-copy-mycode" class="btn-3d px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-xs font-extrabold text-white">📋 코드 복사</button>
+        </div>
+
+        <p id="friend-msg-banner" class="hidden text-xs font-bold text-emerald-300 bg-emerald-950/70 border border-emerald-500/40 rounded-lg px-3 py-2"></p>
+
+        <div class="space-y-2">
+          <h4 class="text-xs font-black text-slate-300">🌐 온라인 라이벌 & 챔피언 대전 매칭</h4>
+          <button type="button" data-rival="red" class="rival-battle-btn w-full p-3 rounded-xl bg-slate-900 hover:bg-rose-950/50 border border-slate-700 hover:border-rose-400 flex items-center justify-between text-left">
+            <div>
+              <p class="font-game text-sm text-rose-300">🔥 전설의 트레이너 레드 (Lv. 보정 매치)</p>
+              <p class="text-[11px] text-slate-400">피카츄 · 리자몽 · 거북왕 정예 파티</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-black">대전 신청</span>
+          </button>
+          <button type="button" data-rival="cynthia" class="rival-battle-btn w-full p-3 rounded-xl bg-slate-900 hover:bg-purple-950/50 border border-slate-700 hover:border-purple-400 flex items-center justify-between text-left">
+            <div>
+              <p class="font-game text-sm text-purple-300">👑 신오 챔피언 난천 (메가한카리아스)</p>
+              <p class="text-[11px] text-slate-400">루카리오 · 밀로틱 · 한카리아스 정예 파티</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-purple-600 text-white text-xs font-black">대전 신청</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 게임 로직 스크립트 ================= -->
+  <script>
+    /* =====================================================================
+       1. Web Audio API BGM & 효과음 엔진 (외부 URL 없이 즉석 신디사이저 생성)
+       ===================================================================== */
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+      function getCtx() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume();
+        return ctx;
+      }
+      function playTone(freq, dur = 0.1, type = 'square', vol = 0.08, delay = 0) {
+        if (!enabled) return;
+        const c = getCtx();
+        if (!c) return;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, c.currentTime + delay);
+        gain.gain.setValueAtTime(vol, c.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + delay + dur);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(c.currentTime + delay);
+        osc.stop(c.currentTime + delay + dur);
+      }
+      return {
+        isEnabled: () => enabled,
+        toggle: () => { enabled = !enabled; return enabled; },
+        click: () => { playTone(660, 0.06, 'square', 0.07, 0); playTone(880, 0.08, 'square', 0.06, 0.04); },
+        hit: () => { playTone(160, 0.14, 'sawtooth', 0.12, 0); playTone(95, 0.18, 'square', 0.11, 0.05); },
+        superHit: () => { playTone(520, 0.08, 'square', 0.1, 0); playTone(780, 0.12, 'square', 0.11, 0.06); playTone(1040, 0.16, 'triangle', 0.12, 0.12); },
+        heal: () => { [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.13, 'triangle', 0.09, i * 0.09)); },
+        catchSuccess: () => { [587, 740, 880, 1174].forEach((f, i) => playTone(f, 0.16, 'square', 0.09, i * 0.11)); },
+        levelUp: () => { [523, 659, 784, 659, 784, 1046].forEach((f, i) => playTone(f, 0.12, 'square', 0.09, i * 0.09)); }
+      };
+    })();
+
+    const BGMPlayer = (() => {
+      let enabled = true;
+      let timer = null;
+      let currentTrack = '';
+      let step = 0;
+      const TRACKS = {
+        title: [392, 494, 587, 784, 659, 587, 494, 587, 523, 659, 784, 659, 587, 494, 440, 392],
+        world: [523, 587, 659, 523, 659, 784, 659, 587, 523, 494, 440, 494, 523, 587, 523, 0],
+        battle: [330, 330, 392, 330, 440, 415, 392, 330, 294, 294, 349, 294, 392, 370, 349, 330]
+      };
+      function play(track) {
+        currentTrack = track;
+        if (timer) { clearInterval(timer); timer = null; }
+        if (!enabled || !TRACKS[track]) return;
+        step = 0;
+        const tempo = track === 'battle' ? 190 : 280;
+        timer = setInterval(() => {
+          if (!enabled) return;
+          const notes = TRACKS[currentTrack];
+          if (!notes) return;
+          const freq = notes[step % notes.length];
+          step++;
+          if (freq > 0) {
+            try {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (!AudioCtx) return;
+              if (!window._bgmCtx) window._bgmCtx = new AudioCtx();
+              const c = window._bgmCtx;
+              if (c.state === 'suspended') c.resume();
+              const osc = c.createOscillator();
+              const gain = c.createGain();
+              osc.type = currentTrack === 'battle' ? 'sawtooth' : 'triangle';
+              osc.frequency.setValueAtTime(freq, c.currentTime);
+              gain.gain.setValueAtTime(0.03, c.currentTime);
+              gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.22);
+              osc.connect(gain);
+              gain.connect(c.destination);
+              osc.start();
+              osc.stop(c.currentTime + 0.22);
+            } catch (_) {}
+          }
+        }, tempo);
+      }
+      return {
+        isEnabled: () => enabled,
+        toggle: () => {
+          enabled = !enabled;
+          if (enabled && currentTrack) play(currentTrack);
+          else if (timer) { clearInterval(timer); timer = null; }
+          return enabled;
+        },
+        play
+      };
+    })();
+
+    /* =====================================================================
+       2. 본가 25종 성격(Nature) & 6대 능력치(HP·공격·방어·특공·특방·스피드) 데이터
+       ===================================================================== */
+    const STAT_LABELS = {
+      hp: 'HP',
+      atk: '공격',
+      def: '방어',
+      spa: '특수공격',
+      spd: '특수방어',
+      spe: '스피드'
+    };
+
+    const NATURES = [
+      { name: '노력', up: null, down: null },
+      { name: '외로움', up: 'atk', down: 'def' },
+      { name: '고집', up: 'atk', down: 'spa' },
+      { name: '개구쟁이', up: 'atk', down: 'spd' },
+      { name: '용감', up: 'atk', down: 'spe' },
+      { name: '대담', up: 'def', down: 'atk' },
+      { name: '온순', up: null, down: null },
+      { name: '장난꾸러기', up: 'def', down: 'spa' },
+      { name: '촐랑', up: 'def', down: 'spd' },
+      { name: '무사태평', up: 'def', down: 'spe' },
+      { name: '조심', up: 'spa', down: 'atk' },
+      { name: '의젓', up: 'spa', down: 'def' },
+      { name: '수줍음', up: null, down: null },
+      { name: '덜렁', up: 'spa', down: 'spd' },
+      { name: '냉정', up: 'spa', down: 'spe' },
+      { name: '차분', up: 'spd', down: 'atk' },
+      { name: '얌전', up: 'spd', down: 'def' },
+      { name: '신중', up: 'spd', down: 'spa' },
+      { name: '변덕', up: null, down: null },
+      { name: '건방', up: 'spd', down: 'spe' },
+      { name: '겁쟁이', up: 'spe', down: 'atk' },
+      { name: '성급', up: 'spe', down: 'def' },
+      { name: '명랑', up: 'spe', down: 'spa' },
+      { name: '천진난만', up: 'spe', down: 'spd' },
+      { name: '성실', up: null, down: null }
+    ];
+
+    /* =====================================================================
+       3. 타입 상성 & 기술 데이터베이스 (물리/특수 분화)
+       ===================================================================== */
+    const TYPE_META = {
+      normal:   { label: '노말',   bg: 'bg-stone-500 text-white' },
+      fire:     { label: '불꽃',   bg: 'bg-orange-500 text-white' },
+      water:    { label: '물',     bg: 'bg-sky-500 text-white' },
+      grass:    { label: '풀',     bg: 'bg-emerald-500 text-white' },
+      electric: { label: '전기',   bg: 'bg-amber-400 text-slate-950' },
+      ice:      { label: '얼음',   bg: 'bg-cyan-300 text-slate-950' },
+      fighting: { label: '격투',   bg: 'bg-red-700 text-white' },
+      poison:   { label: '독',     bg: 'bg-purple-600 text-white' },
+      ground:   { label: '땅',     bg: 'bg-amber-700 text-white' },
+      flying:   { label: '비행',   bg: 'bg-indigo-400 text-slate-950' },
+      psychic:  { label: '에스퍼', bg: 'bg-pink-500 text-white' },
+      bug:      { label: '벌레',   bg: 'bg-lime-600 text-white' },
+      rock:     { label: '바위',   bg: 'bg-yellow-700 text-white' },
+      ghost:    { label: '고스트', bg: 'bg-violet-800 text-white' },
+      dragon:   { label: '드래곤', bg: 'bg-indigo-700 text-white' },
+      dark:     { label: '악',     bg: 'bg-neutral-800 text-white' },
+      steel:    { label: '강철',   bg: 'bg-slate-400 text-slate-950' },
+      fairy:    { label: '페어리', bg: 'bg-rose-300 text-slate-950' }
+    };
+
+    const TYPE_CHART = {
+      fire:     { grass: 2, ice: 2, bug: 2, steel: 2, fire: 0.5, water: 0.5, rock: 0.5, dragon: 0.5 },
+      water:    { fire: 2, ground: 2, rock: 2, water: 0.5, grass: 0.5, dragon: 0.5 },
+      grass:    { water: 2, ground: 2, rock: 2, fire: 0.5, grass: 0.5, poison: 0.5, flying: 0.5, bug: 0.5, dragon: 0.5, steel: 0.5 },
+      electric: { water: 2, flying: 2, grass: 0.5, electric: 0.5, dragon: 0.5, ground: 0 },
+      ice:      { grass: 2, ground: 2, flying: 2, dragon: 2, fire: 0.5, water: 0.5, ice: 0.5, steel: 0.5 },
+      fighting: { normal: 2, ice: 2, rock: 2, dark: 2, steel: 2, poison: 0.5, flying: 0.5, psychic: 0.5, bug: 0.5, fairy: 0.5, ghost: 0 },
+      ground:   { fire: 2, electric: 2, poison: 2, rock: 2, steel: 2, grass: 0.5, bug: 0.5, flying: 0 },
+      flying:   { grass: 2, fighting: 2, bug: 2, electric: 0.5, rock: 0.5, steel: 0.5 },
+      psychic:  { fighting: 2, poison: 2, psychic: 0.5, steel: 0.5, dark: 0 },
+      ghost:    { psychic: 2, ghost: 2, dark: 0.5, normal: 0 },
+      dragon:   { dragon: 2, steel: 0.5, fairy: 0 },
+      dark:     { psychic: 2, ghost: 2, fighting: 0.5, dark: 0.5, fairy: 0.5 },
+      steel:    { ice: 2, rock: 2, fairy: 2, fire: 0.5, water: 0.5, electric: 0.5, steel: 0.5 },
+      fairy:    { fighting: 2, dragon: 2, dark: 2, fire: 0.5, poison: 0.5, steel: 0.5 }
+    };
+
+    function getTypeEffectiveness(moveType, defTypes) {
+      let mult = 1;
+      const chart = TYPE_CHART[moveType] || {};
+      defTypes.forEach(t => {
+        if (chart[t] !== undefined) mult *= chart[t];
+      });
+      return mult;
     }
 
-    function copyTextSafe(text) {
-// ... existing code ...
-```
-```html:포켓몬스터 어드벤처 & 온라인 아레나 v15.5:pokemon_battle.html
-// ... existing code ...
+    const MOVES_DB = {
+      tackle:       { name: '몸통박치기', type: 'normal',   cat: 'physical', power: 45,  acc: 100, pp: 35, vfx: 'slash' },
+      quickAttack:  { name: '전광석화',   type: 'normal',   cat: 'physical', power: 45,  acc: 100, pp: 30, vfx: 'slash' },
+      slash:        { name: '베어가르기', type: 'normal',   cat: 'physical', power: 70,  acc: 100, pp: 20, vfx: 'slash' },
+      hyperBeam:    { name: '파괴광선',   type: 'normal',   cat: 'special',  power: 120, acc: 90,  pp: 5,  vfx: 'beam' },
+      ember:        { name: '불꽃세례',   type: 'fire',     cat: 'special',  power: 50,  acc: 100, pp: 25, vfx: 'fire' },
+      flamethrower: { name: '화염방사',   type: 'fire',     cat: 'special',  power: 90,  acc: 100, pp: 15, vfx: 'beam' },
+      flareBlitz:   { name: '플레어드라이브', type: 'fire', cat: 'physical', power: 110, acc: 100, pp: 10, vfx: 'fire' },
+      waterGun:     { name: '물대포',     type: 'water',    cat: 'special',  power: 50,  acc: 100, pp: 25, vfx: 'water' },
+      surf:         { name: '파도타기',   type: 'water',    cat: 'special',  power: 90,  acc: 100, pp: 15, vfx: 'water' },
+      hydroPump:    { name: '하이드로펌프', type: 'water',  cat: 'special',  power: 110, acc: 85,  pp: 5,  vfx: 'beam' },
+      vineWhip:     { name: '덩굴채찍',   type: 'grass',    cat: 'physical', power: 50,  acc: 100, pp: 25, vfx: 'leaf' },
+      leafBlade:    { name: '리프블레이드', type: 'grass',  cat: 'physical', power: 90,  acc: 100, pp: 15, vfx: 'slash' },
+      solarBeam:    { name: '솔라빔',     type: 'grass',    cat: 'special',  power: 115, acc: 100, pp: 10, vfx: 'beam' },
+      thunderShock: { name: '전기쇼크',   type: 'electric', cat: 'special',  power: 50,  acc: 100, pp: 30, vfx: 'bolt' },
+      thunderbolt:  { name: '10만볼트',   type: 'electric', cat: 'special',  power: 90,  acc: 100, pp: 15, vfx: 'bolt' },
+      voltTackle:   { name: '볼트태클',   type: 'electric', cat: 'physical', power: 115, acc: 100, pp: 10, vfx: 'bolt' },
+      iceBeam:      { name: '냉동빔',     type: 'ice',      cat: 'special',  power: 90,  acc: 100, pp: 10, vfx: 'beam' },
+      closeCombat:  { name: '인파이트',   type: 'fighting', cat: 'physical', power: 110, acc: 100, pp: 5,  vfx: 'slash' },
+      auraSphere:   { name: '파동탄',     type: 'fighting', cat: 'special',  power: 85,  acc: 100, pp: 20, vfx: 'beam' },
+      earthquake:   { name: '지진',       type: 'ground',   cat: 'physical', power: 100, acc: 100, pp: 10, vfx: 'wave' },
+      aerialAce:    { name: '제비반환',   type: 'flying',   cat: 'physical', power: 65,  acc: 100, pp: 20, vfx: 'slash' },
+      braveBird:    { name: '브레이브버드', type: 'flying', cat: 'physical', power: 110, acc: 100, pp: 10, vfx: 'slash' },
+      psychic:      { name: '사이코키네시스', type: 'psychic', cat: 'special', power: 90, acc: 100, pp: 10, vfx: 'wave' },
+      shadowBall:   { name: '섀도볼',     type: 'ghost',    cat: 'special',  power: 85,  acc: 100, pp: 15, vfx: 'beam' },
+      dragonClaw:   { name: '드래곤클로', type: 'dragon',   cat: 'physical', power: 85,  acc: 100, pp: 15, vfx: 'slash' },
+      dracoMeteor:  { name: '용성군',     type: 'dragon',   cat: 'special',  power: 120, acc: 90,  pp: 5,  vfx: 'beam' },
+      crunch:       { name: '깨물어부수기', type: 'dark',   cat: 'physical', power: 80,  acc: 100, pp: 15, vfx: 'slash' },
+      ironTail:     { name: '아이언테일', type: 'steel',    cat: 'physical', power: 95,  acc: 85,  pp: 15, vfx: 'slash' },
+      moonblast:    { name: '문포스',     type: 'fairy',    cat: 'special',  power: 95,  acc: 100, pp: 15, vfx: 'beam' }
+    };
+
+    /* =====================================================================
+       4. 포켓몬 종족 데이터베이스 (1~9세대 전체 스타팅 27종 + 진화형 + 지역 야생/전설)
+       ===================================================================== */
+    const POKEMON_DB = {
+      // --- 1세대 관동 스타팅 & 진화형 ---
+      1:   { id: 1,   name: '이상해씨', gen: 1, starter: true,  types: ['grass', 'poison'], base: { hp: 45, atk: 49, def: 49, spa: 65, spd: 65, spe: 45 }, evo: { to: 2, lv: 16 }, moves: ['tackle', 'vineWhip', 'leafBlade', 'solarBeam'] },
+      2:   { id: 2,   name: '이상해풀', gen: 1, starter: false, types: ['grass', 'poison'], base: { hp: 60, atk: 62, def: 63, spa: 80, spd: 80, spe: 60 }, evo: { to: 3, lv: 32 }, moves: ['vineWhip', 'leafBlade', 'solarBeam', 'tackle'] },
+      3:   { id: 3,   name: '이상해꽃', gen: 1, starter: false, types: ['grass', 'poison'], base: { hp: 80, atk: 82, def: 83, spa: 100, spd: 100, spe: 80 }, mega: '메가이상해꽃', gmax: '거다이이상해꽃', moves: ['leafBlade', 'solarBeam', 'earthquake', 'hyperBeam'] },
+      4:   { id: 4,   name: '파이리',   gen: 1, starter: true,  types: ['fire'],            base: { hp: 39, atk: 52, def: 43, spa: 60, spd: 50, spe: 65 }, evo: { to: 5, lv: 16 }, moves: ['tackle', 'ember', 'slash', 'flamethrower'] },
+      5:   { id: 5,   name: '리자드',   gen: 1, starter: false, types: ['fire'],            base: { hp: 58, atk: 64, def: 58, spa: 80, spd: 65, spe: 80 }, evo: { to: 6, lv: 36 }, moves: ['ember', 'slash', 'flamethrower', 'dragonClaw'] },
+      6:   { id: 6,   name: '리자몽',   gen: 1, starter: false, types: ['fire', 'flying'],  base: { hp: 78, atk: 84, def: 78, spa: 109, spd: 85, spe: 100 }, mega: '메가리자몽X', gmax: '거다이리자몽', moves: ['flamethrower', 'flareBlitz', 'dragonClaw', 'braveBird'] },
+      7:   { id: 7,   name: '꼬부기',   gen: 1, starter: true,  types: ['water'],           base: { hp: 44, atk: 48, def: 65, spa: 50, spd: 64, spe: 43 }, evo: { to: 8, lv: 16 }, moves: ['tackle', 'waterGun', 'surf', 'iceBeam'] },
+      8:   { id: 8,   name: '어니부기', gen: 1, starter: false, types: ['water'],           base: { hp: 59, atk: 63, def: 80, spa: 65, spd: 80, spe: 58 }, evo: { to: 9, lv: 36 }, moves: ['waterGun', 'surf', 'iceBeam', 'crunch'] },
+      9:   { id: 9,   name: '거북왕',   gen: 1, starter: false, types: ['water'],           base: { hp: 79, atk: 83, def: 100, spa: 85, spd: 105, spe: 78 }, mega: '메가거북왕', gmax: '거다이거북왕', moves: ['surf', 'hydroPump', 'iceBeam', 'auraSphere'] },
+
+      // --- 2세대 성도 스타팅 & 진화형 ---
+      152: { id: 152, name: '치코리타', gen: 2, starter: true,  types: ['grass'],           base: { hp: 45, atk: 49, def: 65, spa: 49, spd: 65, spe: 45 }, evo: { to: 154, lv: 16 }, moves: ['tackle', 'vineWhip', 'leafBlade', 'solarBeam'] },
+      154: { id: 154, name: '메가니움', gen: 2, starter: false, types: ['grass'],           base: { hp: 80, atk: 82, def: 100, spa: 83, spd: 100, spe: 80 }, moves: ['leafBlade', 'solarBeam', 'earthquake', 'moonblast'] },
+      155: { id: 155, name: '브케인',   gen: 2, starter: true,  types: ['fire'],            base: { hp: 39, atk: 52, def: 43, spa: 60, spd: 50, spe: 65 }, evo: { to: 157, lv: 16 }, moves: ['tackle', 'ember', 'quickAttack', 'flamethrower'] },
+      157: { id: 157, name: '블레이범', gen: 2, starter: false, types: ['fire'],            base: { hp: 78, atk: 84, def: 78, spa: 109, spd: 85, spe: 100 }, moves: ['flamethrower', 'flareBlitz', 'earthquake', 'shadowBall'] },
+      158: { id: 158, name: '리아코',   gen: 2, starter: true,  types: ['water'],           base: { hp: 50, atk: 65, def: 64, spa: 44, spd: 48, spe: 43 }, evo: { to: 160, lv: 16 }, moves: ['tackle', 'waterGun', 'crunch', 'surf'] },
+      160: { id: 160, name: '장크로다일', gen: 2, starter: false, types: ['water'],         base: { hp: 85, atk: 105, def: 100, spa: 79, spd: 83, spe: 78 }, moves: ['surf', 'hydroPump', 'crunch', 'iceBeam'] },
+
+      // --- 3세대 호연 스타팅 & 진화형 ---
+      252: { id: 252, name: '나무지기', gen: 3, starter: true,  types: ['grass'],           base: { hp: 40, atk: 45, def: 35, spa: 65, spd: 55, spe: 70 }, evo: { to: 254, lv: 16 }, moves: ['quickAttack', 'vineWhip', 'leafBlade', 'dragonClaw'] },
+      254: { id: 254, name: '나무킹',   gen: 3, starter: false, types: ['grass'],           base: { hp: 70, atk: 85, def: 65, spa: 105, spd: 85, spe: 120 }, mega: '메가나무킹', moves: ['leafBlade', 'solarBeam', 'dragonClaw', 'earthquake'] },
+      255: { id: 255, name: '아차모',   gen: 3, starter: true,  types: ['fire'],            base: { hp: 45, atk: 60, def: 40, spa: 70, spd: 50, spe: 45 }, evo: { to: 257, lv: 16 }, moves: ['tackle', 'ember', 'quickAttack', 'flamethrower'] },
+      257: { id: 257, name: '번치코',   gen: 3, starter: false, types: ['fire', 'fighting'], base: { hp: 80, atk: 120, def: 70, spa: 110, spd: 70, spe: 80 }, mega: '메가번치코', moves: ['flareBlitz', 'closeCombat', 'braveBird', 'flamethrower'] },
+      258: { id: 258, name: '물짱이',   gen: 3, starter: true,  types: ['water'],           base: { hp: 50, atk: 70, def: 50, spa: 50, spd: 50, spe: 40 }, evo: { to: 260, lv: 16 }, moves: ['tackle', 'waterGun', 'surf', 'earthquake'] },
+      260: { id: 260, name: '대짱이',   gen: 3, starter: false, types: ['water', 'ground'], base: { hp: 100, atk: 110, def: 90, spa: 85, spd: 90, spe: 60 }, mega: '메가대짱이', moves: ['surf', 'hydroPump', 'earthquake', 'iceBeam'] },
+
+      // --- 4세대 신오 스타팅 & 진화형 ---
+      387: { id: 387, name: '모부기',   gen: 4, starter: true,  types: ['grass'],           base: { hp: 55, atk: 68, def: 64, spa: 45, spd: 55, spe: 31 }, evo: { to: 389, lv: 16 }, moves: ['tackle', 'vineWhip', 'leafBlade', 'earthquake'] },
+      389: { id: 389, name: '토대부기', gen: 4, starter: false, types: ['grass', 'ground'], base: { hp: 95, atk: 109, def: 105, spa: 75, spd: 85, spe: 56 }, moves: ['leafBlade', 'earthquake', 'crunch', 'solarBeam'] },
+      390: { id: 390, name: '불꽃숭이', gen: 4, starter: true,  types: ['fire'],            base: { hp: 44, atk: 58, def: 44, spa: 58, spd: 44, spe: 61 }, evo: { to: 392, lv: 16 }, moves: ['tackle', 'ember', 'quickAttack', 'flamethrower'] },
+      392: { id: 392, name: '초염몽',   gen: 4, starter: false, types: ['fire', 'fighting'], base: { hp: 76, atk: 104, def: 71, spa: 104, spd: 71, spe: 108 }, moves: ['flareBlitz', 'closeCombat', 'flamethrower', 'earthquake'] },
+      393: { id: 393, name: '팽도리',   gen: 4, starter: true,  types: ['water'],           base: { hp: 53, atk: 51, def: 53, spa: 61, spd: 56, spe: 40 }, evo: { to: 395, lv: 16 }, moves: ['tackle', 'waterGun', 'aerialAce', 'surf'] },
+      395: { id: 395, name: '엠페르트', gen: 4, starter: false, types: ['water', 'steel'],  base: { hp: 84, atk: 86, def: 88, spa: 111, spd: 101, spe: 60 }, moves: ['surf', 'hydroPump', 'iceBeam', 'ironTail'] },
+
+      // --- 5세대 하나 스타팅 & 진화형 ---
+      495: { id: 495, name: '주리비얀', gen: 5, starter: true,  types: ['grass'],           base: { hp: 45, atk: 45, def: 55, spa: 45, spd: 55, spe: 63 }, evo: { to: 497, lv: 16 }, moves: ['tackle', 'vineWhip', 'leafBlade', 'solarBeam'] },
+      497: { id: 497, name: '샤로다',   gen: 5, starter: false, types: ['grass'],           base: { hp: 75, atk: 75, def: 95, spa: 75, spd: 95, spe: 113 }, moves: ['leafBlade', 'solarBeam', 'dragonClaw', 'hyperBeam'] },
+      498: { id: 498, name: '뚜꾸리',   gen: 5, starter: true,  types: ['fire'],            base: { hp: 65, atk: 63, def: 45, spa: 45, spd: 45, spe: 45 }, evo: { to: 500, lv: 16 }, moves: ['tackle', 'ember', 'flamethrower', 'closeCombat'] },
+      500: { id: 500, name: '염무왕',   gen: 5, starter: false, types: ['fire', 'fighting'], base: { hp: 110, atk: 123, def: 65, spa: 100, spd: 65, spe: 65 }, moves: ['flareBlitz', 'closeCombat', 'earthquake', 'flamethrower'] },
+      501: { id: 501, name: '수댕이',   gen: 5, starter: true,  types: ['water'],           base: { hp: 55, atk: 55, def: 45, spa: 63, spd: 45, spe: 45 }, evo: { to: 503, lv: 16 }, moves: ['tackle', 'waterGun', 'slash', 'surf'] },
+      503: { id: 503, name: '대검귀',   gen: 5, starter: false, types: ['water'],           base: { hp: 95, atk: 100, def: 85, spa: 108, spd: 70, spe: 70 }, moves: ['surf', 'hydroPump', 'slash', 'iceBeam'] },
+
+      // --- 6세대 칼로스 스타팅 & 진화형 ---
+      650: { id: 650, name: '도치마론', gen: 6, starter: true,  types: ['grass'],           base: { hp: 56, atk: 61, def: 65, spa: 48, spd: 45, spe: 38 }, evo: { to: 652, lv: 16 }, moves: ['tackle', 'vineWhip', 'leafBlade', 'closeCombat'] },
+      652: { id: 652, name: '브리가론', gen: 6, starter: false, types: ['grass', 'fighting'], base: { hp: 88, atk: 107, def: 122, spa: 74, spd: 75, spe: 64 }, moves: ['leafBlade', 'closeCombat', 'earthquake', 'crunch'] },
+      653: { id: 653, name: '푸호꼬',   gen: 6, starter: true,  types: ['fire'],            base: { hp: 40, atk: 45, def: 40, spa: 62, spd: 60, spe: 60 }, evo: { to: 655, lv: 16 }, moves: ['tackle', 'ember', 'psychic', 'flamethrower'] },
+      655: { id: 655, name: '마폭시',   gen: 6, starter: false, types: ['fire', 'psychic'], base: { hp: 75, atk: 69, def: 72, spa: 114, spd: 100, spe: 104 }, moves: ['flamethrower', 'psychic', 'shadowBall', 'solarBeam'] },
+      656: { id: 656, name: '개구마르', gen: 6, starter: true,  types: ['water'],           base: { hp: 41, atk: 56, def: 40, spa: 62, spd: 44, spe: 71 }, evo: { to: 658, lv: 16 }, moves: ['quickAttack', 'waterGun', 'surf', 'iceBeam'] },
+      658: { id: 658, name: '개굴닌자', gen: 6, starter: false, types: ['water', 'dark'],   base: { hp: 72, atk: 95, def: 67, spa: 103, spd: 71, spe: 122 }, moves: ['surf', 'hydroPump', 'crunch', 'iceBeam'] },
+
+      // --- 7세대 알로라 스타팅 & 진화형 ---
+      722: { id: 722, name: '나몰빼미', gen: 7, starter: true,  types: ['grass', 'flying'], base: { hp: 68, atk: 55, def: 55, spa: 50, spd: 50, spe: 42 }, evo: { to: 724, lv: 16 }, moves: ['tackle', 'vineWhip', 'aerialAce', 'leafBlade'] },
+      724: { id: 724, name: '모크나이퍼', gen: 7, starter: false, types: ['grass', 'ghost'], base: { hp: 78, atk: 107, def: 75, spa: 100, spd: 100, spe: 70 }, moves: ['leafBlade', 'shadowBall', 'braveBird', 'solarBeam'] },
+      725: { id: 725, name: '냐오불',   gen: 7, starter: true,  types: ['fire'],            base: { hp: 45, atk: 65, def: 40, spa: 60, spd: 40, spe: 70 }, evo: { to: 727, lv: 16 }, moves: ['tackle', 'ember', 'crunch', 'flamethrower'] },
+      727: { id: 727, name: '어흥염',   gen: 7, starter: false, types: ['fire', 'dark'],    base: { hp: 95, atk: 115, def: 90, spa: 80, spd: 90, spe: 60 }, moves: ['flareBlitz', 'crunch', 'closeCombat', 'earthquake'] },
+      728: { id: 728, name: '누리공',   gen: 7, starter: true,  types: ['water'],           base: { hp: 50, atk: 54, def: 54, spa: 66, spd: 56, spe: 40 }, evo: { to: 730, lv: 16 }, moves: ['tackle', 'waterGun', 'surf', 'moonblast'] },
+      730: { id: 730, name: '누리레느', gen: 7, starter: false, types: ['water', 'fairy'],  base: { hp: 80, atk: 74, def: 74, spa: 126, spd: 116, spe: 60 }, moves: ['surf', 'hydroPump', 'moonblast', 'iceBeam'] },
+
+      // --- 8세대 가라르 스타팅 & 진화형 ---
+      810: { id: 810, name: '흥나숭',   gen: 8, starter: true,  types: ['grass'],           base: { hp: 50, atk: 65, def: 50, spa: 40, spd: 40, spe: 65 }, evo: { to: 812, lv: 16 }, moves: ['tackle', 'vineWhip', 'leafBlade', 'earthquake'] },
+      812: { id: 812, name: '고릴타',   gen: 8, starter: false, types: ['grass'],           base: { hp: 100, atk: 125, def: 90, spa: 60, spd: 70, spe: 85 }, gmax: '거다이고릴타', moves: ['leafBlade', 'earthquake', 'closeCombat', 'crunch'] },
+      813: { id: 813, name: '염버니',   gen: 8, starter: true,  types: ['fire'],            base: { hp: 50, atk: 71, def: 40, spa: 40, spd: 40, spe: 69 }, evo: { to: 815, lv: 16 }, moves: ['quickAttack', 'ember', 'flamethrower', 'closeCombat'] },
+      815: { id: 815, name: '에이스번', gen: 8, starter: false, types: ['fire'],            base: { hp: 80, atk: 116, def: 75, spa: 65, spd: 75, spe: 119 }, gmax: '거다이에이스번', moves: ['flareBlitz', 'closeCombat', 'ironTail', 'flamethrower'] },
+      816: { id: 816, name: '울머기',   gen: 8, starter: true,  types: ['water'],           base: { hp: 50, atk: 40, def: 40, spa: 70, spd: 40, spe: 70 }, evo: { to: 818, lv: 16 }, moves: ['quickAttack', 'waterGun', 'surf', 'iceBeam'] },
+      818: { id: 818, name: '인텔리레온', gen: 8, starter: false, types: ['water'],         base: { hp: 70, atk: 85, def: 65, spa: 125, spd: 65, spe: 120 }, gmax: '거다이인텔리레온', moves: ['surf', 'hydroPump', 'iceBeam', 'shadowBall'] },
+
+      // --- 9세대 팔데아 스타팅 & 진화형 ---
+      906: { id: 906, name: '나오하',   gen: 9, starter: true,  types: ['grass'],           base: { hp: 40, atk: 61, def: 54, spa: 45, spd: 45, spe: 65 }, evo: { to: 908, lv: 16 }, moves: ['quickAttack', 'vineWhip', 'leafBlade', 'crunch'] },
+      908: { id: 908, name: '마스카나', gen: 9, starter: false, types: ['grass', 'dark'],   base: { hp: 76, atk: 110, def: 70, spa: 81, spd: 70, spe: 123 }, moves: ['leafBlade', 'crunch', 'slash', 'auraSphere'] },
+      909: { id: 909, name: '뜨아거',   gen: 9, starter: true,  types: ['fire'],            base: { hp: 67, atk: 45, def: 59, spa: 63, spd: 40, spe: 36 }, evo: { to: 911, lv: 16 }, moves: ['tackle', 'ember', 'flamethrower', 'shadowBall'] },
+      911: { id: 911, name: '라우드본', gen: 9, starter: false, types: ['fire', 'ghost'],   base: { hp: 104, atk: 75, def: 100, spa: 110, spd: 75, spe: 66 }, moves: ['flamethrower', 'shadowBall', 'hyperBeam', 'earthquake'] },
+      912: { id: 912, name: '꾸왁스',   gen: 9, starter: true,  types: ['water'],           base: { hp: 55, atk: 65, def: 45, spa: 50, spd: 45, spe: 50 }, evo: { to: 914, lv: 16 }, moves: ['tackle', 'waterGun', 'aerialAce', 'surf'] },
+      914: { id: 914, name: '웨이니발', gen: 9, starter: false, types: ['water', 'fighting'], base: { hp: 85, atk: 120, def: 80, spa: 85, spd: 75, spe: 85 }, moves: ['surf', 'closeCombat', 'braveBird', 'iceBeam'] },
+
+      // --- 인기 야생 / 체육관 / 전설 포켓몬 ---
+      25:  { id: 25,  name: '피카츄',   gen: 1, starter: false, types: ['electric'],        base: { hp: 45, atk: 65, def: 45, spa: 65, spd: 55, spe: 95 }, gmax: '거다이피카츄', moves: ['thunderShock', 'quickAttack', 'thunderbolt', 'ironTail'] },
+      16:  { id: 16,  name: '구구',     gen: 1, starter: false, types: ['normal', 'flying'], base: { hp: 40, atk: 45, def: 40, spa: 35, spd: 35, spe: 56 }, evo: { to: 18, lv: 14 }, moves: ['tackle', 'quickAttack', 'aerialAce', 'braveBird'] },
+      18:  { id: 18,  name: '피죤투',   gen: 1, starter: false, types: ['normal', 'flying'], base: { hp: 83, atk: 80, def: 75, spa: 70, spd: 70, spe: 101 }, mega: '메가피죤투', moves: ['aerialAce', 'braveBird', 'quickAttack', 'hyperBeam'] },
+      94:  { id: 94,  name: '팬텀',     gen: 1, starter: false, types: ['ghost', 'poison'], base: { hp: 60, atk: 65, def: 60, spa: 130, spd: 75, spe: 110 }, mega: '메가팬텀', moves: ['shadowBall', 'psychic', 'thunderbolt', 'hyperBeam'] },
+      130: { id: 130, name: '갸라도스', gen: 1, starter: false, types: ['water', 'flying'], base: { hp: 95, atk: 125, def: 79, spa: 60, spd: 100, spe: 81 }, mega: '메가갸라도스', moves: ['surf', 'hydroPump', 'crunch', 'earthquake'] },
+      149: { id: 149, name: '망나뇽',   gen: 1, starter: false, types: ['dragon', 'flying'], base: { hp: 91, atk: 134, def: 95, spa: 100, spd: 100, spe: 80 }, moves: ['dragonClaw', 'dracoMeteor', 'braveBird', 'earthquake'] },
+      150: { id: 150, name: '뮤츠',     gen: 1, starter: false, types: ['psychic'],         base: { hp: 106, atk: 110, def: 90, spa: 154, spd: 90, spe: 130 }, mega: '메가뮤츠Y', moves: ['psychic', 'auraSphere', 'shadowBall', 'iceBeam'] },
+      248: { id: 248, name: '마기라스', gen: 2, starter: false, types: ['rock', 'dark'],    base: { hp: 100, atk: 134, def: 110, spa: 95, spd: 100, spe: 61 }, mega: '메가마기라스', moves: ['earthquake', 'crunch', 'hyperBeam', 'flamethrower'] },
+      249: { id: 249, name: '루기아',   gen: 2, starter: false, types: ['psychic', 'flying'], base: { hp: 106, atk: 90, def: 130, spa: 90, spd: 154, spe: 110 }, moves: ['psychic', 'braveBird', 'hydroPump', 'iceBeam'] },
+      282: { id: 282, name: '가디안',   gen: 3, starter: false, types: ['psychic', 'fairy'], base: { hp: 68, atk: 65, def: 65, spa: 125, spd: 115, spe: 80 }, mega: '메가가디안', moves: ['psychic', 'moonblast', 'shadowBall', 'thunderbolt'] },
+      376: { id: 376, name: '메타그로스', gen: 3, starter: false, types: ['steel', 'psychic'], base: { hp: 80, atk: 135, def: 130, spa: 95, spd: 90, spe: 70 }, mega: '메가메타그로스', moves: ['ironTail', 'psychic', 'earthquake', 'hyperBeam'] },
+      384: { id: 384, name: '레쿠쟈',   gen: 3, starter: false, types: ['dragon', 'flying'], base: { hp: 105, atk: 150, def: 90, spa: 150, spd: 90, spe: 95 }, mega: '메가레쿠쟈', moves: ['dracoMeteor', 'dragonClaw', 'braveBird', 'earthquake'] },
+      445: { id: 445, name: '한카리아스', gen: 4, starter: false, types: ['dragon', 'ground'], base: { hp: 108, atk: 130, def: 95, spa: 80, spd: 85, spe: 102 }, mega: '메가한카리아스', moves: ['dragonClaw', 'earthquake', 'flamethrower', 'crunch'] },
+      448: { id: 448, name: '루카리오', gen: 4, starter: false, types: ['fighting', 'steel'], base: { hp: 70, atk: 110, def: 70, spa: 115, spd: 70, spe: 90 }, mega: '메가루카리오', moves: ['auraSphere', 'closeCombat', 'ironTail', 'shadowBall'] }
+    };
+
+    const STARTER_IDS = Object.values(POKEMON_DB).filter(p => p.starter).map(p => p.id);
+
+    function getSpriteUrl(id, shiny = false) {
+      if (shiny) {
+        return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/${id}.png`;
+      }
+      return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
+    }
+
+    function renderPokemonImg(id, shiny = false, extraClass = 'w-full h-full object-contain') {
+      const url = getSpriteUrl(id, shiny);
+      const fallback = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;
+      return `<img src="${url}" onerror="this.onerror=null;this.src='${fallback}'" alt="${POKEMON_DB[id]?.name || ''}" class="${extraClass}" />`;
+    }
+
+    /* =====================================================================
+       5. 포켓몬 인스턴스 생성 & 6대 능력치(HP/공격/방어/특공/특방/스피드) 공식 계산
+       ===================================================================== */
+    function generateIVs() {
+      return {
+        hp: Math.floor(Math.random() * 32),
+        atk: Math.floor(Math.random() * 32),
+        def: Math.floor(Math.random() * 32),
+        spa: Math.floor(Math.random() * 32),
+        spd: Math.floor(Math.random() * 32),
+        spe: Math.floor(Math.random() * 32)
+      };
+    }
+
+    function calcStats(speciesId, level, ivs, natureIdx, gimmick = null) {
+      const sp = POKEMON_DB[speciesId];
+      const nat = NATURES[natureIdx] || NATURES[0];
+      const iv = ivs || { hp: 15, atk: 15, def: 15, spa: 15, spd: 15, spe: 15 };
+      const mult = gimmick === 'mega' ? 1.18 : (gimmick === 'gmax' ? 1.12 : 1.0);
+
+      const maxHp = Math.floor(((2 * sp.base.hp + iv.hp) * level) / 100) + level + 10;
+      const calcOther = (statKey) => {
+        let val = Math.floor(((2 * sp.base[statKey] + iv[statKey]) * level) / 100) + 5;
+        if (nat.up === statKey) val = Math.floor(val * 1.1);
+        if (nat.down === statKey) val = Math.floor(val * 0.9);
+        return Math.max(1, Math.floor(val * mult));
+      };
+
+      return {
+        hp: gimmick === 'gmax' ? Math.floor(maxHp * 1.35) : maxHp,
+        atk: calcOther('atk'),
+        def: calcOther('def'),
+        spa: calcOther('spa'),
+        spd: calcOther('spd'),
+        spe: calcOther('spe')
+      };
+    }
+
+    function createPokemonInstance(speciesId, level = 5, options = {}) {
+      const sp = POKEMON_DB[speciesId];
+      const ivs = options.ivs || generateIVs();
+      const natureIdx = options.natureIdx !== undefined ? options.natureIdx : Math.floor(Math.random() * NATURES.length);
+      const shiny = options.shiny !== undefined ? options.shiny : (Math.random() < 0.04);
+      const stats = calcStats(speciesId, level, ivs, natureIdx, null);
+      const moves = sp.moves.map(mKey => ({
+        key: mKey,
+        pp: MOVES_DB[mKey].pp,
+        maxPp: MOVES_DB[mKey].pp
+      }));
+
+      return {
+        uid: 'pkm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        speciesId,
+        level,
+        exp: 0,
+        nextExp: level * level * 8,
+        ivs,
+        natureIdx,
+        shiny,
+        stats,
+        hp: stats.hp,
+        maxHp: stats.hp,
+        moves,
+        gimmick: null
+      };
+    }
+
+    function refreshPokemonStats(mon, keepHpRatio = true) {
+      const ratio = mon.maxHp > 0 ? mon.hp / mon.maxHp : 1;
+      const newStats = calcStats(mon.speciesId, mon.level, mon.ivs, mon.natureIdx, mon.gimmick);
+      mon.stats = newStats;
+      mon.maxHp = newStats.hp;
+      mon.hp = keepHpRatio ? Math.min(mon.maxHp, Math.max(1, Math.round(mon.maxHp * ratio))) : mon.maxHp;
+    }
+
+    /* =====================================================================
+       6. 3개 지방(관동 · 성도 · 호연) 월드맵 & 메인 스토리 데이터
+       ===================================================================== */
+    const REGIONS_DATA = {
+      kanto: {
+        id: 'kanto',
+        name: '관동지방',
+        area: '태초마을 & 1번 도로',
+        themeGrass: '#15803d',
+        themeTallGrass: '#166534',
+        themePath: '#d6c39c',
+        gymLeader: '웅 / 비주기 (관동 체육관)',
+        gymTeam: [
+          { id: 18, lv: 14 },
+          { id: 130, lv: 16 },
+          { id: 149, lv: 18 }
+        ],
+        legendary: { id: 150, lv: 25, name: '뮤츠' },
+        wildPool: [
+          { id: 16, minLv: 3, maxLv: 7 },
+          { id: 25, minLv: 4, maxLv: 8 },
+          { id: 94, minLv: 8, maxLv: 13 },
+          { id: 130, minLv: 10, maxLv: 15 }
+        ]
+      },
+      johto: {
+        id: 'johto',
+        name: '성도지방',
+        area: '연두마을 & 29번 도로',
+        themeGrass: '#1e6b52',
+        themeTallGrass: '#115e59',
+        themePath: '#e7d5b8',
+        gymLeader: '비상 / 목호 (성도 체육관)',
+        gymTeam: [
+          { id: 154, lv: 16 },
+          { id: 157, lv: 18 },
+          { id: 248, lv: 20 }
+        ],
+        legendary: { id: 249, lv: 28, name: '루기아' },
+        wildPool: [
+          { id: 152, minLv: 5, maxLv: 10 },
+          { id: 155, minLv: 5, maxLv: 10 },
+          { id: 158, minLv: 5, maxLv: 10 },
+          { id: 248, minLv: 12, maxLv: 18 }
+        ]
+      },
+      hoenn: {
+        id: 'hoenn',
+        name: '호연지방',
+        area: '미로마을 & 101번 도로',
+        themeGrass: '#2f855a',
+        themeTallGrass: '#22543d',
+        themePath: '#f0e2c6',
+        gymLeader: '원규 / 성호 (호연 체육관)',
+        gymTeam: [
+          { id: 282, lv: 18 },
+          { id: 448, lv: 20 },
+          { id: 376, lv: 22 }
+        ],
+        legendary: { id: 384, lv: 30, name: '레쿠쟈' },
+        wildPool: [
+          { id: 252, minLv: 6, maxLv: 12 },
+          { id: 255, minLv: 6, maxLv: 12 },
+          { id: 258, minLv: 6, maxLv: 12 },
+          { id: 282, minLv: 12, maxLv: 18 }
+        ]
+      }
+    };
+
+    const STORY_CHAPTERS = [
+      { id: 1, title: '제1장: 모험의 첫걸음', desc: '오박사 연구소에서 파트너를 받고 풀숲에서 야생 포켓몬을 만나자!' },
+      { id: 2, title: '제2장: 첫 포획과 동료', desc: '몬스터볼을 던져 야생 포켓몬을 1마리 이상 포획하자!' },
+      { id: 3, title: '제3장: 관동 체육관 제패', desc: '관동지방 체육관 관장에게 승리해 배지를 획득하자!' },
+      { id: 4, title: '제4장: 성도·호연 지방 원정', desc: '3개 지방(관동·성도·호연)을 순회하며 체육관 배지를 모으자!' },
+      { id: 5, title: '제5장: 전설의 포켓몬 조우', desc: '각 지방의 전설의 포켓몬(뮤츠·루기아·레쿠쟈)에 도전하자!' }
+    ];
+
+    /* =====================================================================
+       7. 게임 전역 상태 (State) & 3슬롯 리포트(Save/Load/Delete) 관리
+       ===================================================================== */
+    const SAVE_STORAGE_KEY = 'pkm_adventure_pc_pkg_saves_v16';
+
+    let gameState = {
+      trainerName: '레드',
+      trainerId: 'PKM-' + Math.floor(1000 + Math.random() * 9000),
+      money: 3000,
+      playSeconds: 0,
+      currentRegion: 'kanto',
+      badges: { kanto: 0, johto: 0, hoenn: 0 },
+      storyStep: 1,
+      caughtIds: [],
+      party: [],
+      pcBox: [],
+      bag: {
+        pokeball: 10,
+        greatball: 5,
+        ultraball: 3,
+        potion: 6,
+        superPotion: 3,
+        megaRing: 1,
+        dynamaxBand: 1
+      },
+      playerPos: { x: 7, y: 8, dir: 'down' }
+    };
+
+    const SHOP_ITEMS = [
+      { key: 'pokeball', name: '몬스터볼', price: 200, desc: '야생 포켓몬을 잡는 기본 볼' },
+      { key: 'greatball', name: '슈퍼볼', price: 600, desc: '몬스터볼보다 포획률이 높은 볼' },
+      { key: 'ultraball', name: '하이퍼볼', price: 1200, desc: '매우 높은 성능의 고급 몬스터볼' },
+      { key: 'potion', name: '상처약', price: 300, desc: '포켓몬의 HP를 40 회복한다' },
+      { key: 'superPotion', name: '좋은상처약', price: 700, desc: '포켓몬의 HP를 100 회복한다' }
+    ];
+
+    function getAllSaveSlots() {
+      try {
+        const raw = localStorage.getItem(SAVE_STORAGE_KEY);
+        if (!raw) return [null, null, null];
+        const parsed = JSON.parse(raw);
+        return [parsed[0] || null, parsed[1] || null, parsed[2] || null];
+      } catch (_) {
+        return [null, null, null];
+      }
+    }
+
+    function writeSaveToSlot(slotIdx) {
+      const slots = getAllSaveSlots();
+      const snapshot = JSON.parse(JSON.stringify(gameState));
+      snapshot.savedAt = new Date().toLocaleString('ko-KR');
+      slots[slotIdx] = snapshot;
+      localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(slots));
+      updateTitleSavePreview();
+    }
+
+    function loadSaveFromSlot(slotIdx) {
+      const slots = getAllSaveSlots();
+      const data = slots[slotIdx];
+      if (!data) return false;
+      gameState = data;
+      gameState.party.forEach(m => refreshPokemonStats(m, true));
+      gameState.pcBox.forEach(m => refreshPokemonStats(m, true));
+      return true;
+    }
+
+    function deleteSaveSlot(slotIdx) {
+      const slots = getAllSaveSlots();
+      slots[slotIdx] = null;
+      localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(slots));
+      updateTitleSavePreview();
+    }
+
+    function formatPlayTime(sec) {
+      const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    function updateTitleSavePreview() {
+      const slots = getAllSaveSlots();
+      const validIdx = slots.findIndex(s => s !== null);
+      const badgeEl = document.getElementById('title-save-slot-badge');
+      const sumEl = document.getElementById('title-save-summary');
+      const contBtn = document.getElementById('btn-title-continue');
+      if (validIdx === -1) {
+        badgeEl.textContent = '리포트 없음';
+        sumEl.textContent = '저장된 모험 기록이 없습니다. [새로 시작하기]로 모험을 떠나세요!';
+        contBtn.disabled = true;
+      } else {
+        const s = slots[validIdx];
+        const totalBadges = (s.badges?.kanto || 0) + (s.badges?.johto || 0) + (s.badges?.hoenn || 0);
+        const lead = s.party?.[0];
+        const leadName = lead ? `${POKEMON_DB[lead.speciesId]?.name} Lv.${lead.level}` : '없음';
+        badgeEl.textContent = `SLOT ${validIdx + 1} (${s.savedAt || ''})`;
+        sumEl.textContent = `트레이너 ${s.trainerName} • ${REGIONS_DATA[s.currentRegion]?.name || '관동지방'} • 파트너: ${leadName} • 배지 ${totalBadges}개`;
+        contBtn.disabled = false;
+      }
+    }
+
+    /* =====================================================================
+       8. 화면 전환 및 플레이 타임 타이머
+       ===================================================================== */
+    function switchScreen(name) {
+      ['title', 'starter', 'world', 'battle'].forEach(sc => {
+        const el = document.getElementById(`screen-${sc}`);
+        if (!el) return;
+        if (sc === name) {
+          el.classList.remove('hidden');
+          el.classList.add('flex');
+        } else {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }
+      });
+
+      if (name === 'title') {
+        BGMPlayer.play('title');
+        updateTitleSavePreview();
+      } else if (name === 'world') {
+        BGMPlayer.play('world');
+        resizeWorldCanvas();
+        updateWorldHud();
+      } else if (name === 'battle') {
+        BGMPlayer.play('battle');
+        resizeBattleCanvas();
+      }
+    }
+
+    setInterval(() => {
+      if (!document.getElementById('screen-world').classList.contains('hidden') ||
+          !document.getElementById('screen-battle').classList.contains('hidden')) {
+        gameState.playSeconds++;
+        const pt = document.getElementById('sysmenu-playtime');
+        if (pt) pt.textContent = formatPlayTime(gameState.playSeconds);
+      }
+    }, 1000);
+
+    /* =====================================================================
+       9. 1~9세대 스타팅 선택 UI (총 27종, '최종진화' 표기 제거)
+       ===================================================================== */
+    let selectedStarterId = null;
+    let starterGenFilter = 'all';
+
+    function renderStarterScreen() {
+      const tabsEl = document.getElementById('starter-gen-tabs');
+      const gens = [
+        { key: 'all', label: '전체(27)' },
+        { key: 1, label: '1세대 관동' },
+        { key: 2, label: '2세대 성도' },
+        { key: 3, label: '3세대 호연' },
+        { key: 4, label: '4세대 신오' },
+        { key: 5, label: '5세대 하나' },
+        { key: 6, label: '6세대 칼로스' },
+        { key: 7, label: '7세대 알로라' },
+        { key: 8, label: '8세대 가라르' },
+        { key: 9, label: '9세대 팔데아' }
+      ];
+      tabsEl.innerHTML = gens.map(g => {
+        const active = starterGenFilter === g.key;
+        return `<button type="button" data-gen="${g.key}" class="gen-tab-btn px-2 py-1 rounded-lg text-[11px] font-extrabold transition ${active ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">${g.label}</button>`;
+      }).join('');
+
+      tabsEl.querySelectorAll('.gen-tab-btn').forEach(btn => {
+        btn.onclick = () => {
+          SoundFX.click();
+          const val = btn.dataset.gen;
+          starterGenFilter = val === 'all' ? 'all' : Number(val);
+          renderStarterScreen();
+        };
+      });
+
+      const gridEl = document.getElementById('starter-grid');
+      const list = STARTER_IDS.map(id => POKEMON_DB[id]).filter(p => starterGenFilter === 'all' || p.gen === starterGenFilter);
+
+      gridEl.innerHTML = list.map(p => {
+        const isSel = selectedStarterId === p.id;
+        const typeBadges = p.types.map(t => `<span class="px-1.5 py-0.5 rounded text-[10px] font-black ${TYPE_META[t].bg}">${TYPE_META[t].label}</span>`).join(' ');
+        return `
+          <button type="button" data-sid="${p.id}" class="starter-card-btn p-2.5 rounded-2xl border-2 text-left transition flex flex-col items-center ${isSel ? 'bg-emerald-950/70 border-amber-400 shadow-[0_0_15px_rgba(251,191,36,0.35)]' : 'bg-slate-900/90 border-slate-700 hover:border-sky-400'}">
+            <div class="w-full flex items-center justify-between text-[10px] text-slate-400 font-bold">
+              <span>No.${String(p.id).padStart(3, '0')}</span>
+              <span class="px-1.5 py-0.2 rounded bg-slate-800 text-sky-300">${p.gen}세대</span>
+            </div>
+            <div class="w-20 h-20 my-1 flex items-center justify-center">
+              ${renderPokemonImg(p.id, false, 'w-full h-full object-contain')}
+            </div>
+            <p class="font-game text-base text-white">${p.name}</p>
+            <div class="flex items-center gap-1 mt-1">${typeBadges}</div>
+          </button>
+        `;
+      }).join('');
+
+      gridEl.querySelectorAll('.starter-card-btn').forEach(btn => {
+        btn.onclick = () => {
+          SoundFX.click();
+          selectedStarterId = Number(btn.dataset.sid);
+          const sp = POKEMON_DB[selectedStarterId];
+          document.getElementById('starter-selected-info').innerHTML =
+            `선택된 파트너: <strong class="text-amber-300">${sp.name}</strong> (${sp.gen}세대 • ${sp.types.map(t => TYPE_META[t].label).join('/')} 타입) — Lv.5로 모험을 시작합니다!`;
+          document.getElementById('btn-confirm-starter').disabled = false;
+          renderStarterScreen();
+        };
+      });
+    }
+
+    function startNewAdventure() {
+      if (!selectedStarterId) return;
+      SoundFX.levelUp();
+      const nameInput = document.getElementById('input-trainer-name').value.trim();
+      const starterMon = createPokemonInstance(selectedStarterId, 5);
+      gameState = {
+        trainerName: nameInput || '레드',
+        trainerId: 'PKM-' + Math.floor(1000 + Math.random() * 9000),
+        money: 3000,
+        playSeconds: 0,
+        currentRegion: 'kanto',
+        badges: { kanto: 0, johto: 0, hoenn: 0 },
+        storyStep: 1,
+        caughtIds: [selectedStarterId],
+        party: [starterMon],
+        pcBox: [],
+        bag: {
+          pokeball: 10,
+          greatball: 5,
+          ultraball: 3,
+          potion: 6,
+          superPotion: 3,
+          megaRing: 1,
+          dynamaxBand: 1
+        },
+        playerPos: { x: 7, y: 8, dir: 'down' }
+      };
+      writeSaveToSlot(0);
+      switchScreen('world');
+      openFieldDialog('오박사', `${gameState.trainerName}! ${POKEMON_DB[selectedStarterId].name}(성격: ${NATURES[starterMon.natureIdx].name})와 함께 모험을 떠나는구나! 풀숲에서 야생 포켓몬을 만나고, 3개 지방의 체육관 배지를 모아보렴!`);
+    }
+
+    /* =====================================================================
+       10. 2D 타일맵 오픈월드 렌더링 & 이동/상호작용 엔진
+       ===================================================================== */
+    const MAP_COLS = 20;
+    const MAP_ROWS = 13;
+    // 0: 잔디, 1: 길, 2: 풀숲(야생 조우), 3: 벽/나무, 4: 포켓몬센터, 5: 프렌들리숍, 6: 체육관, 7: 전설의 제단
+    const WORLD_MAP = [
+      [3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3],
+      [3,4,4,4,0,0,1,1,1,1,1,1,0,0,6,6,6,0,7,3],
+      [3,4,4,4,0,0,1,0,0,0,0,1,0,0,6,6,6,0,0,3],
+      [3,0,1,0,0,0,1,0,2,2,0,1,0,0,0,1,0,0,0,3],
+      [3,0,1,1,1,1,1,1,2,2,1,1,1,1,1,1,1,1,0,3],
+      [3,0,0,0,0,0,1,0,2,2,0,1,0,0,0,0,0,1,0,3],
+      [3,5,5,5,0,0,1,0,0,0,0,1,2,2,2,2,0,1,0,3],
+      [3,5,5,5,0,0,1,1,1,1,1,1,2,2,2,2,1,1,0,3],
+      [3,0,1,0,0,0,1,0,0,0,0,1,2,2,2,2,0,0,0,3],
+      [3,0,1,1,1,1,1,1,1,1,1,1,0,0,0,0,2,2,0,3],
+      [3,0,0,2,2,2,0,0,1,0,0,0,0,2,2,2,2,2,0,3],
+      [3,0,0,2,2,2,0,0,1,0,0,0,0,2,2,2,2,2,0,3],
+      [3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3]
+    ];
+
+    const WORLD_NPCS = [
+      { id: 'nurse',   name: '간호순',       x: 2,  y: 3, color: '#f472b6', role: 'heal' },
+      { id: 'shop',    name: '숍 점원',      x: 2,  y: 8, color: '#38bdf8', role: 'shop' },
+      { id: 'prof',    name: '오박사',       x: 8,  y: 8, color: '#facc15', role: 'prof' },
+      { id: 'trainer', name: '라이벌 그린',  x: 11, y: 5, color: '#fb7185', role: 'trainer' },
+      { id: 'gym',     name: '체육관 관장',  x: 15, y: 3, color: '#a855f7', role: 'gym' },
+      { id: 'legend',  name: '전설의 수호자', x: 18, y: 2, color: '#f97316', role: 'legend' }
+    ];
+
+    const TIME_MODES = [
+      { label: '☀️ 낮', tint: null },
+      { label: '🌇 노을', tint: 'rgba(249, 115, 22, 0.16)' },
+      { label: '🌙 밤', tint: 'rgba(15, 23, 42, 0.42)' }
+    ];
+    const WEATHER_MODES = [
+      { label: '🌤️ 맑음', type: 'clear' },
+      { label: '🌧️ 비', type: 'rain' },
+      { label: '✨ 별빛', type: 'sparkle' }
+    ];
+    const worldAnim = { runToggle: true, timeIdx: 0, weatherIdx: 0, tick: 0 };
+
+    const worldCanvas = document.getElementById('world-canvas');
+    const worldCtx = worldCanvas ? worldCanvas.getContext('2d') : null;
+
+    function resizeWorldCanvas() {
+      if (!worldCanvas) return;
+      const parent = worldCanvas.parentElement;
+      worldCanvas.width = parent.clientWidth || 960;
+      worldCanvas.height = parent.clientHeight || 410;
+    }
+
+    function updateWorldHud() {
+      const reg = REGIONS_DATA[gameState.currentRegion] || REGIONS_DATA.kanto;
+      const totalBadges = (gameState.badges.kanto || 0) + (gameState.badges.johto || 0) + (gameState.badges.hoenn || 0);
+      document.getElementById('hud-region-badge').textContent = `🌏 ${reg.name}`;
+      document.getElementById('hud-area-name').textContent = reg.area;
+      document.getElementById('hud-badges').textContent = `🏅 배지 ${totalBadges}/24 (${reg.name} ${gameState.badges[reg.id]}/8)`;
+      document.getElementById('hud-money').textContent = `💰 ${gameState.money.toLocaleString()}원`;
+      document.getElementById('hud-party-mini').textContent = `파티 ${gameState.party.length}/6 • PC ${gameState.pcBox.length}마리`;
+
+      const ch = STORY_CHAPTERS[Math.min(gameState.storyStep - 1, STORY_CHAPTERS.length - 1)];
+      document.getElementById('hud-quest-text').textContent = `${ch.title} — ${ch.desc}`;
+    }
+
+    function renderWorldLoop() {
+      requestAnimationFrame(renderWorldLoop);
+      if (document.getElementById('screen-world').classList.contains('hidden') || !worldCtx || !worldCanvas) return;
+      worldAnim.tick++;
+
+      const W = worldCanvas.width;
+      const H = worldCanvas.height;
+      const tileW = W / MAP_COLS;
+      const tileH = H / MAP_ROWS;
+      const reg = REGIONS_DATA[gameState.currentRegion] || REGIONS_DATA.kanto;
+
+      worldCtx.clearRect(0, 0, W, H);
+
+      for (let r = 0; r < MAP_ROWS; r++) {
+        for (let c = 0; c < MAP_COLS; c++) {
+          const t = WORLD_MAP[r][c];
+          const x = c * tileW;
+          const y = r * tileH;
+
+          // 기본 잔디
+          worldCtx.fillStyle = reg.themeGrass;
+          worldCtx.fillRect(x, y, tileW + 0.5, tileH + 0.5);
+
+          if (t === 1) {
+            worldCtx.fillStyle = reg.themePath;
+            worldCtx.fillRect(x, y, tileW + 0.5, tileH + 0.5);
+          } else if (t === 2) {
+            worldCtx.fillStyle = reg.themeTallGrass;
+            worldCtx.fillRect(x + 2, y + 2, tileW - 4, tileH - 4);
+            worldCtx.fillStyle = '#4ade80';
+            const sway = Math.sin(worldAnim.tick * 0.06 + c + r) * 2;
+            worldCtx.fillRect(x + 7 + sway, y + 8, 3, tileH - 14);
+            worldCtx.fillRect(x + tileW - 11 + sway, y + 8, 3, tileH - 14);
+          } else if (t === 3) {
+            worldCtx.fillStyle = '#064e3b';
+            worldCtx.fillRect(x, y, tileW + 0.5, tileH + 0.5);
+            worldCtx.fillStyle = '#047857';
+            worldCtx.beginPath();
+            worldCtx.arc(x + tileW / 2, y + tileH / 2, Math.min(tileW, tileH) * 0.38, 0, Math.PI * 2);
+            worldCtx.fill();
+          } else if (t === 4) {
+            worldCtx.fillStyle = '#f43f5e';
+            worldCtx.fillRect(x + 1, y + 1, tileW - 2, tileH - 2);
+          } else if (t === 5) {
+            worldCtx.fillStyle = '#0284c7';
+            worldCtx.fillRect(x + 1, y + 1, tileW - 2, tileH - 2);
+          } else if (t === 6) {
+            worldCtx.fillStyle = '#7e22ce';
+            worldCtx.fillRect(x + 1, y + 1, tileW - 2, tileH - 2);
+          } else if (t === 7) {
+            worldCtx.fillStyle = '#ea580c';
+            worldCtx.beginPath();
+            worldCtx.arc(x + tileW / 2, y + tileH / 2, Math.min(tileW, tileH) * 0.42, 0, Math.PI * 2);
+            worldCtx.fill();
+          }
+        }
+      }
+
+      // 건물 간판 텍스트
+      worldCtx.font = 'bold 11px "Jua", sans-serif';
+      worldCtx.textAlign = 'center';
+      worldCtx.fillStyle = '#ffffff';
+      worldCtx.fillText('포켓몬센터', 2.5 * tileW, 2.1 * tileH);
+      worldCtx.fillText('프렌들리숍', 2.5 * tileW, 7.1 * tileH);
+      worldCtx.fillText('체육관(GYM)', 15.5 * tileW, 2.1 * tileH);
+      worldCtx.fillText('전설 제단', 18.5 * tileW, 0.85 * tileH);
+
+      // NPC 렌더링
+      WORLD_NPCS.forEach(npc => {
+        const cx = (npc.x + 0.5) * tileW;
+        const cy = (npc.y + 0.5) * tileH;
+        worldCtx.fillStyle = 'rgba(0,0,0,0.35)';
+        worldCtx.beginPath();
+        worldCtx.ellipse(cx, cy + tileH * 0.3, tileW * 0.25, tileH * 0.12, 0, 0, Math.PI * 2);
+        worldCtx.fill();
+
+        worldCtx.fillStyle = npc.color;
+        worldCtx.beginPath();
+        worldCtx.arc(cx, cy, Math.min(tileW, tileH) * 0.3, 0, Math.PI * 2);
+        worldCtx.fill();
+        worldCtx.strokeStyle = '#ffffff';
+        worldCtx.lineWidth = 2;
+        worldCtx.stroke();
+
+        worldCtx.fillStyle = '#fef08a';
+        worldCtx.font = 'bold 10px "Noto Sans KR", sans-serif';
+        worldCtx.fillText(npc.name, cx, cy - tileH * 0.36);
+      });
+
+      // 플레이어 캐릭터 렌더링
+      const px = (gameState.playerPos.x + 0.5) * tileW;
+      const py = (gameState.playerPos.y + 0.5) * tileH;
+      const bob = Math.sin(worldAnim.tick * 0.14) * 2;
+      worldCtx.fillStyle = 'rgba(0,0,0,0.4)';
+      worldCtx.beginPath();
+      worldCtx.ellipse(px, py + tileH * 0.32, tileW * 0.27, tileH * 0.12, 0, 0, Math.PI * 2);
+      worldCtx.fill();
+
+      worldCtx.fillStyle = '#ef4444';
+      worldCtx.beginPath();
+      worldCtx.arc(px, py + bob, Math.min(tileW, tileH) * 0.32, 0, Math.PI * 2);
+      worldCtx.fill();
+      worldCtx.strokeStyle = '#ffffff';
+      worldCtx.lineWidth = 2.5;
+      worldCtx.stroke();
+
+      worldCtx.fillStyle = '#ffffff';
+      worldCtx.font = 'bold 11px "Jua", sans-serif';
+      worldCtx.fillText(gameState.trainerName, px, py - tileH * 0.4 + bob);
+
+      // 시간대 오버레이
+      const tMode = TIME_MODES[worldAnim.timeIdx];
+      if (tMode && tMode.tint) {
+        worldCtx.fillStyle = tMode.tint;
+        worldCtx.fillRect(0, 0, W, H);
+      }
+
+      // 날씨 파티클
+      const wMode = WEATHER_MODES[worldAnim.weatherIdx];
+      if (wMode && wMode.type === 'rain') {
+        worldCtx.strokeStyle = 'rgba(186, 230, 253, 0.55)';
+        worldCtx.lineWidth = 1.5;
+        for (let i = 0; i < 32; i++) {
+          const rx = ((i * 73 + worldAnim.tick * 6) % W);
+          const ry = ((i * 41 + worldAnim.tick * 11) % H);
+          worldCtx.beginPath();
+          worldCtx.moveTo(rx, ry);
+          worldCtx.lineTo(rx - 4, ry + 12);
+          worldCtx.stroke();
+        }
+      } else if (wMode && wMode.type === 'sparkle') {
+        worldCtx.fillStyle = 'rgba(253, 224, 71, 0.65)';
+        for (let i = 0; i < 18; i++) {
+          const sx = (i * 97 + Math.sin(worldAnim.tick * 0.03 + i) * 20) % W;
+          const sy = (i * 53 + worldAnim.tick * 0.7) % H;
+          worldCtx.fillRect(sx, sy, 3, 3);
+        }
+      }
+    }
+
+    let dialogState = { open: false, onClose: null };
+
+    function openFieldDialog(speaker, text, choices = null, onClose = null) {
+      dialogState.open = true;
+      dialogState.onClose = onClose;
+      document.getElementById('dialog-speaker').textContent = speaker;
+      document.getElementById('dialog-text').textContent = text;
+      const chBox = document.getElementById('dialog-choices');
+      if (choices && choices.length > 0) {
+        chBox.classList.remove('hidden');
+        chBox.innerHTML = choices.map((c, idx) =>
+          `<button type="button" data-cidx="${idx}" class="dialog-choice-btn px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-sky-700 text-white text-xs font-extrabold">${c.label}</button>`
+        ).join('');
+        chBox.querySelectorAll('.dialog-choice-btn').forEach(btn => {
+          btn.onclick = () => {
+            SoundFX.click();
+            const chosen = choices[Number(btn.dataset.cidx)];
+            closeFieldDialog();
+            if (chosen && chosen.action) chosen.action();
+          };
+        });
+      } else {
+        chBox.classList.add('hidden');
+        chBox.innerHTML = '';
+      }
+      document.getElementById('world-dialog').classList.remove('hidden');
+    }
+
+    function closeFieldDialog() {
+      dialogState.open = false;
+      document.getElementById('world-dialog').classList.add('hidden');
+      const cb = dialogState.onClose;
+      dialogState.onClose = null;
+      if (cb) cb();
+    }
+
+    function healAllParty() {
+      gameState.party.forEach(mon => {
+        mon.gimmick = null;
+        refreshPokemonStats(mon, false);
+        mon.hp = mon.maxHp;
+        mon.moves.forEach(mv => { mv.pp = mv.maxPp; });
+      });
+      SoundFX.heal();
+      updateWorldHud();
+    }
+
+    function movePlayer(dir) {
+      if (dialogState.open) return;
+      if (!document.getElementById('world-sysmenu').classList.contains('hidden')) return;
+
+      gameState.playerPos.dir = dir;
+      let nx = gameState.playerPos.x;
+      let ny = gameState.playerPos.y;
+      if (dir === 'up') ny--;
+      if (dir === 'down') ny++;
+      if (dir === 'left') nx--;
+      if (dir === 'right') nx++;
+
+      if (nx < 0 || nx >= MAP_COLS || ny < 0 || ny >= MAP_ROWS) return;
+      const tile = WORLD_MAP[ny][nx];
+      if (tile === 3 || tile === 4 || tile === 5 || tile === 6) return;
+      if (WORLD_NPCS.some(n => n.x === nx && n.y === ny)) return;
+
+      gameState.playerPos.x = nx;
+      gameState.playerPos.y = ny;
+
+      // 풀숲(타일 2) 야생 포켓몬 조우 판정
+      if (tile === 2 && Math.random() < 0.24) {
+        triggerWildEncounter();
+      }
+    }
+
+    function interactWorld() {
+      if (dialogState.open) {
+        const hasChoices = !document.getElementById('dialog-choices').classList.contains('hidden');
+        if (!hasChoices) closeFieldDialog();
+        return;
+      }
+
+      const { x, y, dir } = gameState.playerPos;
+      const offsets = [
+        dir === 'up' ? [0, -1] : dir === 'down' ? [0, 1] : dir === 'left' ? [-1, 0] : [1, 0],
+        [0, -1], [0, 1], [-1, 0], [1, 0]
+      ];
+
+      for (const [dx, dy] of offsets) {
+        const tx = x + dx;
+        const ty = y + dy;
+        const npc = WORLD_NPCS.find(n => n.x === tx && n.y === ty);
+        if (npc) {
+          SoundFX.click();
+          handleNpcInteraction(npc);
+          return;
+        }
+        if (WORLD_MAP[ty]?.[tx] === 7) {
+          SoundFX.click();
+          const reg = REGIONS_DATA[gameState.currentRegion];
+          openFieldDialog('전설의 제단', `${reg.name}의 수호신 [${reg.legendary.name} Lv.${reg.legendary.lv}]의 기운이 느껴진다! 도전하시겠습니까?`, [
+            { label: `⚔️ ${reg.legendary.name}에게 도전한다!`, action: () => startLegendaryBattle() },
+            { label: '물러난다', action: () => {} }
+          ]);
+          return;
+        }
+      }
+    }
+
+    function handleNpcInteraction(npc) {
+      const reg = REGIONS_DATA[gameState.currentRegion];
+      if (npc.role === 'heal') {
+        healAllParty();
+        openFieldDialog('간호순', `안녕하세요, ${gameState.trainerName}님! 포켓몬 센터에서 지닌 포켓몬의 체력과 PP를 모두 회복시켜 드렸습니다!`);
+      } else if (npc.role === 'shop') {
+        openFieldDialog('프렌들리숍 점원', '어서 오세요! 모험에 필요한 몬스터볼과 상처약을 구입하시겠습니까?', [
+          { label: '🛍️ 상점 열기', action: () => openBagModal() },
+          { label: '다음에 올게요', action: () => {} }
+        ]);
+      } else if (npc.role === 'prof') {
+        openFieldDialog('오박사', `현재 ${gameState.trainerName}의 도감 등록 수는 ${gameState.caughtIds.length}종이구나! 각 포켓몬의 6대 능력치와 성격(▲/▼)을 잘 살펴보며 육성하렴!`);
+      } else if (npc.role === 'trainer') {
+        openFieldDialog('라이벌 그린', `승부다, ${gameState.trainerName}! 네 파트너가 얼마나 강해졌는지 시험해 주지!`, [
+          { label: '⚔️ 트레이너 배틀 시작!', action: () => startTrainerBattle('라이벌 그린', [{ id: 16, lv: 6 }, { id: 25, lv: 8 }], 600, false) },
+          { label: '준비하고 올게', action: () => {} }
+        ]);
+      } else if (npc.role === 'gym') {
+        openFieldDialog(`${reg.name} 체육관 관장`, `${reg.gymLeader}의 도전장을 받아들이겠느냐? 승리하면 ${reg.name} 체육관 배지를 수여하겠다!`, [
+          { label: '🏅 체육관 배틀 도전!', action: () => startTrainerBattle(`${reg.name} 체육관 관장`, reg.gymTeam, 1800, true) },
+          { label: '아직 준비 중입니다', action: () => {} }
+        ]);
+      } else if (npc.role === 'legend') {
+        openFieldDialog('전설의 수호자', `이 제단 너머에는 ${reg.name}의 전설 [${reg.legendary.name}]이 잠들어 있다. 도전하겠는가?`, [
+          { label: `🔥 ${reg.legendary.name} 배틀 시작!`, action: () => startLegendaryBattle() },
+          { label: '돌아간다', action: () => {} }
+        ]);
+      }
+    }
+
+    /* =====================================================================
+       11. 본가 DS/챔피언스 스타일 배틀 엔진 (물리/특수·성격·포획·진화·메가·거다이)
+       ===================================================================== */
+    let battle = null;
+
+    function ensureHealthyLead() {
+      const idx = gameState.party.findIndex(m => m.hp > 0);
+      if (idx === -1) {
+        healAllParty();
+        return 0;
+      }
+      return idx;
+    }
+
+    function triggerWildEncounter() {
+      const reg = REGIONS_DATA[gameState.currentRegion];
+      const pick = reg.wildPool[Math.floor(Math.random() * reg.wildPool.length)];
+      const lv = Math.floor(pick.minLv + Math.random() * (pick.maxLv - pick.minLv + 1));
+      const wildMon = createPokemonInstance(pick.id, lv);
+      if (gameState.storyStep === 1) gameState.storyStep = 2;
+      startBattle({
+        mode: 'wild',
+        title: `야생 배틀 (${reg.name})`,
+        oppName: `야생 ${POKEMON_DB[wildMon.speciesId].name}`,
+        oppParty: [wildMon],
+        rewardMoney: lv * 45,
+        isGym: false
+      });
+    }
+
+    function startLegendaryBattle() {
+      const reg = REGIONS_DATA[gameState.currentRegion];
+      const legMon = createPokemonInstance(reg.legendary.id, reg.legendary.lv);
+      startBattle({
+        mode: 'wild',
+        title: `전설의 포켓몬 결전`,
+        oppName: `전설의 ${POKEMON_DB[legMon.speciesId].name}`,
+        oppParty: [legMon],
+        rewardMoney: 3500,
+        isGym: false
+      });
+    }
+
+    function startTrainerBattle(trainerTitle, roster, rewardMoney, isGym = false) {
+      const oppParty = roster.map(r => createPokemonInstance(r.id, r.lv));
+      startBattle({
+        mode: 'trainer',
+        title: trainerTitle,
+        oppName: trainerTitle,
+        oppParty,
+        rewardMoney,
+        isGym
+      });
+    }
+
+    function startBattle(cfg) {
+      const leadIdx = ensureHealthyLead();
+      battle = {
+        mode: cfg.mode,
+        title: cfg.title,
+        oppName: cfg.oppName,
+        oppParty: cfg.oppParty,
+        oppIdx: 0,
+        myIdx: leadIdx,
+        turn: 1,
+        busy: false,
+        rewardMoney: cfg.rewardMoney || 300,
+        isGym: !!cfg.isGym,
+        megaUsed: false,
+        gmaxUsed: false
+      };
+
+      const stage = document.getElementById('battle-stage');
+      if (worldAnim.timeIdx === 2) stage.classList.add('night-mode');
+      else stage.classList.remove('night-mode');
+
+      document.getElementById('b-log').innerHTML = '';
+      switchScreen('battle');
+      updateBattleHud();
+      const oppMon = battle.oppParty[0];
+      setBattleMessage(`${battle.mode === 'wild' ? '야생의' : battle.oppName + '의'} ${POKEMON_DB[oppMon.speciesId].name}${oppMon.shiny ? ' ✨(이로치!)' : ''}이(가) 나타났다!`);
+      showBattleMenu('main');
+    }
+
+    function setBattleMessage(msg) {
+      document.getElementById('b-message').textContent = msg;
+      const log = document.getElementById('b-log');
+      const line = document.createElement('div');
+      line.textContent = `• ${msg}`;
+      log.prepend(line);
+    }
+
+    function showBattleMenu(menu) {
+      ['main', 'moves', 'bag', 'party', 'wait'].forEach(m => {
+        const el = document.getElementById(`b-menu-${m}`);
+        if (!el) return;
+        if (m === menu) {
+          el.classList.remove('hidden');
+          if (m !== 'main') el.classList.add('flex');
+        } else {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }
+      });
+    }
+
+    function updateBattleHud() {
+      if (!battle) return;
+      const myMon = gameState.party[battle.myIdx];
+      const oppMon = battle.oppParty[battle.oppIdx];
+      const mySp = POKEMON_DB[myMon.speciesId];
+      const oppSp = POKEMON_DB[oppMon.speciesId];
+
+      document.getElementById('b-mode-badge').textContent = battle.title;
+      document.getElementById('b-turn-badge').textContent = `TURN ${battle.turn}`;
+
+      // 상대 HUD
+      document.getElementById('b-opp-tag').textContent = battle.mode === 'wild' ? '야생' : '트레이너';
+      document.getElementById('b-opp-name').textContent =
+        (oppMon.gimmick === 'mega' && oppSp.mega ? oppSp.mega : (oppMon.gimmick === 'gmax' && oppSp.gmax ? oppSp.gmax : oppSp.name)) +
+        (oppMon.shiny ? ' ✨' : '');
+      document.getElementById('b-opp-lv').textContent = `Lv.${oppMon.level}`;
+      document.getElementById('b-opp-types').innerHTML = oppSp.types.map(t =>
+        `<span class="px-1.5 py-0.2 rounded text-[10px] font-black ${TYPE_META[t].bg}">${TYPE_META[t].label}</span>`
+      ).join('');
+      const oppPct = Math.max(0, Math.min(100, (oppMon.hp / oppMon.maxHp) * 100));
+      const oppBar = document.getElementById('b-opp-hp-bar');
+      oppBar.style.width = `${oppPct}%`;
+      oppBar.className = `hp-fill h-full rounded-full ${oppPct > 50 ? 'bg-emerald-400' : oppPct > 20 ? 'bg-amber-400' : 'bg-rose-500'}`;
+      document.getElementById('b-opp-hp-text').textContent = `${oppMon.hp} / ${oppMon.maxHp}`;
+      document.getElementById('b-opp-balls').innerHTML = battle.oppParty.map(m =>
+        `<span class="inline-block w-2.5 h-2.5 rounded-full border border-slate-700 ${m.hp > 0 ? 'bg-rose-500' : 'bg-slate-400'}"></span>`
+      ).join('');
+
+      // 내 포켓몬 HUD
+      document.getElementById('b-my-name').textContent =
+        (myMon.gimmick === 'mega' && mySp.mega ? mySp.mega : (myMon.gimmick === 'gmax' && mySp.gmax ? mySp.gmax : mySp.name)) +
+        (myMon.shiny ? ' ✨' : '');
+      document.getElementById('b-my-lv').textContent = `Lv.${myMon.level}`;
+      document.getElementById('b-my-types').innerHTML = mySp.types.map(t =>
+        `<span class="px-1.5 py-0.2 rounded text-[10px] font-black ${TYPE_META[t].bg}">${TYPE_META[t].label}</span>`
+      ).join('');
+      const myPct = Math.max(0, Math.min(100, (myMon.hp / myMon.maxHp) * 100));
+      const myBar = document.getElementById('b-my-hp-bar');
+      myBar.style.width = `${myPct}%`;
+      myBar.className = `hp-fill h-full rounded-full ${myPct > 50 ? 'bg-emerald-400' : myPct > 20 ? 'bg-amber-400' : 'bg-rose-500'}`;
+      document.getElementById('b-my-hp-text').textContent = `${myMon.hp} / ${myMon.maxHp}`;
+      const expPct = Math.min(100, Math.floor((myMon.exp / myMon.nextExp) * 100));
+      document.getElementById('b-my-exp-bar').style.width = `${expPct}%`;
+      document.getElementById('b-my-balls').innerHTML = gameState.party.map(m =>
+        `<span class="inline-block w-2.5 h-2.5 rounded-full border border-slate-700 ${m.hp > 0 ? 'bg-emerald-500' : 'bg-slate-400'}"></span>`
+      ).join('');
+
+      // 스프라이트 갱신
+      const p1Box = document.getElementById('p1-sprite-box');
+      const p2Box = document.getElementById('p2-sprite-box');
+      p1Box.innerHTML = renderPokemonImg(myMon.speciesId, myMon.shiny, `w-full h-full object-contain ${myMon.gimmick === 'mega' ? 'mega-aura' : myMon.gimmick === 'gmax' ? 'gmax-aura' : ''}`);
+      p2Box.innerHTML = renderPokemonImg(oppMon.speciesId, oppMon.shiny, `w-full h-full object-contain ${oppMon.gimmick === 'mega' ? 'mega-aura' : oppMon.gimmick === 'gmax' ? 'gmax-aura' : ''}`);
+
+      // 메가진화 & 거다이맥스 버튼 상태
+      const megaBtn = document.getElementById('b-btn-mega');
+      const gmaxBtn = document.getElementById('b-btn-gmax');
+      megaBtn.disabled = battle.megaUsed || !mySp.mega || myMon.gimmick !== null;
+      gmaxBtn.disabled = battle.gmaxUsed || !mySp.gmax || myMon.gimmick !== null;
+    }
+
+    function renderBattleMovesMenu() {
+      const myMon = gameState.party[battle.myIdx];
+      const oppMon = battle.oppParty[battle.oppIdx];
+      const oppTypes = POKEMON_DB[oppMon.speciesId].types;
+      const grid = document.getElementById('b-moves-grid');
+
+      grid.innerHTML = myMon.moves.map((mvSlot, idx) => {
+        const mv = MOVES_DB[mvSlot.key];
+        const eff = getTypeEffectiveness(mv.type, oppTypes);
+        const effLabel = eff > 1 ? '효과 굉장!' : eff === 0 ? '효과 없음' : eff < 1 ? '효과 별로' : '';
+        const catBadge = mv.cat === 'physical' ? '물리' : '특수';
+        return `
+          <button type="button" data-midx="${idx}" ${mvSlot.pp <= 0 ? 'disabled' : ''} class="battle-move-btn btn-3d p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border-2 border-slate-700 text-left flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-game text-sm text-white">${mv.name}</span>
+              <span class="px-1.5 py-0.2 rounded text-[10px] font-black ${TYPE_META[mv.type].bg}">${TYPE_META[mv.type].label}</span>
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-slate-400 mt-1">
+              <span>${catBadge} • 위력 ${mv.power}</span>
+              <span class="font-bold text-slate-200">PP ${mvSlot.pp}/${mvSlot.maxPp}</span>
+            </div>
+            ${effLabel ? `<span class="text-[10px] font-black mt-0.5 ${eff > 1 ? 'text-amber-300' : 'text-slate-500'}">${effLabel}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.battle-move-btn').forEach(btn => {
+        btn.onclick = () => executeBattleTurn(Number(btn.dataset.midx));
+      });
+    }
+
+    function triggerCutin(sub, title, gradientClass = 'from-fuchsia-700 via-purple-600 to-indigo-700') {
+      return new Promise(resolve => {
+        const ov = document.getElementById('cutin-overlay');
+        const bn = document.getElementById('cutin-banner');
+        document.getElementById('cutin-sub').textContent = sub;
+        document.getElementById('cutin-title').textContent = title;
+        bn.className = `w-full py-4 border-y-4 border-white flex flex-col items-center justify-center text-white bg-gradient-to-r ${gradientClass}`;
+        ov.classList.remove('hidden');
+        SoundFX.superHit();
+        setTimeout(() => {
+          ov.classList.add('hidden');
+          resolve();
+        }, 950);
+      });
+    }
+
+    async function activateGimmick(type) {
+      if (!battle || battle.busy) return;
+      const myMon = gameState.party[battle.myIdx];
+      const mySp = POKEMON_DB[myMon.speciesId];
+      if (type === 'mega' && mySp.mega && !battle.megaUsed) {
+        battle.megaUsed = true;
+        myMon.gimmick = 'mega';
+        refreshPokemonStats(myMon, true);
+        updateBattleHud();
+        await triggerCutin('MEGA EVOLUTION', `${mySp.mega}!!`, 'from-fuchsia-600 via-pink-600 to-indigo-600');
+        setBattleMessage(`${mySp.name}이(가) ${mySp.mega}(으)로 메가진화했다!`);
+      } else if (type === 'gmax' && mySp.gmax && !battle.gmaxUsed) {
+        battle.gmaxUsed = true;
+        myMon.gimmick = 'gmax';
+        refreshPokemonStats(myMon, true);
+        updateBattleHud();
+        await triggerCutin('GIGANTAMAX', `${mySp.gmax}!!`, 'from-rose-600 via-red-600 to-amber-600');
+        setBattleMessage(`${mySp.name}이(가) ${mySp.gmax}(으)로 거다이맥스했다!`);
+      }
+      renderBattleMovesMenu();
+    }
+
+    function calculateMoveDamage(attacker, defender, moveKey) {
+      const mv = MOVES_DB[moveKey];
+      const atkSp = POKEMON_DB[attacker.speciesId];
+      const defSp = POKEMON_DB[defender.speciesId];
+
+      // 물리/특수 분화 및 6대 능력치 반영
+      const atkStat = mv.cat === 'physical' ? attacker.stats.atk : attacker.stats.spa;
+      const defStat = mv.cat === 'physical' ? defender.stats.def : defender.stats.spd;
+
+      const stab = atkSp.types.includes(mv.type) ? 1.5 : 1.0;
+      const eff = getTypeEffectiveness(mv.type, defSp.types);
+      const crit = Math.random() < 0.08 ? 1.5 : 1.0;
+      const rand = 0.88 + Math.random() * 0.14;
+
+      if (eff === 0) return { dmg: 0, eff: 0, crit: false };
+
+      const baseDmg = (((2 * attacker.level) / 5 + 2) * mv.power * (atkStat / Math.max(1, defStat))) / 18 + 3;
+      const finalDmg = Math.max(1, Math.floor(baseDmg * stab * eff * crit * rand));
+      return { dmg: finalDmg, eff, crit: crit > 1 };
+    }
+
+    function waitMs(ms) {
+      return new Promise(res => setTimeout(res, ms));
+    }
+
+    async function performSingleAttack(side, attacker, defender, moveSlot) {
+      const mv = MOVES_DB[moveSlot.key];
+      const atkSp = POKEMON_DB[attacker.speciesId];
+      const defSp = POKEMON_DB[defender.speciesId];
+      moveSlot.pp = Math.max(0, moveSlot.pp - 1);
+
+      const prefix = side === 'p1' ? '' : (battle.mode === 'wild' ? '야생 ' : '상대 ');
+      setBattleMessage(`${prefix}${atkSp.name}의 ${mv.name}!`);
+
+      const atkBox = document.getElementById(`${side}-sprite-box`);
+      const defSide = side === 'p1' ? 'p2' : 'p1';
+      const defBox = document.getElementById(`${defSide}-sprite-box`);
+
+      atkBox.classList.add(side === 'p1' ? 'anim-lunge-p1' : 'anim-lunge-p2');
+      spawnBattleVfx(defSide, mv.vfx);
+      await waitMs(260);
+      atkBox.classList.remove('anim-lunge-p1', 'anim-lunge-p2');
+
+      const res = calculateMoveDamage(attacker, defender, moveSlot.key);
+      if (res.eff === 0) {
+        spawnFloat(defSide, '효과 없음', '#94a3b8');
+        setBattleMessage(`하지만 ${defSp.name}에게는 효과가 없는 듯하다...`);
+        await waitMs(650);
+        return;
+      }
+
+      if (res.eff > 1) SoundFX.superHit();
+      else SoundFX.hit();
+
+      defBox.classList.add('anim-hit');
+      defender.hp = Math.max(0, defender.hp - res.dmg);
+      updateBattleHud();
+
+      spawnFloat(defSide, `-${res.dmg}${res.crit ? ' 급소!' : ''}`, res.eff > 1 ? '#facc15' : '#ffffff');
+      await waitMs(480);
+      defBox.classList.remove('anim-hit');
+
+      if (res.eff > 1) {
+        setBattleMessage('효과가 굉장했다!!');
+        await waitMs(500);
+      } else if (res.eff < 1) {
+        setBattleMessage('효과는 별로인 듯하다...');
+        await waitMs(500);
+      }
+    }
+
+    async function executeBattleTurn(myMoveIdx) {
+      if (!battle || battle.busy) return;
+      battle.busy = true;
+      showBattleMenu('wait');
+
+      const myMon = gameState.party[battle.myIdx];
+      const oppMon = battle.oppParty[battle.oppIdx];
+      const myMove = myMon.moves[myMoveIdx];
+      const oppAvailMoves = oppMon.moves.filter(m => m.pp > 0);
+      const oppMove = oppAvailMoves.length > 0
+        ? oppAvailMoves[Math.floor(Math.random() * oppAvailMoves.length)]
+        : oppMon.moves[0];
+
+      // 스피드(spe) 능력치 비교 선공 판정
+      const myFirst = myMon.stats.spe >= oppMon.stats.spe;
+
+      if (myFirst) {
+        await performSingleAttack('p1', myMon, oppMon, myMove);
+        if (oppMon.hp > 0 && myMon.hp > 0) {
+          await performSingleAttack('p2', oppMon, myMon, oppMove);
+        }
+      } else {
+        await performSingleAttack('p2', oppMon, myMon, oppMove);
+        if (myMon.hp > 0 && oppMon.hp > 0) {
+          await performSingleAttack('p1', myMon, oppMon, myMove);
+        }
+      }
+
+      await checkBattlePostTurn();
+    }
+
+    async function checkBattlePostTurn() {
+      const myMon = gameState.party[battle.myIdx];
+      const oppMon = battle.oppParty[battle.oppIdx];
+
+      // 상대 기절 처리
+      if (oppMon.hp <= 0) {
+        document.getElementById('p2-sprite-box').classList.add('anim-faint');
+        setBattleMessage(`${POKEMON_DB[oppMon.speciesId].name}은(는) 쓰러졌다!`);
+        await waitMs(700);
+        document.getElementById('p2-sprite-box').classList.remove('anim-faint');
+
+        // 경험치 & 레벨업 & 진화 체크
+        const gainExp = oppMon.level * (battle.mode === 'wild' ? 14 : 22);
+        myMon.exp += gainExp;
+        setBattleMessage(`${POKEMON_DB[myMon.speciesId].name}은(는) ${gainExp}의 경험치를 얻었다!`);
+        updateBattleHud();
+        await waitMs(650);
+
+        while (myMon.exp >= myMon.nextExp) {
+          myMon.exp -= myMon.nextExp;
+          myMon.level++;
+          myMon.nextExp = myMon.level * myMon.level * 8;
+          refreshPokemonStats(myMon, false);
+          myMon.hp = myMon.maxHp;
+          SoundFX.levelUp();
+          updateBattleHud();
+          setBattleMessage(`🎉 ${POKEMON_DB[myMon.speciesId].name}의 레벨이 Lv.${myMon.level}(으)로 올랐다!`);
+          await waitMs(750);
+
+          // 진화 조건 확인
+          const sp = POKEMON_DB[myMon.speciesId];
+          if (sp.evo && myMon.level >= sp.evo.lv) {
+            const oldName = sp.name;
+            const nextSp = POKEMON_DB[sp.evo.to];
+            myMon.speciesId = nextSp.id;
+            myMon.moves = nextSp.moves.map(k => ({ key: k, pp: MOVES_DB[k].pp, maxPp: MOVES_DB[k].pp }));
+            refreshPokemonStats(myMon, false);
+            myMon.hp = myMon.maxHp;
+            if (!gameState.caughtIds.includes(nextSp.id)) gameState.caughtIds.push(nextSp.id);
+            updateBattleHud();
+            await triggerCutin('EVOLUTION!', `${oldName} → ${nextSp.name} 진화!!`, 'from-sky-500 via-emerald-500 to-amber-400');
+            setBattleMessage(`✨ 축하합니다! ${oldName}은(는) ${nextSp.name}(으)로 진화했다!`);
+            await waitMs(800);
+          }
+        }
+
+        // 다음 상대 포켓몬이 있는 경우
+        if (battle.oppIdx + 1 < battle.oppParty.length) {
+          battle.oppIdx++;
+          const nextOpp = battle.oppParty[battle.oppIdx];
+          updateBattleHud();
+          setBattleMessage(`${battle.oppName}은(는) ${POKEMON_DB[nextOpp.speciesId].name}을(를) 내보냈다!`);
+          await waitMs(700);
+          battle.turn++;
+          battle.busy = false;
+          showBattleMenu('main');
+          return;
+        }
+
+        // 배틀 최종 승리
+        gameState.money += battle.rewardMoney;
+        let extraMsg = '';
+        if (battle.isGym) {
+          const regId = gameState.currentRegion;
+          gameState.badges[regId] = Math.min(8, (gameState.badges[regId] || 0) + 1);
+          if (gameState.storyStep < 4) gameState.storyStep = 4;
+          extraMsg = ` 🏅 ${REGIONS_DATA[regId].name} 체육관 배지를 획득했다!`;
+        }
+        if (oppMon.speciesId === 150 || oppMon.speciesId === 249 || oppMon.speciesId === 384) {
+          gameState.storyStep = 5;
+        }
+        setBattleMessage(`🏆 배틀에서 승리했다! 상금 ${battle.rewardMoney.toLocaleString()}원을 손에 넣었다!${extraMsg}`);
+        await waitMs(1100);
+        endBattleToWorld();
+        return;
+      }
+
+      // 내 포켓몬 기절 처리
+      if (myMon.hp <= 0) {
+        document.getElementById('p1-sprite-box').classList.add('anim-faint');
+        setBattleMessage(`${POKEMON_DB[myMon.speciesId].name}은(는) 쓰러졌다!`);
+        await waitMs(700);
+        document.getElementById('p1-sprite-box').classList.remove('anim-faint');
+
+        const nextAlive = gameState.party.findIndex(m => m.hp > 0);
+        if (nextAlive === -1) {
+          setBattleMessage('눈앞이 캄캄해졌다... 급히 포켓몬 센터로 돌아갑니다!');
+          await waitMs(1000);
+          healAllParty();
+          endBattleToWorld();
+          return;
+        } else {
+          battle.myIdx = nextAlive;
+          updateBattleHud();
+          setBattleMessage(`가랏! ${POKEMON_DB[gameState.party[nextAlive].speciesId].name}!`);
+          await waitMs(650);
+        }
+      }
+
+      battle.turn++;
+      battle.busy = false;
+      showBattleMenu('main');
+    }
+
+    function endBattleToWorld() {
+      battle = null;
+      switchScreen('world');
+    }
+
+    /* =====================================================================
+       12. 배틀 중 가방(몬스터볼 포획 · 상처약) & 파티 교체
+       ===================================================================== */
+    function renderBattleBagMenu() {
+      const grid = document.getElementById('b-bag-grid');
+      const items = [
+        { key: 'pokeball', name: '몬스터볼', ballMult: 1.0, icon: '🔴' },
+        { key: 'greatball', name: '슈퍼볼', ballMult: 1.5, icon: '🔵' },
+        { key: 'ultraball', name: '하이퍼볼', ballMult: 2.2, icon: '🟡' },
+        { key: 'potion', name: '상처약 (+40)', heal: 40, icon: '🧪' },
+        { key: 'superPotion', name: '좋은상처약 (+100)', heal: 100, icon: '💊' }
+      ];
+
+      grid.innerHTML = items.map(it => {
+        const cnt = gameState.bag[it.key] || 0;
+        const disabled = cnt <= 0 || (it.ballMult && battle.mode !== 'wild');
+        return `
+          <button type="button" data-bitem="${it.key}" ${disabled ? 'disabled' : ''} class="b-bag-item-btn btn-3d p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left">
+            <div class="flex items-center justify-between">
+              <span class="font-game text-xs sm:text-sm text-white">${it.icon} ${it.name}</span>
+              <span class="text-xs font-black text-amber-300">x${cnt}</span>
+            </div>
+            <p class="text-[10px] text-slate-400 mt-0.5">${it.ballMult ? (battle.mode === 'wild' ? '야생 포켓몬 포획' : '트레이너전 사용 불가') : '현재 포켓몬 HP 회복'}</p>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.b-bag-item-btn').forEach(btn => {
+        btn.onclick = () => useBattleBagItem(btn.dataset.bitem);
+      });
+    }
+
+    async function useBattleBagItem(key) {
+      if (!battle || battle.busy || (gameState.bag[key] || 0) <= 0) return;
+      battle.busy = true;
+      showBattleMenu('wait');
+      gameState.bag[key]--;
+
+      const myMon = gameState.party[battle.myIdx];
+      const oppMon = battle.oppParty[battle.oppIdx];
+
+      if (key === 'potion' || key === 'superPotion') {
+        const amount = key === 'potion' ? 40 : 100;
+        myMon.hp = Math.min(myMon.maxHp, myMon.hp + amount);
+        SoundFX.heal();
+        updateBattleHud();
+        spawnFloat('p1', `+${amount} HP`, '#34d399');
+        setBattleMessage(`${POKEMON_DB[myMon.speciesId].name}의 체력을 회복했다!`);
+        await waitMs(750);
+      } else {
+        // 몬스터볼 포획 시도
+        const ballMult = key === 'pokeball' ? 1.0 : key === 'greatball' ? 1.5 : 2.2;
+        const hpFactor = (3 * oppMon.maxHp - 2 * oppMon.hp) / (3 * oppMon.maxHp);
+        const catchChance = Math.min(0.95, Math.max(0.18, hpFactor * 0.65 * ballMult));
+
+        const ballEl = document.getElementById('pokeball-anim');
+        ballEl.classList.remove('hidden');
+        setBattleMessage(`${gameState.trainerName}은(는) 몬스터볼을 던졌다!`);
+        await waitMs(850);
+        ballEl.classList.add('hidden');
+
+        if (Math.random() <= catchChance) {
+          SoundFX.catchSuccess();
+          oppMon.hp = oppMon.maxHp;
+          if (!gameState.caughtIds.includes(oppMon.speciesId)) {
+            gameState.caughtIds.push(oppMon.speciesId);
+          }
+          if (gameState.storyStep <= 2) gameState.storyStep = 3;
+
+          if (gameState.party.length < 6) {
+            gameState.party.push(oppMon);
+            setBattleMessage(`✨ 신난다! ${POKEMON_DB[oppMon.speciesId].name}(성격: ${NATURES[oppMon.natureIdx].name})을(를) 잡았다!`);
+          } else {
+            gameState.pcBox.push(oppMon);
+            setBattleMessage(`✨ 신난다! ${POKEMON_DB[oppMon.speciesId].name}을(를) 잡아 PC 박스로 전송했다!`);
+          }
+          await waitMs(1200);
+          endBattleToWorld();
+          return;
+        } else {
+          setBattleMessage('아앗! 조금만 더 하면 잡을 수 있었는데 볼에서 나와버렸다!');
+          await waitMs(750);
+        }
+      }
+
+      // 상대 반격 턴
+      const oppMove = oppMon.moves[0];
+      await performSingleAttack('p2', oppMon, myMon, oppMove);
+      await checkBattlePostTurn();
+    }
+
+    function renderBattlePartyMenu() {
+      const grid = document.getElementById('b-party-grid');
+      grid.innerHTML = gameState.party.map((mon, idx) => {
+        const sp = POKEMON_DB[mon.speciesId];
+        const isCurrent = idx === battle.myIdx;
+        const disabled = isCurrent || mon.hp <= 0;
+        return `
+          <button type="button" data-pidx="${idx}" ${disabled ? 'disabled' : ''} class="b-switch-btn btn-3d p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border ${isCurrent ? 'border-amber-400' : 'border-slate-700'} text-left flex items-center gap-2">
+            <div class="w-10 h-10 flex-shrink-0">${renderPokemonImg(mon.speciesId, mon.shiny)}</div>
+            <div class="min-w-0 flex-1">
+              <p class="font-game text-xs text-white truncate">${sp.name} Lv.${mon.level}</p>
+              <p class="text-[10px] text-emerald-300 font-bold">HP ${mon.hp}/${mon.maxHp}</p>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.b-switch-btn').forEach(btn => {
+        btn.onclick = async () => {
+          const nextIdx = Number(btn.dataset.pidx);
+          battle.busy = true;
+          showBattleMenu('wait');
+          battle.myIdx = nextIdx;
+          updateBattleHud();
+          setBattleMessage(`가랏! ${POKEMON_DB[gameState.party[nextIdx].speciesId].name}!`);
+          await waitMs(700);
+          const oppMon = battle.oppParty[battle.oppIdx];
+          await performSingleAttack('p2', oppMon, gameState.party[battle.myIdx], oppMon.moves[0]);
+          await checkBattlePostTurn();
+        };
+      });
+    }
+
+    /* =====================================================================
+       13. VFX 캔버스 & 플로팅 텍스트 연출
+       ===================================================================== */
     function spawnFloat(side, text, color) {
-      const layer = document.getElementById(`${side}-float-layer`); if (!layer) return;
-      const el = document.createElement('div'); el.className = 'floating-text font-impact text-lg sm:text-xl z-40';
-      el.style.color = color; el.textContent = text; layer.appendChild(el); setTimeout(() => el.remove(), 1000);
+      const layer = document.getElementById(`${side}-float-layer`);
+      if (!layer) return;
+      const el = document.createElement('div');
+      el.className = 'floating-text font-impact text-lg sm:text-xl z-40';
+      el.style.color = color;
+      el.textContent = text;
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 1000);
     }
 
     const vfxCanvas = document.getElementById('vfx-canvas');
     const vfxCtx = vfxCanvas ? vfxCanvas.getContext('2d') : null;
-    let particles = [], shockwaves = [], slashArcs = [], vfxBeams = [], vfxProjectiles = [], vfxBolts = [], vfxSpeedLines = [];
-    let vfxDimAlpha = 0, vfxFlashAlpha = 0, vfxFlashColor = '#ffffff', vfxRunning = false;
+    let vfxList = [];
+
     function resizeBattleCanvas() {
       const s = document.getElementById('battle-stage');
       if (!s || !vfxCanvas) return;
@@ -218,28 +2370,625 @@
       vfxCanvas.height = s.clientHeight || 395;
     }
 
-    function getAnchorCenter(side) {
-// ... existing code ...
-```
-```html:포켓몬스터 어드벤처 & 온라인 아레나 v15.5:pokemon_battle.html
-// ... existing code ...
-    function stepVfx() {
-      if (!vfxCtx || !vfxCanvas) { vfxRunning = false; return; }
-      vfxCtx.clearRect(0, 0, vfxCanvas.width, vfxCanvas.height);
+    function spawnBattleVfx(targetSide, kind) {
+      if (!vfxCanvas) return;
+      const cx = targetSide === 'p2' ? vfxCanvas.width * 0.78 : vfxCanvas.width * 0.24;
+      const cy = targetSide === 'p2' ? vfxCanvas.height * 0.36 : vfxCanvas.height * 0.68;
+      const colorMap = {
+        fire: '#f97316',
+        water: '#38bdf8',
+        leaf: '#4ade80',
+        bolt: '#facc15',
+        beam: '#e879f9',
+        wave: '#a78bfa',
+        slash: '#ffffff'
+      };
+      const color = colorMap[kind] || '#ffffff';
+      for (let i = 0; i < 24; i++) {
+        const ang = (Math.PI * 2 * i) / 24 + Math.random() * 0.3;
+        const spd = 2.5 + Math.random() * 5.5;
+        vfxList.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          r: 4 + Math.random() * 5,
+          life: 24,
+          color
+        });
+      }
+    }
 
-      // 시네마틱 배틀 암전 비네트
-// ... existing code ...
-```
-```html:포켓몬스터 어드벤처 & 온라인 아레나 v15.5:pokemon_battle.html
-// ... existing code ...
-      BGMPlayer.play('title');
+    function stepBattleVfx() {
+      requestAnimationFrame(stepBattleVfx);
+      if (!vfxCtx || !vfxCanvas) return;
+      vfxCtx.clearRect(0, 0, vfxCanvas.width, vfxCanvas.height);
+      vfxList = vfxList.filter(p => p.life > 0);
+      vfxList.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life--;
+        vfxCtx.globalAlpha = Math.max(0, p.life / 24);
+        vfxCtx.fillStyle = p.color;
+        vfxCtx.beginPath();
+        vfxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        vfxCtx.fill();
+      });
+      vfxCtx.globalAlpha = 1;
+    }
+
+    /* =====================================================================
+       14. 모달 렌더링: 파티/PC & 본가 6대 능력치·25종 성격 상세 요약 창
+       ===================================================================== */
+    let selectedPartyIdx = 0;
+
+    function openPartyModal() {
+      selectedPartyIdx = 0;
+      renderPartyModal();
+      document.getElementById('modal-party').classList.remove('hidden');
+    }
+
+    function renderPartyModal() {
+      const listEl = document.getElementById('modal-party-list');
+      listEl.innerHTML = gameState.party.map((mon, idx) => {
+        const sp = POKEMON_DB[mon.speciesId];
+        const nat = NATURES[mon.natureIdx] || NATURES[0];
+        const isSel = idx === selectedPartyIdx;
+        return `
+          <div data-idx="${idx}" class="party-row-card cursor-pointer p-2.5 rounded-2xl border-2 transition flex items-center justify-between gap-2 ${isSel ? 'bg-emerald-950/60 border-amber-400' : 'bg-slate-900 border-slate-700 hover:border-sky-400'}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-12 h-12 flex-shrink-0">${renderPokemonImg(mon.speciesId, mon.shiny)}</div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  ${idx === 0 ? '<span class="px-1.5 py-0.2 rounded bg-amber-400 text-slate-950 text-[10px] font-black">선두</span>' : ''}
+                  <span class="font-game text-sm sm:text-base text-white truncate">${sp.name}${mon.shiny ? ' ✨' : ''}</span>
+                  <span class="text-xs font-black text-sky-300">Lv.${mon.level}</span>
+                </div>
+                <p class="text-[11px] text-slate-400">성격: <strong class="text-amber-200">${nat.name}</strong> • HP ${mon.hp}/${mon.maxHp}</p>
+              </div>
+            </div>
+            <div class="flex flex-col gap-1 flex-shrink-0">
+              ${idx > 0 ? `<button type="button" data-lead="${idx}" class="btn-set-lead px-2 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-[10px] font-black text-white">선두로</button>` : ''}
+              ${gameState.party.length > 1 ? `<button type="button" data-topc="${idx}" class="btn-to-pc px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-300">PC보관</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.party-row-card').forEach(card => {
+        card.onclick = (e) => {
+          if (e.target.closest('button')) return;
+          SoundFX.click();
+          selectedPartyIdx = Number(card.dataset.idx);
+          renderPartyModal();
+        };
+      });
+
+      listEl.querySelectorAll('.btn-set-lead').forEach(btn => {
+        btn.onclick = () => {
+          SoundFX.click();
+          const idx = Number(btn.dataset.lead);
+          const [picked] = gameState.party.splice(idx, 1);
+          gameState.party.unshift(picked);
+          selectedPartyIdx = 0;
+          updateWorldHud();
+          renderPartyModal();
+        };
+      });
+
+      listEl.querySelectorAll('.btn-to-pc').forEach(btn => {
+        btn.onclick = () => {
+          SoundFX.click();
+          const idx = Number(btn.dataset.topc);
+          const [moved] = gameState.party.splice(idx, 1);
+          gameState.pcBox.push(moved);
+          selectedPartyIdx = 0;
+          updateWorldHud();
+          renderPartyModal();
+        };
+      });
+
+      // PC 박스 렌더링
+      document.getElementById('pc-count').textContent = gameState.pcBox.length;
+      const pcEl = document.getElementById('modal-pc-list');
+      if (gameState.pcBox.length === 0) {
+        pcEl.innerHTML = '<p class="col-span-2 text-xs text-slate-500 py-3 text-center">PC 박스에 보관된 포켓몬이 없습니다.</p>';
+      } else {
+        pcEl.innerHTML = gameState.pcBox.map((mon, pIdx) => {
+          const sp = POKEMON_DB[mon.speciesId];
+          return `
+            <div class="p-2 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <div class="w-8 h-8 flex-shrink-0">${renderPokemonImg(mon.speciesId, mon.shiny)}</div>
+                <div class="min-w-0">
+                  <p class="font-game text-xs text-white truncate">${sp.name}</p>
+                  <p class="text-[10px] text-slate-400">Lv.${mon.level}</p>
+                </div>
+              </div>
+              <button type="button" data-frompc="${pIdx}" ${gameState.party.length >= 6 ? 'disabled' : ''} class="btn-from-pc px-2 py-1 rounded bg-emerald-600 disabled:opacity-40 text-[10px] font-black text-white">합류</button>
+            </div>
+          `;
+        }).join('');
+
+        pcEl.querySelectorAll('.btn-from-pc').forEach(btn => {
+          btn.onclick = () => {
+            if (gameState.party.length >= 6) return;
+            SoundFX.click();
+            const pIdx = Number(btn.dataset.frompc);
+            const [mon] = gameState.pcBox.splice(pIdx, 1);
+            gameState.party.push(mon);
+            updateWorldHud();
+            renderPartyModal();
+          };
+        });
+      }
+
+      // 우측 상세 능력치(6대 능력치 + 성격 보정 ▲/▼ + 개체값 IV) 패널 렌더링
+      const sumPanel = document.getElementById('pokemon-summary-panel');
+      const mon = gameState.party[selectedPartyIdx];
+      if (!mon) return;
+      const sp = POKEMON_DB[mon.speciesId];
+      const nat = NATURES[mon.natureIdx] || NATURES[0];
+      const typeBadges = sp.types.map(t => `<span class="px-2 py-0.5 rounded text-[11px] font-black ${TYPE_META[t].bg}">${TYPE_META[t].label}</span>`).join(' ');
+
+      const statKeys = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
+      const statRowsHtml = statKeys.map(k => {
+        const val = mon.stats[k];
+        const iv = mon.ivs?.[k] ?? 15;
+        const isUp = nat.up === k;
+        const isDown = nat.down === k;
+        const labelColor = isUp ? 'text-rose-400 font-black' : isDown ? 'text-sky-400 font-black' : 'text-slate-300 font-bold';
+        const arrow = isUp ? ' ▲' : isDown ? ' ▼' : '';
+        const barPct = Math.min(100, Math.round((val / 220) * 100));
+        const barColor = isUp ? 'bg-rose-500' : isDown ? 'bg-sky-500' : 'bg-emerald-400';
+        return `
+          <div class="grid grid-cols-12 items-center gap-2 text-xs">
+            <span class="col-span-4 ${labelColor}">${STAT_LABELS[k]}${arrow}</span>
+            <span class="col-span-2 text-right font-mono font-black text-white">${val}</span>
+            <div class="col-span-4 h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full ${barColor} rounded-full" style="width: ${barPct}%"></div>
+            </div>
+            <span class="col-span-2 text-right font-mono text-[10px] text-slate-400">IV ${iv}</span>
+          </div>
+        `;
+      }).join('');
+
+      const movesHtml = mon.moves.map(mvSlot => {
+        const mv = MOVES_DB[mvSlot.key];
+        return `
+          <div class="px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between text-xs">
+            <div class="flex items-center gap-1.5">
+              <span class="px-1.5 py-0.2 rounded text-[10px] font-black ${TYPE_META[mv.type].bg}">${TYPE_META[mv.type].label}</span>
+              <span class="font-game text-white">${mv.name}</span>
+            </div>
+            <span class="text-[10px] text-slate-400">${mv.cat === 'physical' ? '물리' : '특수'} • 위력 ${mv.power}</span>
+          </div>
+        `;
+      }).join('');
+
+      sumPanel.innerHTML = `
+        <div>
+          <div class="flex items-center gap-3 pb-3 border-b border-slate-800">
+            <div class="w-20 h-20 bg-slate-950 rounded-2xl border border-slate-800 p-1.5 flex items-center justify-center">
+              ${renderPokemonImg(mon.speciesId, mon.shiny)}
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-game text-xl text-white">${sp.name}${mon.shiny ? ' ✨' : ''}</span>
+                <span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 text-xs font-black">Lv.${mon.level}</span>
+              </div>
+              <div class="flex items-center gap-1.5 mt-1">${typeBadges}</div>
+              <p class="text-xs text-slate-300 mt-1.5">
+                성격: <strong class="text-amber-300">${nat.name}</strong>
+                <span class="text-[11px] text-slate-400 ml-1">
+                  (${nat.up ? `${STAT_LABELS[nat.up]}▲ / ${STAT_LABELS[nat.down]}▼` : '보정 없음'})
+                </span>
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-3 space-y-2">
+            <div class="flex items-center justify-between text-[11px] text-slate-400">
+              <span>6대 능력치 (성격 보정 <span class="text-rose-400">▲상승</span> / <span class="text-sky-400">▼하락</span>)</span>
+              <span>개체값(0~31)</span>
+            </div>
+            ${statRowsHtml}
+          </div>
+        </div>
+
+        <div class="mt-3 pt-3 border-t border-slate-800">
+          <p class="text-[11px] font-black text-sky-300 mb-1.5">기억하고 있는 기술</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${movesHtml}</div>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       15. 가방/상점 · 도감 · 트레이너 카드 · 스토리 · 3개 지방 · 리포트 슬롯 모달
+       ===================================================================== */
+    function openBagModal() {
+      document.getElementById('bag-money-text').textContent = `${gameState.money.toLocaleString()}원`;
+      const ownedEl = document.getElementById('bag-owned-list');
+      const ownedItems = [
+        { key: 'pokeball', name: '몬스터볼', usable: false },
+        { key: 'greatball', name: '슈퍼볼', usable: false },
+        { key: 'ultraball', name: '하이퍼볼', usable: false },
+        { key: 'potion', name: '상처약 (선두 HP +40)', usable: true, heal: 40 },
+        { key: 'superPotion', name: '좋은상처약 (선두 HP +100)', usable: true, heal: 100 }
+      ];
+      ownedEl.innerHTML = ownedItems.map(it => {
+        const cnt = gameState.bag[it.key] || 0;
+        return `
+          <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-between">
+            <div>
+              <p class="font-game text-sm text-white">${it.name}</p>
+              <p class="text-xs text-amber-300 font-bold">보유: ${cnt}개</p>
+            </div>
+            ${it.usable ? `<button type="button" data-use="${it.key}" ${cnt <= 0 ? 'disabled' : ''} class="use-bag-btn px-2.5 py-1 rounded-lg bg-emerald-600 disabled:opacity-40 text-xs font-black text-white">사용</button>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      ownedEl.querySelectorAll('.use-bag-btn').forEach(btn => {
+        btn.onclick = () => {
+          const k = btn.dataset.use;
+          if ((gameState.bag[k] || 0) <= 0) return;
+          const lead = gameState.party[0];
+          if (!lead || lead.hp >= lead.maxHp) return;
+          gameState.bag[k]--;
+          lead.hp = Math.min(lead.maxHp, lead.hp + (k === 'potion' ? 40 : 100));
+          SoundFX.heal();
+          openBagModal();
+        };
+      });
+
+      const shopEl = document.getElementById('bag-shop-list');
+      shopEl.innerHTML = SHOP_ITEMS.map(it => `
+        <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-between gap-2">
+          <div>
+            <p class="font-game text-sm text-white">${it.name} <span class="text-xs text-emerald-300">(${it.price}원)</span></p>
+            <p class="text-[11px] text-slate-400">${it.desc}</p>
+          </div>
+          <button type="button" data-buy="${it.key}" ${gameState.money < it.price ? 'disabled' : ''} class="buy-item-btn px-2.5 py-1.5 rounded-lg bg-amber-500 disabled:opacity-40 text-xs font-black text-slate-950">구매</button>
+        </div>
+      `).join('');
+
+      shopEl.querySelectorAll('.buy-item-btn').forEach(btn => {
+        btn.onclick = () => {
+          const item = SHOP_ITEMS.find(x => x.key === btn.dataset.buy);
+          if (!item || gameState.money < item.price) return;
+          SoundFX.click();
+          gameState.money -= item.price;
+          gameState.bag[item.key] = (gameState.bag[item.key] || 0) + 1;
+          updateWorldHud();
+          openBagModal();
+        };
+      });
+
+      document.getElementById('modal-bag').classList.remove('hidden');
+    }
+
+    function openPokedexModal() {
+      const allIds = Object.keys(POKEMON_DB).map(Number).sort((a, b) => a - b);
+      document.getElementById('pokedex-progress').textContent =
+        `등록 완료: ${gameState.caughtIds.length} / ${allIds.length}종`;
+      document.getElementById('pokedex-grid').innerHTML = allIds.map(id => {
+        const sp = POKEMON_DB[id];
+        const caught = gameState.caughtIds.includes(id);
+        return `
+          <div class="p-2 rounded-xl border ${caught ? 'bg-slate-900 border-sky-500/60' : 'bg-slate-950 border-slate-800 opacity-50'} flex flex-col items-center text-center">
+            <span class="text-[10px] font-mono text-slate-400">No.${String(id).padStart(3, '0')}</span>
+            <div class="w-14 h-14 my-1">${renderPokemonImg(id, false, `w-full h-full object-contain ${caught ? '' : 'brightness-0 invert opacity-30'}`)}</div>
+            <p class="font-game text-xs text-white">${caught ? sp.name : '???'}</p>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('modal-pokedex').classList.remove('hidden');
+    }
+
+    function openTrainerCardModal() {
+      const totalBadges = (gameState.badges.kanto || 0) + (gameState.badges.johto || 0) + (gameState.badges.hoenn || 0);
+      document.getElementById('tcard-body').innerHTML = `
+        <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 border-2 border-amber-400/70 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-700 pb-2">
+            <div>
+              <span class="text-[10px] font-black px-2 py-0.5 rounded bg-amber-400 text-slate-950">POKÉMON LEAGUE TRAINER CARD</span>
+              <h4 class="font-game text-2xl text-white mt-1">${gameState.trainerName}</h4>
+            </div>
+            <div class="text-right font-mono text-xs text-sky-300">
+              <p>ID No. ${gameState.trainerId}</p>
+              <p class="text-slate-400 mt-0.5">PLAY ${formatPlayTime(gameState.playSeconds)}</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-slate-950/70 rounded-xl p-2">
+              <p class="text-[10px] text-slate-400">소지금</p>
+              <p class="font-bold text-sm text-emerald-300">${gameState.money.toLocaleString()}원</p>
+            </div>
+            <div class="bg-slate-950/70 rounded-xl p-2">
+              <p class="text-[10px] text-slate-400">도감 등록</p>
+              <p class="font-bold text-sm text-sky-300">${gameState.caughtIds.length}종</p>
+            </div>
+            <div class="bg-slate-950/70 rounded-xl p-2">
+              <p class="text-[10px] text-slate-400">총 배지</p>
+              <p class="font-bold text-sm text-amber-300">${totalBadges} / 24개</p>
+            </div>
+          </div>
+          <div class="bg-slate-950/80 rounded-xl p-3 space-y-1.5 text-xs">
+            <p class="font-black text-amber-300 mb-1">🏅 3개 지방 체육관 배지 현황</p>
+            <div class="flex justify-between"><span>관동지방 배지</span><span class="font-bold text-white">${gameState.badges.kanto || 0} / 8</span></div>
+            <div class="flex justify-between"><span>성도지방 배지</span><span class="font-bold text-white">${gameState.badges.johto || 0} / 8</span></div>
+            <div class="flex justify-between"><span>호연지방 배지</span><span class="font-bold text-white">${gameState.badges.hoenn || 0} / 8</span></div>
+          </div>
+        </div>
+      `;
+      document.getElementById('modal-tcard').classList.remove('hidden');
+    }
+
+    function openStoryModal() {
+      document.getElementById('story-list').innerHTML = STORY_CHAPTERS.map(ch => {
+        const done = gameState.storyStep > ch.id;
+        const current = gameState.storyStep === ch.id;
+        return `
+          <div class="p-3 rounded-xl border ${current ? 'bg-amber-950/35 border-amber-400' : done ? 'bg-emerald-950/25 border-emerald-500/50' : 'bg-slate-900 border-slate-800 opacity-60'}">
+            <div class="flex items-center justify-between">
+              <span class="font-game text-sm text-white">${ch.title}</span>
+              <span class="text-[10px] font-black px-2 py-0.5 rounded ${done ? 'bg-emerald-500 text-slate-950' : current ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-400'}">
+                ${done ? '완료' : current ? '진행 중' : '미개방'}
+              </span>
+            </div>
+            <p class="text-xs text-slate-300 mt-1">${ch.desc}</p>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('modal-story').classList.remove('hidden');
+    }
+
+    function openRegionsModal() {
+      document.getElementById('regions-grid').innerHTML = Object.values(REGIONS_DATA).map(reg => {
+        const isCurrent = gameState.currentRegion === reg.id;
+        return `
+          <div class="p-3.5 rounded-2xl border-2 ${isCurrent ? 'bg-indigo-950/60 border-amber-400' : 'bg-slate-900 border-slate-700'} flex flex-col justify-between">
+            <div>
+              <span class="text-[10px] font-black px-2 py-0.5 rounded bg-indigo-600 text-white">${reg.name}</span>
+              <h4 class="font-game text-lg text-white mt-1.5">${reg.area}</h4>
+              <p class="text-xs text-slate-400 mt-1">체육관: ${reg.gymLeader}</p>
+              <p class="text-xs text-amber-300 mt-0.5">전설: ${reg.legendary.name} (Lv.${reg.legendary.lv})</p>
+              <p class="text-xs text-emerald-300 mt-1 font-bold">보유 배지: ${gameState.badges[reg.id] || 0} / 8</p>
+            </div>
+            <button type="button" data-reg="${reg.id}" ${isCurrent ? 'disabled' : ''} class="btn-move-region btn-3d mt-3 w-full py-2 rounded-xl bg-sky-600 disabled:bg-slate-800 text-xs font-black text-white">
+              ${isCurrent ? '현재 체류 중' : `${reg.name}으로 이동`}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.btn-move-region').forEach(btn => {
+        btn.onclick = () => {
+          SoundFX.click();
+          gameState.currentRegion = btn.dataset.reg;
+          gameState.playerPos = { x: 7, y: 8, dir: 'down' };
+          document.getElementById('modal-regions').classList.add('hidden');
+          updateWorldHud();
+          openFieldDialog('비행 택시 안내', `${REGIONS_DATA[gameState.currentRegion].name}(${REGIONS_DATA[gameState.currentRegion].area})에 도착했습니다!`);
+        };
+      });
+
+      document.getElementById('modal-regions').classList.remove('hidden');
+    }
+
+    function openSaveModal(fromTitle = false) {
+      const slots = getAllSaveSlots();
+      const listEl = document.getElementById('save-slots-list');
+      listEl.innerHTML = slots.map((s, idx) => {
+        if (!s) {
+          return `
+            <div class="p-3.5 rounded-2xl bg-slate-900 border border-slate-700 flex items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-black text-slate-400">REPORT SLOT ${idx + 1} — 비어 있음</span>
+                <p class="text-xs text-slate-500 mt-0.5">저장된 모험 데이터가 없습니다.</p>
+              </div>
+              ${!fromTitle ? `<button type="button" data-saveslot="${idx}" class="btn-slot-save btn-3d px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-black text-white">💾 여기에 저장</button>` : ''}
+            </div>
+          `;
+        }
+        const totalBadges = (s.badges?.kanto || 0) + (s.badges?.johto || 0) + (s.badges?.hoenn || 0);
+        const lead = s.party?.[0];
+        const leadText = lead ? `${POKEMON_DB[lead.speciesId]?.name} Lv.${lead.level}` : '없음';
+        return `
+          <div class="p-3.5 rounded-2xl bg-slate-900 border-2 border-teal-500/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-black px-2 py-0.5 rounded bg-teal-500 text-slate-950">SLOT ${idx + 1}</span>
+                <span class="font-game text-sm text-white">${s.trainerName}</span>
+                <span class="text-[11px] text-slate-400">${s.savedAt || ''}</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-1">${REGIONS_DATA[s.currentRegion]?.name || '관동지방'} • 파트너: ${leadText} • 배지 ${totalBadges}개</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              ${!fromTitle ? `<button type="button" data-saveslot="${idx}" class="btn-slot-save btn-3d px-2.5 py-1.5 rounded-xl bg-emerald-600 text-xs font-black text-white">💾 덮어쓰기</button>` : ''}
+              <button type="button" data-loadslot="${idx}" class="btn-slot-load btn-3d px-2.5 py-1.5 rounded-xl bg-sky-600 text-xs font-black text-white">📂 불러오기</button>
+              <button type="button" data-delslot="${idx}" class="btn-slot-del btn-3d px-2.5 py-1.5 rounded-xl bg-rose-600 text-xs font-black text-white">🗑️ 삭제</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.btn-slot-save').forEach(btn => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.saveslot);
+          writeSaveToSlot(idx);
+          SoundFX.heal();
+          openSaveModal(fromTitle);
+        };
+      });
+
+      listEl.querySelectorAll('.btn-slot-load').forEach(btn => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.loadslot);
+          if (loadSaveFromSlot(idx)) {
+            SoundFX.levelUp();
+            document.getElementById('modal-save').classList.add('hidden');
+            switchScreen('world');
+            openFieldDialog('리포트 시스템', `SLOT ${idx + 1}의 모험 데이터를 성공적으로 불러왔습니다!`);
+          }
+        };
+      });
+
+      listEl.querySelectorAll('.btn-slot-del').forEach(btn => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.delslot);
+          deleteSaveSlot(idx);
+          SoundFX.hit();
+          openSaveModal(fromTitle);
+        };
+      });
+
+      document.getElementById('modal-save').classList.remove('hidden');
+    }
+
+    function copyTextSafe(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      ta.remove();
+    }
+
+    function renderFriendsModal() {
+      document.getElementById('my-trainer-code').textContent = gameState.trainerId;
+      document.getElementById('friend-msg-banner').classList.add('hidden');
+    }
+
+    function showFriendMsg(msg) {
+      const el = document.getElementById('friend-msg-banner');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    /* =====================================================================
+       16. 초기화 및 전체 이벤트 바인딩 (window.onload)
+       ===================================================================== */
+    window.onload = function () {
+      updateTitleSavePreview();
+      resizeWorldCanvas();
+      resizeBattleCanvas();
+      renderWorldLoop();
+      stepBattleVfx();
+
+      // 상단 사운드 토글
+      document.getElementById('btn-toggle-bgm').onclick = (e) => {
+        const on = BGMPlayer.toggle();
+        e.currentTarget.textContent = on ? '🎵 BGM ON' : '🎵 BGM OFF';
+      };
+      document.getElementById('btn-toggle-sfx').onclick = (e) => {
+        const on = SoundFX.toggle();
+        e.currentTarget.textContent = on ? '🔊 효과음 ON' : '🔊 효과음 OFF';
+      };
+
+      // 타이틀 메뉴 버튼 & 커서 호버 연출
+      const titleBtns = document.querySelectorAll('.title-menu-btn');
+      titleBtns.forEach(btn => {
+        btn.addEventListener('mouseenter', () => {
+          titleBtns.forEach(b => b.querySelector('.title-cursor')?.classList.add('opacity-0'));
+          btn.querySelector('.title-cursor')?.classList.remove('opacity-0');
+        });
+      });
+
+      document.getElementById('btn-title-continue').onclick = () => {
+        SoundFX.click();
+        const slots = getAllSaveSlots();
+        const firstIdx = slots.findIndex(s => s !== null);
+        if (firstIdx !== -1 && loadSaveFromSlot(firstIdx)) {
+          switchScreen('world');
+          openFieldDialog('리포트 시스템', `SLOT ${firstIdx + 1}에서 모험을 이어서 시작합니다!`);
+        } else {
+          openSaveModal(true);
+        }
+      };
+
+      document.getElementById('btn-title-newgame').onclick = () => {
+        SoundFX.click();
+        selectedStarterId = null;
+        starterGenFilter = 'all';
+        document.getElementById('btn-confirm-starter').disabled = true;
+        renderStarterScreen();
+        switchScreen('starter');
+      };
+
+      document.getElementById('btn-title-manage-saves').onclick = () => {
+        SoundFX.click();
+        openSaveModal(true);
+      };
+
+      // 스타팅 선택 화면 이벤트
+      document.getElementById('btn-starter-back-title').onclick = () => {
+        SoundFX.click();
+        switchScreen('title');
+      };
+      document.getElementById('btn-confirm-starter').onclick = startNewAdventure;
+
+      // 월드 화면 버튼 바인딩
+      document.getElementById('world-dialog').onclick = (e) => {
+        if (e.target.closest('button')) return;
+        const hasChoices = !document.getElementById('dialog-choices').classList.contains('hidden');
+        if (!hasChoices) closeFieldDialog();
+      };
+
+      document.querySelectorAll('.dpad-btn').forEach(btn => {
+        btn.onclick = () => movePlayer(btn.dataset.dir);
+      });
+      document.getElementById('btn-interact-pad').onclick = interactWorld;
+
+      document.getElementById('btn-quick-heal').onclick = () => {
+        healAllParty();
+        openFieldDialog('긴급 회복', '지닌 포켓몬 전원의 HP와 기술 PP가 모두 회복되었습니다!');
+      };
+      document.getElementById('btn-open-pokedex').onclick = () => { SoundFX.click(); openPokedexModal(); };
+      document.getElementById('close-pokedex').onclick = () => document.getElementById('modal-pokedex').classList.add('hidden');
+      document.getElementById('btn-open-party-2').onclick = () => { SoundFX.click(); openPartyModal(); };
+      document.getElementById('close-party').onclick = () => document.getElementById('modal-party').classList.add('hidden');
+      document.getElementById('btn-open-bag-2').onclick = () => { SoundFX.click(); openBagModal(); };
+      document.getElementById('close-bag').onclick = () => document.getElementById('modal-bag').classList.add('hidden');
+      document.getElementById('btn-open-save-2').onclick = () => { SoundFX.click(); openSaveModal(false); };
+      document.getElementById('close-save').onclick = () => document.getElementById('modal-save').classList.add('hidden');
+      document.getElementById('btn-open-tcard').onclick = () => { SoundFX.click(); openTrainerCardModal(); };
+      document.getElementById('close-tcard').onclick = () => document.getElementById('modal-tcard').classList.add('hidden');
       document.getElementById('btn-open-story').onclick = () => { SoundFX.click(); openStoryModal(); };
       document.getElementById('close-story').onclick = () => document.getElementById('modal-story').classList.add('hidden');
       document.getElementById('btn-open-regions').onclick = () => { SoundFX.click(); openRegionsModal(); };
       document.getElementById('close-regions').onclick = () => document.getElementById('modal-regions').classList.add('hidden');
-      document.getElementById('btn-open-friends').onclick = () => { SoundFX.click(); renderFriendsModal(); document.getElementById('modal-friends').classList.remove('hidden'); };
       document.getElementById('btn-quick-friend-battle').onclick = () => { SoundFX.click(); renderFriendsModal(); document.getElementById('modal-friends').classList.remove('hidden'); };
       document.getElementById('close-friends').onclick = () => document.getElementById('modal-friends').classList.add('hidden');
+
+      document.getElementById('btn-copy-mycode').onclick = () => {
+        copyTextSafe(gameState.trainerId);
+        showFriendMsg(`📋 내 트레이너 코드 [${gameState.trainerId}]가 클립보드에 복사되었습니다!`);
+      };
+
+      document.querySelectorAll('.rival-battle-btn').forEach(btn => {
+        btn.onclick = () => {
+          SoundFX.click();
+          document.getElementById('modal-friends').classList.add('hidden');
+          const leadLv = gameState.party[0]?.level || 10;
+          if (btn.dataset.rival === 'red') {
+            startTrainerBattle('전설의 트레이너 레드', [
+              { id: 25, lv: leadLv },
+              { id: 6, lv: leadLv + 2 },
+              { id: 9, lv: leadLv + 2 }
+            ], 2500, false);
+          } else {
+            startTrainerBattle('신오 챔피언 난천', [
+              { id: 448, lv: leadLv + 1 },
+              { id: 282, lv: leadLv + 2 },
+              { id: 445, lv: leadLv + 3 }
+            ], 3200, false);
+          }
+        };
+      });
+
+      // 시간/날씨/달리기 토글
       document.getElementById('btn-toggle-run').onclick = (e) => {
         SoundFX.click();
         worldAnim.runToggle = !worldAnim.runToggle;
@@ -255,5 +3004,96 @@
         worldAnim.weatherIdx = (worldAnim.weatherIdx + 1) % WEATHER_MODES.length;
         e.currentTarget.textContent = WEATHER_MODES[worldAnim.weatherIdx].label;
       };
-      document.getElementById('btn-copy-mycode').onclick = () => { copyTextSafe(currentUserId); showFriendMsg(`📋 내 트레이너 코드 [${currentUserId}]가 클립보드에 복사되었습니다!`); };
-// ... existing code ...
+
+      // 우측 시스템 일시정지 메뉴 (ESC / X)
+      const toggleSysMenu = () => {
+        const menu = document.getElementById('world-sysmenu');
+        menu.classList.toggle('hidden');
+        SoundFX.click();
+      };
+      document.getElementById('btn-open-sysmenu-2').onclick = toggleSysMenu;
+      document.getElementById('btn-close-sysmenu').onclick = toggleSysMenu;
+
+      document.querySelectorAll('.sys-item-btn').forEach(btn => {
+        btn.onclick = () => {
+          document.getElementById('world-sysmenu').classList.add('hidden');
+          const act = btn.dataset.sys;
+          if (act === 'pokedex') openPokedexModal();
+          else if (act === 'party') openPartyModal();
+          else if (act === 'bag') openBagModal();
+          else if (act === 'tcard') openTrainerCardModal();
+          else if (act === 'story') openStoryModal();
+          else if (act === 'regions') openRegionsModal();
+          else if (act === 'save') openSaveModal(false);
+          else if (act === 'title') switchScreen('title');
+        };
+      });
+
+      // 배틀 커맨드 버튼 바인딩
+      document.getElementById('b-cmd-fight').onclick = () => {
+        if (!battle || battle.busy) return;
+        SoundFX.click();
+        renderBattleMovesMenu();
+        showBattleMenu('moves');
+      };
+      document.getElementById('b-cmd-bag').onclick = () => {
+        if (!battle || battle.busy) return;
+        SoundFX.click();
+        renderBattleBagMenu();
+        showBattleMenu('bag');
+      };
+      document.getElementById('b-cmd-party').onclick = () => {
+        if (!battle || battle.busy) return;
+        SoundFX.click();
+        renderBattlePartyMenu();
+        showBattleMenu('party');
+      };
+      document.getElementById('b-cmd-run').onclick = () => {
+        if (!battle || battle.busy) return;
+        SoundFX.click();
+        if (battle.mode !== 'wild') {
+          setBattleMessage('트레이너와의 승부에서는 도망칠 수 없다!');
+          return;
+        }
+        setBattleMessage('무사히 도망쳤다!');
+        setTimeout(endBattleToWorld, 500);
+      };
+
+      document.getElementById('b-back-moves').onclick = () => { SoundFX.click(); showBattleMenu('main'); };
+      document.getElementById('b-back-bag').onclick = () => { SoundFX.click(); showBattleMenu('main'); };
+      document.getElementById('b-back-party').onclick = () => { SoundFX.click(); showBattleMenu('main'); };
+      document.getElementById('b-btn-mega').onclick = () => activateGimmick('mega');
+      document.getElementById('b-btn-gmax').onclick = () => activateGimmick('gmax');
+
+      // 키보드 조작 (방향키 / WASD / Space / Enter / Z / ESC / X)
+      window.addEventListener('keydown', (e) => {
+        if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+        const inWorld = !document.getElementById('screen-world').classList.contains('hidden');
+        if (!inWorld) return;
+
+        if (e.key === 'Escape' || e.key === 'x' || e.key === 'X') {
+          e.preventDefault();
+          toggleSysMenu();
+          return;
+        }
+        if (e.key === ' ' || e.key === 'Enter' || e.key === 'z' || e.key === 'Z') {
+          e.preventDefault();
+          interactWorld();
+          return;
+        }
+        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); movePlayer('up'); }
+        if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); movePlayer('down'); }
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); movePlayer('left'); }
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); movePlayer('right'); }
+      });
+
+      window.addEventListener('resize', () => {
+        resizeWorldCanvas();
+        resizeBattleCanvas();
+      });
+
+      switchScreen('title');
+    };
+  </script>
+</body>
+</html>
