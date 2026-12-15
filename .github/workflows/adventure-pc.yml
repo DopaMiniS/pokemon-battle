@@ -1,0 +1,39 @@
+name: Adventure Windows
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'desktop/**', 'go.mod', 'pack.py', '.github/workflows/adventure-pc.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: adventure-windows
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.x'
+          cache: false
+      - name: Pack game and test offline fallback
+        run: |
+          python3 pack.py
+          go test -v ./desktop
+      - name: Compile Windows application
+        run: |
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -buildvcs=false -trimpath -ldflags="-H windowsgui -s -w -X main.build=${GITHUB_SHA:0:8}" -o Adventure.exe ./desktop
+          sha256sum Adventure.exe > SHA256SUMS.txt
+      - name: Publish EXE
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="adventure-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$tag" Adventure.exe SHA256SUMS.txt --target "$GITHUB_SHA" --title "Adventure Windows ${GITHUB_SHA:0:8}" --notes "Windows x64. Includes the game and checks main/index.html on launch."
