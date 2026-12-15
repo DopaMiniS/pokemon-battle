@@ -288,7 +288,7 @@
         <h1 class="font-impact text-3xl sm:text-5xl text-transparent bg-clip-text bg-gradient-to-b from-amber-200 via-amber-400 to-orange-500 drop-shadow-[0_4px_0_rgba(15,23,42,0.95)] tracking-tight">
           포켓몬스터 모험의 시작
         </h1>
-        <p class="font-game text-sky-200 text-sm sm:text-base mt-1">THE JOURNEY BEGINS  ·  KANTO / JOHTO / HOENN · v0.8.1</p>
+        <p class="font-game text-sky-200 text-sm sm:text-base mt-1">THE JOURNEY BEGINS  ·  KANTO / JOHTO / HOENN · v0.8.2</p>
 
         <!-- 타이틀 마스코트 3마리 -->
         <div class="flex items-center justify-center gap-4 sm:gap-8 my-4">
@@ -441,7 +441,7 @@
           </div>
           <button type="button" data-sys="pokedex" class="sys-item-btn w-full text-left px-3 py-2 rounded-xl hover:bg-sky-600/30 text-sm font-game text-white flex items-center gap-2"><span>📖</span> 포켓몬 도감</button>
           <button type="button" data-sys="party" class="sys-item-btn w-full text-left px-3 py-2 rounded-xl hover:bg-emerald-600/30 text-sm font-game text-white flex items-center gap-2"><span>🔴</span> 포켓몬 (능력치/성격)</button>
-          <button type="button" data-sys="bag" class="sys-item-btn w-full text-left px-3 py-2 rounded-xl hover:bg-amber-600/30 text-sm font-game text-white flex items-center gap-2"><span>🎒</span> 가방 / 프렌들리숍</button>
+          <button type="button" data-sys="bag" class="sys-item-btn w-full text-left px-3 py-2 rounded-xl hover:bg-amber-600/30 text-sm font-game text-white flex items-center gap-2"><span>🎒</span> 가방</button>
           <button type="button" data-sys="tcard" class="sys-item-btn w-full text-left px-3 py-2 rounded-xl hover:bg-cyan-600/30 text-sm font-game text-white flex items-center gap-2"><span>🪪</span> 트레이너 카드</button>
           <button type="button" data-sys="story" class="sys-item-btn w-full text-left px-3 py-2 rounded-xl hover:bg-rose-600/30 text-sm font-game text-white flex items-center gap-2"><span>📜</span> 메인 스토리 수첩</button>
           <button type="button" data-sys="regions" class="sys-item-btn w-full text-left px-3 py-2 rounded-xl hover:bg-indigo-600/30 text-sm font-game text-white flex items-center gap-2"><span>🗺️</span> 3개 지방 이동</button>
@@ -471,7 +471,6 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-1.5">
-          <button type="button" id="btn-quick-heal" class="btn-3d px-2.5 py-2 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-white text-xs font-extrabold">💖 긴급회복</button>
           <button type="button" id="btn-open-pokedex" class="btn-3d px-2.5 py-2 rounded-xl bg-sky-600/90 hover:bg-sky-500 text-white text-xs font-extrabold">📖 도감</button>
           <button type="button" id="btn-open-party-2" class="btn-3d px-2.5 py-2 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 text-white text-xs font-extrabold">🔴 포켓몬</button>
           <button type="button" id="btn-open-bag-2" class="btn-3d px-2.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold">🎒 가방</button>
@@ -678,14 +677,14 @@
     <div class="w-full max-w-2xl rmxp-window rounded-2xl p-4 sm:p-5 max-h-[88vh] flex flex-col">
       <div class="flex items-center justify-between pb-3 border-b border-slate-700">
         <div>
-          <h3 class="font-game text-xl text-amber-300">🎒 가방 & 프렌들리숍</h3>
+          <h3 id="bag-heading" class="font-game text-xl text-amber-300">🎒 가방</h3>
           <p class="text-xs text-slate-400">보유 소지금: <span id="bag-money-text" class="text-emerald-300 font-extrabold">3,000원</span></p>
         </div>
         <button type="button" id="close-bag" class="btn-3d px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold">✕ 닫기</button>
       </div>
       <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-4 overflow-y-auto custom-scroll">
         <div>
-          <h4 class="text-xs font-black text-sky-300 mb-2">보유 도구 (클릭 시 선두 포켓몬에 사용)</h4>
+          <h4 class="text-xs font-black text-sky-300 mb-2">보유 도구</h4>
           <div id="bag-owned-list" class="space-y-2"></div>
         </div>
         <div>
@@ -1296,8 +1295,8 @@
       { key: 'pokeball', name: '몬스터볼', price: 200, desc: '야생 포켓몬을 잡는 기본 볼' },
       { key: 'greatball', name: '슈퍼볼', price: 600, desc: '몬스터볼보다 포획률이 높은 볼' },
       { key: 'ultraball', name: '하이퍼볼', price: 1200, desc: '매우 높은 성능의 고급 몬스터볼' },
-      { key: 'potion', name: '상처약', price: 300, desc: '포켓몬의 HP를 40 회복한다' },
-      { key: 'superPotion', name: '좋은상처약', price: 700, desc: '포켓몬의 HP를 100 회복한다' }
+      { key: 'potion', name: '상처약', price: 300, desc: '포켓몬의 HP를 20 회복한다' },
+      { key: 'superPotion', name: '좋은상처약', price: 700, desc: '포켓몬의 HP를 50 회복한다' }
     ];
 
     function getAllSaveSlots() {
@@ -1334,6 +1333,8 @@
       [...gameState.party,...gameState.pcBox].forEach(Route.migrate);
       gameState.party.forEach(m => refreshPokemonStats(m, true));
       gameState.pcBox.forEach(m => refreshPokemonStats(m, true));
+      Care.visit(gameState.playerPos?.map);
+      if(gameState.party.length&&gameState.party.every(m=>m.hp<=0))Care.returnTo(Care.destination(),false);
       return true;
     }
 
@@ -1578,6 +1579,7 @@
     function movePlayer(dir){Overworld.move(dir)}
     function interactWorld(){Overworld.talk()}
     function handleNpcInteraction(npc) {
+      if(npc.role==='heal')Care.visit(gameState.playerPos?.map);
       if(Chapters.handle(npc)||Prologue.facility(npc)||Quest.encounter(npc)||Journey.interact(npc)) return;
       const reg = REGIONS_DATA[gameState.currentRegion];
       if (npc.role === 'heal') {
@@ -1585,7 +1587,7 @@
         openFieldDialog('간호순', `안녕하세요, ${gameState.trainerName}님! 포켓몬 센터에서 지닌 포켓몬의 체력과 PP를 모두 회복시켜 드렸습니다!`);
       } else if (npc.role === 'shop') {
         openFieldDialog('프렌들리숍 점원', '어서 오세요! 모험에 필요한 몬스터볼과 상처약을 구입하시겠습니까?', [
-          { label: '🛍️ 상점 열기', action: () => openBagModal() },
+          { label: '🛍️ 상점 열기', action: () => openBagModal(true) },
           { label: '다음에 올게요', action: () => {} }
         ]);
       } else if (npc.role === 'prof') {
@@ -1613,14 +1615,28 @@
        ===================================================================== */
     let battle = null;
 
-    function ensureHealthyLead() {
-      const idx = gameState.party.findIndex(m => m.hp > 0);
-      if (idx === -1) {
-        healAllParty();
-        return 0;
+    const Care=(()=>{
+      const centers={kanto:158,johto:280,hoenn:902};
+      function visit(map){
+        const s=gameState,r=s.currentRegion;
+        if(centers[r]===map)(s.centersVisited??={})[r]=map;
       }
-      return idx;
-    }
+      function destination(){
+        const s=gameState,r=s.currentRegion;
+        if(s.centersVisited?.[r]===centers[r])return {map:centers[r],x:7,y:4,dir:'up',name:({kanto:'상록시티',johto:'무궁시티',hoenn:'미로마을'})[r]+' 포켓몬센터'};
+        return {kanto:{map:154,x:6,y:8,dir:'up',name:'태초마을 집'},johto:{map:79,x:9,y:26,dir:'down',name:'연두마을'},hoenn:{map:900,x:19,y:15,dir:'down',name:'미로마을'}}[r];
+      }
+      function returnTo(d,charge=true){
+        const s=gameState,highest=Math.max(1,...s.party.map(m=>m.level));
+        const base=[8,16,24,36,48,60,80,100,120][s.badges[s.currentRegion]||0];
+        const loss=charge?Math.min(s.money,base*highest):0;
+        s.money-=loss;Overworld.reset();
+        const {map,x,y,dir}=d;s.playerPos={map,x,y,dir};Overworld.prefetch(map);
+        healAllParty();if(charge)Journey.save();
+        return d.name+'에 돌아왔어. '+(loss?loss.toLocaleString()+'원을 잃었어. ':'')+'모두 건강해졌어!';
+      }
+      return {visit,destination,returnTo};
+    })();
 
     function triggerWildEncounter() {
       const reg = REGIONS_DATA[gameState.currentRegion];
@@ -1664,7 +1680,8 @@
     }
 
     function startBattle(cfg) {
-      const leadIdx = ensureHealthyLead();
+      const leadIdx = gameState.party.findIndex(m=>m.hp>0);
+      if(leadIdx<0)return;
       battle = {
         mode: cfg.mode, lesson: cfg.lesson,
         title: cfg.title,
@@ -2050,9 +2067,10 @@
 
         const nextAlive = gameState.party.findIndex(m => m.hp > 0);
         if (nextAlive === -1) {
-          setBattleMessage(battle.lesson==='rival'?'연습 배틀 종료! 연구소에서 쉬어 가자.':'눈앞이 캄캄해졌다... 급히 포켓몬 센터로 돌아갑니다!');
+          if(!battle.lesson)battle.blackout=Care.destination();
+          setBattleMessage(battle.lesson?'연습 배틀 종료! 연구소에서 쉬어 가자.':'눈앞이 캄캄해졌다…');
           await waitMs(1000);
-          healAllParty();
+          if(battle.lesson)healAllParty();
           endBattleToWorld();
           return;
         } else {
@@ -2074,13 +2092,15 @@
       Scenes.run('return',()=>{
       const previous=battle;gameState.party.forEach(m=>{MoveRules.clear(m);Route.reset(m)});
       battle = null;
+      const recovery=previous.blackout&&Care.returnTo(previous.blackout);
       switchScreen('world');
-      if(previous?.lesson)Prologue.finished(previous);
+      if(recovery)openFieldDialog('다시 출발',recovery);
+      else if(previous?.lesson)Prologue.finished(previous);
       else if(previous?.outcome)openFieldDialog(previous.errand?'여행 기록':'사건 해결',previous.outcome);
       else if(previous?.incident)openFieldDialog('사건 수첩','다시 준비해서 같은 상대에게 도전할 수 있어.');
       else if(previous?.isGym&&Quest.due(gameState.currentRegion))openFieldDialog('긴급 연락','새 사건이 접수됐어. 체육관 담당자에게 다시 말을 걸어 줘.');
       else if(previous?.leagueRound&&Quest.available(gameState.currentRegion))openFieldDialog('전설의 수호자','제단에서 울음이 들려온다. 스토리 수첩에서 수호자의 위치를 확인해 봐.');
-      },gameState.playerPos.map);
+      },battle.blackout?.map??gameState.playerPos.map);
     }
 
     /* =====================================================================
@@ -2094,13 +2114,13 @@
         { key: 'ultraball', name: '하이퍼볼', ballMult: 2.2, icon: '🟡' },
         { key: 'masterball', name: '마스터볼', ballMult: Infinity, icon: '🟣' },
         { key: 'sleepDust', name: '수면가루', icon: '💤' },
-        { key: 'potion', name: '상처약 (+40)', heal: 40, icon: '🧪' },
-        { key: 'superPotion', name: '좋은상처약 (+100)', heal: 100, icon: '💊' }
+        { key: 'potion', name: '상처약 (+20)', heal: 20, icon: '🧪' },
+        { key: 'superPotion', name: '좋은상처약 (+50)', heal: 50, icon: '💊' }
       ];
 
       grid.innerHTML = items.map(it => {
         const cnt = gameState.bag[it.key] || 0;
-        const disabled = cnt <= 0 || ((it.ballMult||it.key==='sleepDust') && battle.mode !== 'wild') || (it.key==='sleepDust'&&!!battle.oppParty[battle.oppIdx].condition);
+        const disabled = cnt <= 0 || (it.heal&&!battle.lesson&&gameState.party[battle.myIdx].hp>=gameState.party[battle.myIdx].maxHp) || ((it.ballMult||it.key==='sleepDust') && battle.mode !== 'wild') || (it.key==='sleepDust'&&!!battle.oppParty[battle.oppIdx].condition);
         return `
           <button type="button" data-bitem="${it.key}" ${disabled ? 'disabled' : ''} class="b-bag-item-btn btn-3d p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left">
             <div class="flex items-center justify-between">
@@ -2122,6 +2142,7 @@
       if((Object.hasOwn(Quest.balls,key)||key==='sleepDust')&&battle.mode!=='wild')return;
       if(key==='sleepDust'&&(battle.lesson||battle.oppParty[battle.oppIdx].condition))return;
       if(battle.lesson==='capture'&&key!=='pokeball')return;
+      if(!battle.lesson&&['potion','superPotion'].includes(key)&&gameState.party[battle.myIdx].hp>=gameState.party[battle.myIdx].maxHp)return;
       if(key==='masterball'&&!window.confirm('마스터볼은 관동 사건 보상으로 한 번만 받습니다. '+POKEMON_DB[battle.oppParty[battle.oppIdx].speciesId].name+'에게 사용할까요?'))return;
       battle.busy = true;
       showBattleMenu('wait');
@@ -2134,7 +2155,7 @@
         Quest.inflict(oppMon,'sleep');updateBattleHud();
         setBattleMessage('야생 포켓몬이 잠들었다! 포획률이 2.5배가 됐다.');await waitMs(650);
       }else if (key === 'potion' || key === 'superPotion') {
-        const amount = key === 'potion' ? 40 : 100;
+        const amount = Math.min(myMon.maxHp-myMon.hp,key === 'potion' ? 20 : 50);
         myMon.hp = Math.min(myMon.maxHp, myMon.hp + amount);
         SoundFX.heal();
         updateBattleHud();
@@ -2321,7 +2342,7 @@
             </div>
             <div class="flex flex-col gap-1 flex-shrink-0">
               ${idx > 0 ? `<button type="button" data-lead="${idx}" class="btn-set-lead px-2 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-[10px] font-black text-white">선두로</button>` : ''}
-              ${gameState.party.length > 1 ? `<button type="button" data-topc="${idx}" class="btn-to-pc px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-300">PC보관</button>` : ''}
+              ${gameState.party.some((other,i)=>i!==idx&&other.hp>0) ? `<button type="button" data-topc="${idx}" class="btn-to-pc px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-300">PC보관</button>` : ''}
             </div>
           </div>
         `;
@@ -2487,7 +2508,12 @@
     /* =====================================================================
        15. 가방/상점 · 도감 · 트레이너 카드 · 스토리 · 3개 지방 · 리포트 슬롯 모달
        ===================================================================== */
-    function openBagModal() {
+    function openBagModal(shop=false) {
+      shop=shop===true&&[159,283,903].includes(gameState.playerPos?.map);
+      document.getElementById('bag-heading').textContent=shop?'🏪 프렌들리숍':'🎒 가방';
+      const side=document.getElementById('bag-shop-list').parentElement;
+      side.hidden=!shop;
+      side.parentElement.classList.toggle('sm:grid-cols-2',shop);
       document.getElementById('bag-money-text').textContent = `${gameState.money.toLocaleString()}원`;
       const ownedEl = document.getElementById('bag-owned-list');
       const ownedItems = [
@@ -2496,8 +2522,8 @@
         { key: 'ultraball', name: '하이퍼볼', usable: false },
         { key: 'masterball', name: '마스터볼 · 야생 포획 100%', usable: false },
         { key: 'sleepDust', name: '수면가루 · 야생 배틀용', usable: false },
-        { key: 'potion', name: '상처약 (선두 HP +40)', usable: true, heal: 40 },
-        { key: 'superPotion', name: '좋은상처약 (선두 HP +100)', usable: true, heal: 100 }
+        { key: 'potion', name: '상처약 (HP +20)', usable: true, heal: 20 },
+        { key: 'superPotion', name: '좋은상처약 (HP +50)', usable: true, heal: 50 }
       ];
       ownedEl.innerHTML = '<div class="case-file">'+Quest.charm()+'<br>마스터볼은 관동 세 번째 사건의 보상입니다.</div>'+ownedItems.map(it => {
         const cnt = gameState.bag[it.key] || 0;
@@ -2516,17 +2542,23 @@
         btn.onclick = () => {
           const k = btn.dataset.use;
           if ((gameState.bag[k] || 0) <= 0) return;
-          const lead = gameState.party[0];
-          if (!lead || lead.hp >= lead.maxHp) return;
-          gameState.bag[k]--;
-          lead.hp = Math.min(lead.maxHp, lead.hp + (k === 'potion' ? 40 : 100));
-          SoundFX.heal();
-          openBagModal();
+          const it=ownedItems.find(x=>x.key===k);
+          const panel=document.getElementById('adventure-panel');
+          Journey.view('<small>'+it.name+'</small><h2>누구에게 사용할까?</h2>'+gameState.party.map((m,i)=>
+            '<button style="width:100%" data-treat="'+i+'" '+(m.hp<=0||m.hp>=m.maxHp?'disabled':'')+'>'+Prologue.name(m)+'　HP '+m.hp+'/'+m.maxHp+(m.hp<=0?' · 기절':m.hp>=m.maxHp?' · 건강함':' · +'+Math.min(it.heal,m.maxHp-m.hp))+'</button>'
+          ).join('')+'<button class="primary" id="care-back">돌아가기</button>');
+          panel.querySelector('#care-back').onclick=()=>panel.close();
+          panel.querySelectorAll('[data-treat]').forEach(button=>button.onclick=()=>{
+            const m=gameState.party[Number(button.dataset.treat)];
+            if(!panel.open||!m||m.hp<=0||m.hp>=m.maxHp||!(gameState.bag[k]>0))return;
+            gameState.bag[k]--;m.hp=Math.min(m.maxHp,m.hp+it.heal);
+            panel.close();SoundFX.heal();openBagModal(shop);
+          });
         };
       });
 
       const shopEl = document.getElementById('bag-shop-list');
-      shopEl.innerHTML = SHOP_ITEMS.map(it => `
+      shopEl.innerHTML = !shop?"":SHOP_ITEMS.map(it => `
         <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-between gap-2">
           <div>
             <p class="font-game text-sm text-white">${it.name} <span class="text-xs text-emerald-300">(${it.price}원)</span></p>
@@ -2539,12 +2571,12 @@
       shopEl.querySelectorAll('.buy-item-btn').forEach(btn => {
         btn.onclick = () => {
           const item = SHOP_ITEMS.find(x => x.key === btn.dataset.buy);
-          if (!item || gameState.money < item.price) return;
+          if (!shop || !item || gameState.money < item.price) return;
           SoundFX.click();
           gameState.money -= item.price;
           gameState.bag[item.key] = (gameState.bag[item.key] || 0) + 1;
           updateWorldHud();
-          openBagModal();
+          openBagModal(shop);
         };
       });
 
@@ -2834,10 +2866,6 @@
       });
       document.getElementById('btn-interact-pad').onclick = interactWorld;
 
-      document.getElementById('btn-quick-heal').onclick = () => {
-        healAllParty();
-        openFieldDialog('긴급 회복', '지닌 포켓몬 전원의 HP와 기술 PP가 모두 회복되었습니다!');
-      };
       document.getElementById('btn-open-pokedex').onclick = () => { SoundFX.click(); openPokedexModal(); };
       document.getElementById('close-pokedex').onclick = () => document.getElementById('modal-pokedex').classList.add('hidden');
       document.getElementById('btn-open-party-2').onclick = () => { SoundFX.click(); openPartyModal(); };
@@ -3733,7 +3761,7 @@ const Overworld=(()=>{
  const labels={155:"내 방 · 2층",154:"우리 집 · 1층",900:'미로마을 · 임시 맵',901:'털보박사 연구소',902:'포켓몬센터',903:'프렌들리숍',904:'리그 체육관',905:'민가',55:'태초마을',10:'1번도로',56:'상록시티',79:'연두마을',104:'29번도로',80:'무궁시티',157:'오박사 연구소',158:'포켓몬센터',159:'프렌들리숍',194:'상록체육관',279:'공박사 연구소',280:'포켓몬센터',283:'프렌들리숍'};
  const actors={
  900:[[18,13,'birch','prof'],[23,15,'trainer','trainer'],[14,17,'legend','legend'],[9,16,'woman','guide']],
- 901:[[7,5,'birch','prof'],[3,10,'scientist','guide']],902:[[7,2,'heal','heal']],903:[[2,3,'shop','shop']],904:[[10,5,'gym','gym']],905:[[4,6,'woman','heal']],
+ 901:[[7,5,'birch','prof'],[3,10,'scientist','guide']],902:[[7,2,'heal','heal']],903:[[2,3,'shop','shop']],904:[[10,5,'gym','gym']],905:[[4,6,'woman','guide']],
  55:[[20,12,'woman','guide'],[21,6,'kid','guide'],[25,9,'trainer','trainer']],
  10:[[25,13,'boy','trainer'],[33,6,'girl','guide']],
  56:[[23,12,'legend','legend'],[30,24,'woman','guide'],[37,10,'kid','trainer']],
@@ -3814,6 +3842,7 @@ const Overworld=(()=>{
      return Scenes.run('door',()=>{
        if(Prologue.before(p,id,x,y))return;
        Object.assign(p,{map:id,x,y,dir:(outside.has(id)||id===900)?'down':'up'});
+       Care.visit(id);
        if(id===80||id===104)p.dir=id===80?'left':'right';
        idle=performance.now()+100;frame=-1;
      },id)
@@ -4291,10 +4320,11 @@ const Prologue=(()=>{
    $('nonick').onclick=()=>finish('');
  }
  function facility(npc){
-   const t=state();if(!t)return false;
+   const t=state();
    if(gameState.playerPos.map===154&&npc.role==='heal'){
      healAllParty();openFieldDialog('엄마',gameState.party.length?'푹 쉬었니? 모두 건강해졌어.':'연구소는 마을 오른쪽 아래에 있단다.');return true
    }
+   if(!t)return false;
    if(!gameState.party.length){openFieldDialog('마을 주민','오박사님이 연구소에서 기다리고 계셔.');return true}
    const tip={heal:'이곳에서는 무료로 HP와 기술 PP를 회복해요.',shop:'몬스터볼과 상처약을 살 수 있어요. 남은 돈을 확인해 보세요.',gym:'배지를 8개 모으면 사천왕과 챔피언에게 도전할 수 있어요.'}[npc.role];
    if(!tip||t.mode!=='full'||t.seen[npc.role])return false;
