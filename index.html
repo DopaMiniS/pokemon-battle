@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>포켓몬스터 어드벤처 &amp; 온라인 아레나 v13.0</title>
+  <title>포켓몬스터 어드벤처 &amp; 온라인 아레나 v14.0</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -166,7 +166,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="font-game text-base sm:text-lg text-white leading-none">포켓몬 어드벤처 PRO</h1>
-            <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-gradient-to-r from-amber-300 via-rose-400 to-sky-400 text-slate-950">v13.0 PIXEL REMASTER</span>
+            <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-gradient-to-r from-amber-300 via-rose-400 to-sky-400 text-slate-950">v14.0 HGSS REMASTER</span>
           </div>
           <p id="header-user-sub" class="text-[11px] text-slate-400">캐릭터와 닉네임을 선택해 모험을 시작하세요</p>
         </div>
@@ -2872,71 +2872,118 @@
       }, 18);
     }
 
-    /* ----- v13.0 진짜 픽셀아트 매트릭스 엔진 (16x16 타일 · 20x28 치비 캐릭터 · 박공지붕 건물 · 따뜻한 실내) ----- */
-    function bakePixelCanvas(pw, ph, drawFn) {
+    /* ----- v14.0 하트골드·소울실버(HGSS) 스타일 소프트 2.5D 그래픽 & 둥근 치비 캐릭터 엔진 ----- */
+    function bakeSmoothCanvas(pw, ph, drawFn) {
       const c = document.createElement('canvas');
       c.width = pw; c.height = ph;
       const g = c.getContext('2d');
-      g.imageSmoothingEnabled = false;
+      g.imageSmoothingEnabled = true;
+      g.imageSmoothingQuality = 'high';
       drawFn(g);
       return c;
     }
 
     const TILE_CACHE = {};
     function getCachedTile(regionId, type, th) {
-      const key = `v13_${regionId}_${type}`;
+      const key = `v14_hgss_${regionId}_${type}`;
       if (TILE_CACHE[key]) return TILE_CACHE[key];
 
-      // 16x16 네이티브 픽셀아트 타일 베이킹 (부드러운 파스텔 GBA/NDS 색감)
-      const c = bakePixelCanvas(16, 16, (g) => {
+      const S = 2;
+      const sz = TILE * S;
+      const c = bakeSmoothCanvas(sz, sz, (g) => {
         if (type === 0 || type === 2 || type === 9 || type === 11 || type === 13) {
-          g.fillStyle = th.g1;
-          g.fillRect(0, 0, 16, 16);
-          // 어나더레드 스샷의 은은한 세잎 풀무늬 도트
-          g.fillStyle = th.g2;
-          g.fillRect(3, 4, 1, 2); g.fillRect(4, 3, 1, 2); g.fillRect(5, 4, 1, 2);
-          g.fillRect(11, 11, 1, 2); g.fillRect(12, 10, 1, 2); g.fillRect(13, 11, 1, 2);
-          g.fillStyle = th.grassHi;
-          g.fillRect(4, 3, 1, 1); g.fillRect(12, 10, 1, 1);
+          const grad = g.createLinearGradient(0, 0, 0, sz);
+          grad.addColorStop(0, th.g1);
+          grad.addColorStop(1, th.g2);
+          g.fillStyle = grad;
+          g.fillRect(0, 0, sz, sz);
+
+          // 부드러운 세잎 풀잎 & 클로버 패턴
+          [[18, 22], [62, 18], [34, 64], [70, 58]].forEach(([gx, gy]) => {
+            g.strokeStyle = th.gDark;
+            g.lineWidth = 2.2;
+            g.lineCap = 'round';
+            g.beginPath();
+            g.moveTo(gx - 4, gy + 4); g.quadraticCurveTo(gx - 6, gy - 2, gx - 8, gy - 4);
+            g.moveTo(gx, gy + 4); g.lineTo(gx, gy - 5);
+            g.moveTo(gx + 4, gy + 4); g.quadraticCurveTo(gx + 6, gy - 2, gx + 8, gy - 4);
+            g.stroke();
+
+            g.fillStyle = th.grassHi;
+            g.beginPath(); g.arc(gx, gy - 5, 1.5, 0, Math.PI * 2); g.fill();
+          });
         } else if (type === 1) {
           g.fillStyle = th.road;
-          g.fillRect(0, 0, 16, 16);
-          g.fillStyle = th.roadHi || '#f3d5b3';
-          g.fillRect(2, 3, 3, 1); g.fillRect(10, 7, 4, 1); g.fillRect(4, 12, 3, 1);
-          g.fillStyle = th.roadEdge;
-          g.fillRect(7, 5, 1, 1); g.fillRect(13, 13, 1, 1);
-        } else if (type === 12) {
-          // 항구 나무 부두 판자 (16x16 픽셀)
-          g.fillStyle = '#6e472b';
-          g.fillRect(0, 0, 16, 16);
-          [1, 5, 9, 13].forEach(py => {
-            g.fillStyle = '#c48954'; g.fillRect(1, py, 14, 3);
-            g.fillStyle = '#e0ab76'; g.fillRect(1, py, 14, 1);
-            g.fillStyle = '#54341d'; g.fillRect(2, py + 1, 1, 1); g.fillRect(13, py + 1, 1, 1);
+          g.fillRect(0, 0, sz, sz);
+          // 부드러운 둥근 조약돌 & 모래 질감
+          [
+            { x: 20, y: 22, rx: 9, ry: 5, col: th.roadHi || '#f5dec2' },
+            { x: 64, y: 36, rx: 11, ry: 6, col: th.roadHi || '#f5dec2' },
+            { x: 30, y: 68, rx: 8, ry: 4.5, col: th.roadHi || '#f5dec2' },
+            { x: 52, y: 16, rx: 4, ry: 2.5, col: th.roadEdge },
+            { x: 16, y: 52, rx: 3.5, ry: 2.2, col: th.roadEdge },
+            { x: 72, y: 72, rx: 4.5, ry: 2.8, col: th.roadEdge }
+          ].forEach(st => {
+            g.fillStyle = st.col;
+            g.beginPath(); g.ellipse(st.x, st.y, st.rx, st.ry, 0.15, 0, Math.PI * 2); g.fill();
           });
+        } else if (type === 12) {
+          // 항구 삼나무 부두 판자 (입체 베벨 & 나뭇결)
+          g.fillStyle = '#5c381c';
+          g.fillRect(0, 0, sz, sz);
+          for (let py = 3; py < sz; py += 22) {
+            g.fillStyle = '#c88b55';
+            g.beginPath(); g.roundRect(4, py, sz - 8, 18, 5); g.fill();
+            g.fillStyle = '#e7b582';
+            g.beginPath(); g.roundRect(6, py + 1.5, sz - 12, 4, 2); g.fill();
+            g.fillStyle = '#4a2b13';
+            g.beginPath(); g.arc(11, py + 9, 2.2, 0, Math.PI * 2); g.fill();
+            g.beginPath(); g.arc(sz - 11, py + 9, 2.2, 0, Math.PI * 2); g.fill();
+          }
         } else if (type === 3) {
-          // 어나더레드 스타일 부드러운 야생 풀숲 타일
-          g.fillStyle = th.g1;
-          g.fillRect(0, 0, 16, 16);
+          // 몽글몽글한 야생 풀숲 타일
+          g.fillStyle = th.g2;
+          g.fillRect(0, 0, sz, sz);
           g.fillStyle = th.grassBg;
-          g.fillRect(1, 2, 14, 13);
-          [2, 6, 10, 13].forEach((bx, idx) => {
-            const topY = idx % 2 === 0 ? 4 : 6;
+          g.beginPath(); g.roundRect(6, 10, sz - 12, sz - 14, 16); g.fill();
+
+          [16, 34, 52, 68].forEach((bx, idx) => {
+            const topY = idx % 2 === 0 ? 18 : 24;
+            g.fillStyle = '#3f6224';
+            g.beginPath();
+            g.moveTo(bx - 7, sz - 8);
+            g.quadraticCurveTo(bx - 4, topY + 8, bx, topY);
+            g.quadraticCurveTo(bx + 4, topY + 8, bx + 7, sz - 8);
+            g.fill();
+
             g.fillStyle = th.grassBlade;
-            g.fillRect(bx, topY, 2, 14 - topY);
+            g.beginPath();
+            g.moveTo(bx - 5, sz - 9);
+            g.quadraticCurveTo(bx - 2, topY + 8, bx, topY + 2);
+            g.quadraticCurveTo(bx + 3, topY + 8, bx + 5, sz - 9);
+            g.fill();
+
             g.fillStyle = th.grassHi;
-            g.fillRect(bx, topY, 1, 3);
+            g.beginPath(); g.arc(bx, topY + 5, 2.2, 0, Math.PI * 2); g.fill();
           });
         } else if (type === 4) {
-          g.fillStyle = th.water;
-          g.fillRect(0, 0, 16, 16);
-          g.fillStyle = th.waterDeep;
-          g.fillRect(0, 10, 16, 6);
+          const wGrad = g.createLinearGradient(0, 0, 0, sz);
+          wGrad.addColorStop(0, th.water);
+          wGrad.addColorStop(1, th.waterDeep);
+          g.fillStyle = wGrad;
+          g.fillRect(0, 0, sz, sz);
         } else if (type === 10) {
-          g.fillStyle = '#64748b'; g.fillRect(0, 0, 16, 16);
-          g.fillStyle = '#94a3b8'; g.fillRect(1, 1, 14, 14);
-          g.fillStyle = '#cbd5e1'; g.fillRect(2, 2, 12, 1); g.fillRect(2, 2, 1, 12);
-          g.fillStyle = '#475569'; g.fillRect(2, 13, 12, 1); g.fillRect(13, 2, 1, 12);
+          // 고대 신전 대리석 제단
+          g.fillStyle = '#475569';
+          g.fillRect(0, 0, sz, sz);
+          const aGrad = g.createLinearGradient(0, 0, sz, sz);
+          aGrad.addColorStop(0, '#cbd5e1');
+          aGrad.addColorStop(1, '#94a3b8');
+          g.fillStyle = aGrad;
+          g.beginPath(); g.roundRect(4, 4, sz - 8, sz - 8, 12); g.fill();
+          g.strokeStyle = '#f8fafc';
+          g.lineWidth = 3;
+          g.beginPath(); g.roundRect(12, 12, sz - 24, sz - 24, 8); g.stroke();
         }
       });
 
@@ -2945,52 +2992,61 @@
     }
 
     function drawRoadBorders(ctx, x, y, th) {
-      // 픽셀 단위로 딱 떨어지는 부드러운 물결 잔디-흙길 오토타일링
+      // 하트골드 스타일 부드러운 곡선 잔디-흙길 경계 & 은은한 음영
       const px = x * TILE, py = y * TILE;
       const topGrass = y > 0 && WORLD_MAP[y - 1][x] !== 1;
       const botGrass = y < MAP_H - 1 && WORLD_MAP[y + 1][x] !== 1;
       const leftGrass = x > 0 && WORLD_MAP[y][x - 1] !== 1;
       const rightGrass = x < MAP_W - 1 && WORLD_MAP[y][x + 1] !== 1;
-      const S = TILE / 16;
 
+      ctx.save();
       if (topGrass) {
+        ctx.fillStyle = 'rgba(138, 90, 48, 0.22)';
+        ctx.fillRect(px, py + 4, TILE, 5);
         ctx.fillStyle = th.g2;
-        ctx.fillRect(px, py, TILE, 2 * S);
-        for (let i = 1; i < 16; i += 4) ctx.fillRect(px + i * S, py + 2 * S, 2 * S, S);
-        ctx.fillStyle = th.roadEdge;
-        ctx.fillRect(px, py + 2 * S, TILE, S * 0.7);
+        ctx.fillRect(px, py, TILE, 4.5);
+        for (let sx = 4; sx < TILE; sx += 9) {
+          ctx.beginPath(); ctx.arc(px + sx, py + 4.5, 4.2, 0, Math.PI); ctx.fill();
+        }
       }
       if (botGrass) {
-        ctx.fillStyle = th.roadEdge;
-        ctx.fillRect(px, py + 13 * S, TILE, S * 0.7);
+        ctx.fillStyle = 'rgba(138, 90, 48, 0.18)';
+        ctx.fillRect(px, py + TILE - 8, TILE, 4);
         ctx.fillStyle = th.g2;
-        ctx.fillRect(px, py + 14 * S, TILE, 2 * S);
-        for (let i = 2; i < 16; i += 4) ctx.fillRect(px + i * S, py + 13 * S, 2 * S, S);
+        ctx.fillRect(px, py + TILE - 4.5, TILE, 4.5);
+        for (let sx = 5; sx < TILE; sx += 9) {
+          ctx.beginPath(); ctx.arc(px + sx, py + TILE - 4.5, 4.2, Math.PI, Math.PI * 2); ctx.fill();
+        }
       }
       if (leftGrass) {
+        ctx.fillStyle = 'rgba(138, 90, 48, 0.2)';
+        ctx.fillRect(px + 4, py, 4, TILE);
         ctx.fillStyle = th.g2;
-        ctx.fillRect(px, py, 2 * S, TILE);
-        for (let i = 1; i < 16; i += 4) ctx.fillRect(px + 2 * S, py + i * S, S, 2 * S);
-        ctx.fillStyle = th.roadEdge;
-        ctx.fillRect(px + 2 * S, py, S * 0.7, TILE);
+        ctx.fillRect(px, py, 4.5, TILE);
+        for (let sy = 4; sy < TILE; sy += 9) {
+          ctx.beginPath(); ctx.arc(px + 4.5, py + sy, 4.2, -Math.PI / 2, Math.PI / 2); ctx.fill();
+        }
       }
       if (rightGrass) {
-        ctx.fillStyle = th.roadEdge;
-        ctx.fillRect(px + 13 * S, py, S * 0.7, TILE);
+        ctx.fillStyle = 'rgba(138, 90, 48, 0.18)';
+        ctx.fillRect(px + TILE - 8, py, 4, TILE);
         ctx.fillStyle = th.g2;
-        ctx.fillRect(px + 14 * S, py, 2 * S, TILE);
-        for (let i = 2; i < 16; i += 4) ctx.fillRect(px + 13 * S, py + i * S, S, 2 * S);
+        ctx.fillRect(px + TILE - 4.5, py, 4.5, TILE);
+        for (let sy = 5; sy < TILE; sy += 9) {
+          ctx.beginPath(); ctx.arc(px + TILE - 4.5, py + sy, 4.2, Math.PI / 2, Math.PI * 1.5); ctx.fill();
+        }
       }
+      ctx.restore();
     }
 
     function drawShorelinesAndWaves(ctx, x, y) {
-      // 어나더레드 스샷의 따뜻한 흙절벽 물가 + 은은한 도트 물결
       const px = x * TILE, py = y * TILE;
-      const S = TILE / 16;
-      const waveShift = Math.round(Math.sin(worldAnim.tick * 0.05 + x + y)) * S;
-      ctx.fillStyle = 'rgba(240, 249, 255, 0.6)';
-      ctx.fillRect(px + 3 * S + waveShift, py + 5 * S, 4 * S, S);
-      ctx.fillRect(px + 9 * S - waveShift, py + 11 * S, 4 * S, S);
+      const waveShift = Math.sin(worldAnim.tick * 0.05 + x * 0.9 + y * 0.6) * 3.5;
+
+      // 부드러운 수면 윤슬 물결
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.beginPath(); ctx.roundRect(px + 8 + waveShift, py + 13, 13, 2.5, 1.5); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(px + 22 - waveShift, py + 29, 12, 2.5, 1.5); ctx.fill();
 
       const topLand = y > 0 && WORLD_MAP[y - 1][x] !== 4 && WORLD_MAP[y - 1][x] !== 12;
       const botLand = y < MAP_H - 1 && WORLD_MAP[y + 1][x] !== 4;
@@ -2998,220 +3054,368 @@
       const rightLand = x < MAP_W - 1 && WORLD_MAP[y][x + 1] !== 4 && WORLD_MAP[y][x + 1] !== 12;
 
       if (topLand) {
-        ctx.fillStyle = '#9c6a3e'; ctx.fillRect(px, py, TILE, 4 * S);
-        ctx.fillStyle = '#c9905b';
-        for (let i = 0; i < 16; i += 4) ctx.fillRect(px + i * S, py, 3 * S, 3 * S);
-        ctx.fillStyle = '#5c3b1e'; ctx.fillRect(px, py + 4 * S, TILE, S);
+        ctx.fillStyle = '#9c6a3e'; ctx.fillRect(px, py, TILE, 10);
+        for (let bx = 1; bx < TILE; bx += 11) {
+          ctx.fillStyle = '#cfa06e';
+          ctx.beginPath(); ctx.roundRect(px + bx, py + 1, 9.5, 7, 3); ctx.fill();
+        }
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.fillRect(px, py + 10, TILE, 2);
       }
       if (botLand) {
-        ctx.fillStyle = '#5c3b1e'; ctx.fillRect(px, py + 13 * S, TILE, S);
-        ctx.fillStyle = '#bd834f'; ctx.fillRect(px, py + 14 * S, TILE, 2 * S);
+        ctx.fillStyle = '#bd8550';
+        ctx.beginPath(); ctx.roundRect(px, py + TILE - 7, TILE, 7, [4, 4, 0, 0]); ctx.fill();
       }
       if (leftLand) {
-        ctx.fillStyle = '#9c6a3e'; ctx.fillRect(px, py, 3 * S, TILE);
-        ctx.fillStyle = '#c9905b';
-        for (let i = 0; i < 16; i += 4) ctx.fillRect(px, py + i * S, 2 * S, 3 * S);
-        ctx.fillStyle = '#5c3b1e'; ctx.fillRect(px + 3 * S, py, S, TILE);
+        ctx.fillStyle = '#9c6a3e'; ctx.fillRect(px, py, 8, TILE);
+        for (let by = 1; by < TILE; by += 11) {
+          ctx.fillStyle = '#cfa06e';
+          ctx.beginPath(); ctx.roundRect(px + 1, py + by, 6, 9, 2.5); ctx.fill();
+        }
       }
       if (rightLand) {
-        ctx.fillStyle = '#5c3b1e'; ctx.fillRect(px + 12 * S, py, S, TILE);
-        ctx.fillStyle = '#9c6a3e'; ctx.fillRect(px + 13 * S, py, 3 * S, TILE);
-        ctx.fillStyle = '#c9905b';
-        for (let i = 0; i < 16; i += 4) ctx.fillRect(px + 14 * S, py + i * S, 2 * S, 3 * S);
+        ctx.fillStyle = '#9c6a3e'; ctx.fillRect(px + TILE - 8, py, 8, TILE);
+        for (let by = 1; by < TILE; by += 11) {
+          ctx.fillStyle = '#cfa06e';
+          ctx.beginPath(); ctx.roundRect(px + TILE - 7, py + by, 6, 9, 2.5); ctx.fill();
+        }
       }
     }
 
-    const LOG_BOLLARD_SPRITE = bakePixelCanvas(16, 16, (g) => {
-      // image_1e730b.png 상단의 세로형 통나무 말뚝 2개 (16x16 픽셀)
-      [1, 9].forEach(ox => {
-        g.fillStyle = 'rgba(63, 53, 44, 0.25)';
-        g.fillRect(ox, 14, 6, 2);
-        g.fillStyle = '#5c3b1e';
-        g.fillRect(ox, 3, 6, 12);
-        g.fillStyle = '#d49659';
-        g.fillRect(ox + 1, 4, 4, 10);
-        g.fillStyle = '#b3753d';
-        g.fillRect(ox + 4, 5, 1, 9);
-        g.fillStyle = '#f5d5a8';
-        g.fillRect(ox + 1, 3, 4, 2);
-        g.fillStyle = '#9c6230';
-        g.fillRect(ox + 2, 4, 2, 1);
-      });
-    });
-
     function drawLogBollardFence(ctx, x, y) {
-      ctx.drawImage(LOG_BOLLARD_SPRITE, x * TILE, y * TILE, TILE, TILE);
+      // 하트골드 스타일 서로 부드럽게 연결되는 둥근 통나무 울타리
+      const px = x * TILE, py = y * TILE;
+      const hasLeft = x > 0 && WORLD_MAP[y][x - 1] === 11;
+      const hasRight = x < MAP_W - 1 && WORLD_MAP[y][x + 1] === 11;
+
+      ctx.save();
+      // 가로 연결 통나무 레일
+      const railLeft = hasLeft ? px - 4 : px + 8;
+      const railRight = hasRight ? px + TILE + 4 : px + TILE - 8;
+      if (railRight > railLeft) {
+        [17, 27].forEach(ry => {
+          ctx.fillStyle = '#5c3b1e';
+          ctx.beginPath(); ctx.roundRect(railLeft, py + ry - 1, railRight - railLeft, 6, 3); ctx.fill();
+          ctx.fillStyle = '#d49a60';
+          ctx.beginPath(); ctx.roundRect(railLeft, py + ry, railRight - railLeft, 4, 2); ctx.fill();
+          ctx.fillStyle = '#f2cfa5';
+          ctx.fillRect(railLeft + 2, py + ry + 0.5, Math.max(0, railRight - railLeft - 4), 1.2);
+        });
+      }
+
+      // 둥근 세로 통나무 기둥 2개
+      [6, 26].forEach(ox => {
+        const lx = px + ox, ly = py + 9;
+        ctx.fillStyle = 'rgba(63, 53, 44, 0.24)';
+        ctx.beginPath(); ctx.ellipse(lx + 6, ly + 29, 7, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+
+        const pGrad = ctx.createLinearGradient(lx, ly, lx + 12, ly);
+        pGrad.addColorStop(0, '#e0a970');
+        pGrad.addColorStop(0.6, '#c28349');
+        pGrad.addColorStop(1, '#8c5628');
+        ctx.fillStyle = '#4a2e16';
+        ctx.beginPath(); ctx.roundRect(lx - 1, ly - 1, 14, 30, 5); ctx.fill();
+        ctx.fillStyle = pGrad;
+        ctx.beginPath(); ctx.roundRect(lx, ly, 12, 28, 4.5); ctx.fill();
+
+        // 상단 둥근 나무 나이테 단면
+        ctx.fillStyle = '#f7dec0';
+        ctx.beginPath(); ctx.ellipse(lx + 6, ly + 3.5, 5.5, 3, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#b87a44'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.ellipse(lx + 6, ly + 3.5, 2.8, 1.5, 0, 0, Math.PI * 2); ctx.stroke();
+      });
+      ctx.restore();
     }
 
     const BUILDING_CACHE = {};
-    function getGabledBuildingSprite(cacheKey, bw, bh, cfg) {
+    function getHGSSBuildingSprite(cacheKey, bw, bh, cfg) {
       if (BUILDING_CACHE[cacheKey]) return BUILDING_CACHE[cacheKey];
-      const pw = bw * 16, ph = bh * 16;
-      const c = bakePixelCanvas(pw, ph, (g) => {
+      const S = 2;
+      const w = bw * TILE * S, h = bh * TILE * S;
+      const c = bakeSmoothCanvas(w, h, (g) => {
         const outline = '#4a3828';
-        const apexX = Math.floor(pw / 2);
-        const eaveY = 23;
+        const apexX = w / 2;
+        const eaveY = h * 0.48;
+        const wallLeft = 14, wallRight = w - 14, wallW = wallRight - wallLeft;
+        const wallBottom = h - 6;
 
-        // 1) 1층 벽면 (따뜻한 크림/스톤 사이딩)
-        g.fillStyle = outline;
-        g.fillRect(4, eaveY - 2, pw - 8, ph - eaveY + 1);
-        g.fillStyle = cfg.wallMain;
-        g.fillRect(5, eaveY - 1, pw - 10, ph - eaveY - 1);
-        g.fillStyle = cfg.wallShade;
-        for (let sy = eaveY + 3; sy < ph - 4; sy += 4) {
-          g.fillRect(5, sy, pw - 10, 1);
-        }
-        // 하단 석재 주춧돌
-        g.fillStyle = '#8c8278';
-        g.fillRect(5, ph - 4, pw - 10, 2);
-
-        // 2) 삼각형 박공 벽면 (2층 다락 창문 영역)
-        for (let y = 5; y < eaveY; y++) {
-          const halfW = Math.floor(((y - 3) / (eaveY - 3)) * (pw / 2 - 6));
-          g.fillStyle = cfg.wallMain;
-          g.fillRect(apexX - halfW, y, halfW * 2, 1);
-        }
-
-        // 3) 지붕 처마 & 수직 기와 골(Ribbed Pitched Roof — image_1e730b.png 스타일)
-        // 좌우 처마 밑판
-        g.fillStyle = outline;
-        g.fillRect(2, 11, pw - 4, eaveY - 9);
-        g.fillStyle = cfg.roofDark;
-        g.fillRect(3, 12, pw - 6, eaveY - 11);
-        g.fillStyle = cfg.roofMain;
-        for (let rx = 4; rx < pw - 5; rx += 3) {
-          g.fillRect(rx, 12, 2, eaveY - 12);
-        }
-
-        // 중앙 삼각형 박공 지붕 지그재그 픽셀 테두리
-        for (let y = 2; y <= eaveY + 2; y++) {
-          const span = Math.floor(((y - 2) / (eaveY - 2)) * (pw / 2 - 4));
-          // 외곽선
+        // 1) 벽돌 굴뚝 (bw >= 3일 때 우측 지붕 위)
+        if (bw >= 3) {
+          const chX = w - 44, chY = 12;
           g.fillStyle = outline;
-          g.fillRect(apexX - span - 2, y, 2, 1);
-          g.fillRect(apexX + span, y, 2, 1);
-          // 박공 지붕 두께
-          if (y < eaveY) {
-            g.fillStyle = cfg.roofHi;
-            g.fillRect(apexX - span, y, 2, 1);
-            g.fillStyle = cfg.roofMain;
-            g.fillRect(apexX + span - 2, y, 2, 1);
-          }
-        }
-        // 중앙 삼각 지붕 내부 채우기
-        for (let y = 5; y < eaveY; y++) {
-          const innerSpan = Math.max(0, Math.floor(((y - 5) / (eaveY - 4)) * (pw / 2 - 8)));
-          g.fillStyle = cfg.roofMain;
-          g.fillRect(apexX - innerSpan, y, innerSpan * 2, 1);
-          if (innerSpan > 2) {
-            g.fillStyle = cfg.roofHi;
-            g.fillRect(apexX - innerSpan + 1, y, Math.max(1, innerSpan - 2), 1);
-          }
+          g.beginPath(); g.roundRect(chX - 2, chY - 2, 22, 42, 4); g.fill();
+          g.fillStyle = '#b85d43';
+          g.beginPath(); g.roundRect(chX, chY, 18, 38, 3); g.fill();
+          g.fillStyle = '#d97b5f';
+          g.fillRect(chX + 2, chY + 2, 6, 34);
+          g.fillStyle = '#78716c';
+          g.beginPath(); g.roundRect(chX - 3, chY - 3, 24, 8, 3); g.fill();
         }
 
-        // 4) 2층 다락 유리창 (image_1e730b.png처럼 박공 안쪽 창문 2개)
-        const upperWinY = 15;
-        [apexX - 9, apexX + 2].forEach(wx => {
-          g.fillStyle = '#5c4d42'; g.fillRect(wx, upperWinY, 7, 5);
-          g.fillStyle = '#9bb8d9'; g.fillRect(wx + 1, upperWinY + 1, 5, 3);
-          g.fillStyle = '#d8e8f8'; g.fillRect(wx + 1, upperWinY + 1, 2, 1);
+        // 2) 1층 & 2층 부드러운 크림 벽면 + 목재 기둥 프레임
+        g.fillStyle = outline;
+        g.beginPath(); g.roundRect(wallLeft - 3, eaveY - 4, wallW + 6, wallBottom - eaveY + 4, [0, 0, 10, 10]); g.fill();
+
+        const wallGrad = g.createLinearGradient(0, eaveY, 0, wallBottom);
+        wallGrad.addColorStop(0, cfg.wallMain);
+        wallGrad.addColorStop(1, cfg.wallShade);
+        g.fillStyle = wallGrad;
+        g.beginPath(); g.roundRect(wallLeft, eaveY - 2, wallW, wallBottom - eaveY, [0, 0, 8, 8]); g.fill();
+
+        // 수평 목재 사이딩 결
+        g.strokeStyle = 'rgba(120, 95, 70, 0.16)';
+        g.lineWidth = 2;
+        for (let sy = eaveY + 12; sy < wallBottom - 14; sy += 12) {
+          g.beginPath(); g.moveTo(wallLeft + 4, sy); g.lineTo(wallRight - 4, sy); g.stroke();
+        }
+
+        // 좌우 원목 코너 기둥 & 하단 석재 주춧돌
+        g.fillStyle = '#8c6239';
+        g.fillRect(wallLeft, eaveY - 2, 8, wallBottom - eaveY - 8);
+        g.fillRect(wallRight - 8, eaveY - 2, 8, wallBottom - eaveY - 8);
+        g.fillStyle = '#94a3b8';
+        g.beginPath(); g.roundRect(wallLeft, wallBottom - 12, wallW, 10, [0, 0, 7, 7]); g.fill();
+
+        // 3) 부드러운 곡선형 2.5D 지붕 & 중앙 박공 지붕
+        const roofGrad = g.createLinearGradient(0, 10, 0, eaveY + 6);
+        roofGrad.addColorStop(0, cfg.roofHi);
+        roofGrad.addColorStop(0.55, cfg.roofMain);
+        roofGrad.addColorStop(1, cfg.roofDark);
+
+        g.fillStyle = outline;
+        g.beginPath();
+        g.moveTo(22, 16);
+        g.lineTo(w - 22, 16);
+        g.quadraticCurveTo(w - 6, eaveY - 6, w - 4, eaveY + 4);
+        g.lineTo(4, eaveY + 4);
+        g.quadraticCurveTo(6, eaveY - 6, 22, 16);
+        g.closePath();
+        g.fill();
+
+        g.fillStyle = roofGrad;
+        g.beginPath();
+        g.moveTo(25, 19);
+        g.lineTo(w - 25, 19);
+        g.quadraticCurveTo(w - 9, eaveY - 6, w - 7, eaveY + 1);
+        g.lineTo(7, eaveY + 1);
+        g.quadraticCurveTo(9, eaveY - 6, 25, 19);
+        g.closePath();
+        g.fill();
+
+        // 기와 물결 라인
+        g.strokeStyle = 'rgba(45, 30, 20, 0.2)';
+        g.lineWidth = 2;
+        for (let ry = 32; ry < eaveY - 4; ry += 13) {
+          g.beginPath(); g.moveTo(18, ry); g.lineTo(w - 18, ry); g.stroke();
+        }
+        for (let rx = 30; rx < w - 24; rx += 18) {
+          g.beginPath(); g.moveTo(rx, 20); g.lineTo(rx - 4, eaveY); g.stroke();
+        }
+
+        // 중앙 삼각 박공(Gable) & 다락 창문
+        const gableHalfW = Math.min(w * 0.34, 76);
+        g.fillStyle = outline;
+        g.beginPath();
+        g.moveTo(apexX, 6);
+        g.lineTo(apexX + gableHalfW + 6, eaveY + 6);
+        g.lineTo(apexX - gableHalfW - 6, eaveY + 6);
+        g.closePath();
+        g.fill();
+
+        g.fillStyle = cfg.wallMain;
+        g.beginPath();
+        g.moveTo(apexX, 16);
+        g.lineTo(apexX + gableHalfW - 4, eaveY + 4);
+        g.lineTo(apexX - gableHalfW + 4, eaveY + 4);
+        g.closePath();
+        g.fill();
+
+        // 박공 처마 두께
+        g.strokeStyle = cfg.roofHi;
+        g.lineWidth = 6;
+        g.lineCap = 'round';
+        g.beginPath();
+        g.moveTo(apexX - gableHalfW - 2, eaveY + 3);
+        g.lineTo(apexX, 10);
+        g.lineTo(apexX + gableHalfW + 2, eaveY + 3);
+        g.stroke();
+
+        // 2층 다락 아치형 창문
+        g.fillStyle = '#4a3828';
+        g.beginPath(); g.roundRect(apexX - 18, 34, 36, 24, [12, 12, 4, 4]); g.fill();
+        g.fillStyle = '#93c5fd';
+        g.beginPath(); g.roundRect(apexX - 15, 37, 30, 18, [10, 10, 2, 2]); g.fill();
+        g.fillStyle = '#e0f2fe';
+        g.beginPath(); g.arc(apexX - 5, 44, 5, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = '#f8fafc'; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(apexX, 37); g.lineTo(apexX, 55); g.stroke();
+
+        // 4) 1층 둥근 창문 + 줄무늬 차양 + 알록달록 꽃화분
+        const winPositions = bw >= 5 ? [42, w - 88] : [w - 64];
+        winPositions.forEach(wx => {
+          const wy = eaveY + 18;
+          g.fillStyle = outline;
+          g.beginPath(); g.roundRect(wx - 2, wy - 2, 44, 36, [12, 12, 4, 4]); g.fill();
+          g.fillStyle = '#7dd3fc';
+          g.beginPath(); g.roundRect(wx, wy, 40, 32, [10, 10, 2, 2]); g.fill();
+          g.fillStyle = '#e0f2fe';
+          g.beginPath(); g.roundRect(wx + 4, wy + 4, 12, 16, 4); g.fill();
+          // 창살
+          g.strokeStyle = '#f8fafc'; g.lineWidth = 2.5;
+          g.beginPath(); g.moveTo(wx + 20, wy); g.lineTo(wx + 20, wy + 32); g.stroke();
+
+          // 줄무늬 차양
+          g.fillStyle = cfg.roofMain;
+          g.beginPath(); g.roundRect(wx - 4, wy - 4, 48, 10, 5); g.fill();
+          g.fillStyle = '#ffffff';
+          [wx + 4, wx + 18, wx + 32].forEach(sx => g.fillRect(sx, wy - 3, 6, 8));
+
+          // 창 아래 꽃화분 & 꽃송이
+          g.fillStyle = '#9c5a32';
+          g.beginPath(); g.roundRect(wx - 2, wy + 32, 44, 10, 4); g.fill();
+          ['#fb7185', '#facc15', '#38bdf8', '#f472b6'].forEach((fc, fi) => {
+            g.fillStyle = '#4ade80';
+            g.beginPath(); g.arc(wx + 6 + fi * 9, wy + 31, 4.5, 0, Math.PI * 2); g.fill();
+            g.fillStyle = fc;
+            g.beginPath(); g.arc(wx + 6 + fi * 9, wy + 29, 3.8, 0, Math.PI * 2); g.fill();
+          });
         });
 
-        // 5) 1층 2연창 & 우측 배수 파이프 (image_1e730b.png 디테일!)
-        const rightWinX = pw - 19;
-        g.fillStyle = '#5c4d42'; g.fillRect(rightWinX, ph - 12, 11, 7);
-        g.fillStyle = '#8aa8cc'; g.fillRect(rightWinX + 1, ph - 11, 4, 5);
-        g.fillStyle = '#8aa8cc'; g.fillRect(rightWinX + 6, ph - 11, 4, 5);
-        g.fillStyle = '#d8e8f8'; g.fillRect(rightWinX + 1, ph - 11, 2, 2);
-
-        // 우측 세로 물받이 파이프
-        g.fillStyle = '#5c4d42';
-        g.fillRect(pw - 7, eaveY - 1, 2, ph - eaveY - 1);
-        g.fillRect(pw - 6, ph - 4, 3, 2);
-
-        // 6) 출입문 (자동문 위치에 맞춰 배치)
-        const doorPxX = cfg.doorX !== undefined ? (cfg.doorX - cfg.bx) * 16 + 3 : 8;
-        g.fillStyle = outline; g.fillRect(doorPxX, ph - 13, 10, 11);
-        g.fillStyle = cfg.doorColor || '#e87954'; g.fillRect(doorPxX + 1, ph - 12, 8, 10);
-        g.fillStyle = '#bae6fd'; g.fillRect(doorPxX + 2, ph - 11, 6, 3);
-        g.fillStyle = '#fef3c7'; g.fillRect(doorPxX + 2, ph - 7, 1, 2);
+        // 5) 출입문 (자동문 위치에 맞춰 아치형 유리문 배치)
+        const doorCenterX = cfg.doorX !== undefined ? ((cfg.doorX - cfg.bx + 0.5) * TILE * S) : 44;
+        const doorW = 46, doorH = 56;
+        const doorLeft = doorCenterX - doorW / 2;
+        const doorTop = wallBottom - doorH - 2;
+        g.fillStyle = outline;
+        g.beginPath(); g.roundRect(doorLeft - 3, doorTop - 3, doorW + 6, doorH + 4, [14, 14, 2, 2]); g.fill();
+        g.fillStyle = cfg.doorColor || '#e07a5f';
+        g.beginPath(); g.roundRect(doorLeft, doorTop, doorW, doorH, [12, 12, 0, 0]); g.fill();
+        g.fillStyle = '#bae6fd';
+        g.beginPath(); g.roundRect(doorLeft + 6, doorTop + 7, doorW - 12, 24, [8, 8, 2, 2]); g.fill();
+        g.fillStyle = '#e0f2fe';
+        g.fillRect(doorLeft + 10, doorTop + 10, 8, 16);
       });
+
       BUILDING_CACHE[cacheKey] = c;
       return c;
     }
 
     function drawBuildingStructure(ctx, bx, by, bw, bh, cfg) {
       const px = bx * TILE, py = by * TILE, w = bw * TILE, h = bh * TILE;
-      // 부드러운 지면 그림자
-      ctx.fillStyle = 'rgba(63, 53, 44, 0.22)';
-      ctx.beginPath(); ctx.roundRect(px + 6, py + 16, w - 10, h - 12, 8); ctx.fill();
 
-      const sprite = getGabledBuildingSprite(`v13_${cfg.label}`, bw, bh, { ...cfg, bx });
+      // 부드러운 지면 접촉 그림자
+      ctx.fillStyle = 'rgba(63, 53, 44, 0.22)';
+      ctx.beginPath(); ctx.roundRect(px + 6, py + 18, w - 10, h - 12, 12); ctx.fill();
+
+      const sprite = getHGSSBuildingSprite(`v14_hgss_${cfg.label}`, bw, bh, { ...cfg, bx });
       ctx.drawImage(sprite, px, py, w, h);
 
-      // 문 앞에 다가가면 따뜻한 실내 불빛이 새어 나오는 슬라이딩 오픈 연출
-      const doorCenterX = cfg.doorX !== undefined ? (cfg.doorX + 0.5) * TILE : px + 14;
-      const dist = Math.hypot(worldAnim.vx - (cfg.doorX ?? bx), worldAnim.vy - (by + bh - 0.3));
-      if (dist < 1.5) {
-        const alpha = Math.min(0.85, (1.5 - dist) * 0.85);
-        ctx.fillStyle = `rgba(254, 243, 199, ${alpha})`;
-        ctx.fillRect(doorCenterX - 11, py + h - 33, 22, 27);
+      // 굴뚝에서 피어오르는 부드러운 연기 방울
+      if (bw >= 3) {
+        const chPx = px + w - 18, chPy = py + 5;
+        for (let i = 0; i < 3; i++) {
+          const cycle = ((worldAnim.tick * 0.015) + i * 0.33) % 1;
+          const sy = chPy - cycle * 22;
+          const sx = chPx + Math.sin(cycle * 5 + i) * 4;
+          const sr = 2.5 + cycle * 4.5;
+          ctx.fillStyle = `rgba(255, 255, 255, ${(1 - cycle) * 0.55})`;
+          ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+        }
       }
 
-      // 건물 간판 (부드러운 파스텔 명판)
-      const signW = Math.min(w - 8, Math.max(66, cfg.label.length * 8.5 + 14));
+      // 문 앞에 다가가면 슬라이딩 유리문이 열리며 따뜻한 실내 빛이 새어 나오는 연출
+      const doorCenterX = cfg.doorX !== undefined ? (cfg.doorX + 0.5) * TILE : px + 22;
+      const dist = Math.hypot(worldAnim.vx - (cfg.doorX ?? bx), worldAnim.vy - (by + bh - 0.3));
+      if (dist < 1.6) {
+        const ratio = Math.min(1, (1.6 - dist) / 1.1);
+        ctx.fillStyle = `rgba(254, 243, 199, ${0.88 * ratio})`;
+        ctx.beginPath();
+        ctx.roundRect(doorCenterX - 10 * ratio, py + h - 30, 20 * ratio, 26, [6, 6, 0, 0]);
+        ctx.fill();
+      }
+
+      // 깔끔한 파스텔 명판 간판
+      const signW = Math.min(w - 6, Math.max(68, cfg.label.length * 8.5 + 14));
       const signX = px + (w - signW) / 2;
-      ctx.fillStyle = 'rgba(38, 43, 56, 0.88)';
-      ctx.beginPath(); ctx.roundRect(signX, py + h - 14, signW, 15, 4); ctx.fill();
-      ctx.strokeStyle = cfg.signBorder; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.fillStyle = 'rgba(30, 41, 59, 0.88)';
+      ctx.beginPath(); ctx.roundRect(signX, py + h - 13, signW, 15, 6); ctx.fill();
+      ctx.strokeStyle = cfg.signBorder; ctx.lineWidth = 1.3; ctx.stroke();
       ctx.fillStyle = cfg.signText;
       ctx.font = 'bold 9.5px "Noto Sans KR"';
       ctx.textAlign = 'center';
-      ctx.fillText(cfg.label, px + w / 2, py + h - 3.5);
+      ctx.fillText(cfg.label, px + w / 2, py + h - 2.5);
       ctx.textAlign = 'left';
     }
 
     function drawDockFerry(ctx) {
       const sx = 8.3 * TILE, sy = 22.1 * TILE;
-      const bob = Math.round(Math.sin(worldAnim.tick * 0.06) * 2);
+      const bob = Math.sin(worldAnim.tick * 0.06) * 2.2;
       ctx.save();
       ctx.translate(sx, sy + bob);
-      ctx.fillStyle = 'rgba(63, 53, 44, 0.25)';
+      ctx.fillStyle = 'rgba(63, 53, 44, 0.24)';
       ctx.beginPath(); ctx.ellipse(54, 62, 52, 13, 0, 0, Math.PI * 2); ctx.fill();
+
       ctx.fillStyle = '#3b5998';
-      ctx.beginPath(); ctx.moveTo(4, 38); ctx.lineTo(104, 38); ctx.lineTo(92, 58); ctx.lineTo(14, 58); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#e06c65'; ctx.fillRect(8, 34, 92, 5);
+      ctx.beginPath();
+      ctx.moveTo(4, 38); ctx.lineTo(104, 38);
+      ctx.quadraticCurveTo(100, 56, 90, 58);
+      ctx.lineTo(16, 58);
+      ctx.quadraticCurveTo(6, 56, 4, 38);
+      ctx.closePath(); ctx.fill();
+
+      ctx.fillStyle = '#e06c65';
+      ctx.beginPath(); ctx.roundRect(7, 33, 94, 6, 3); ctx.fill();
+
       ctx.fillStyle = '#f8f5f0';
-      ctx.beginPath(); ctx.roundRect(16, 14, 72, 20, 6); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(16, 14, 72, 20, 8); ctx.fill();
+
       ctx.fillStyle = '#7ec4cf';
-      [24, 40, 56, 72].forEach(wx => ctx.fillRect(wx, 19, 10, 8));
-      ctx.fillStyle = '#f2c94c'; ctx.fillRect(46, 4, 12, 10);
+      [28, 44, 60, 76].forEach(wx => {
+        ctx.beginPath(); ctx.arc(wx, 24, 4.5, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.fillStyle = '#f2c94c';
+      ctx.beginPath(); ctx.roundRect(46, 4, 12, 11, 3); ctx.fill();
       ctx.restore();
     }
 
     const TREE_CACHE = {};
-    function getPixelTreeSprite(regionId, th) {
+    function getSmoothTreeSprite(regionId, th) {
       if (TREE_CACHE[regionId]) return TREE_CACHE[regionId];
-      const c = bakePixelCanvas(16, 16, (g) => {
+      const S = 2;
+      const sz = TILE * S;
+      const c = bakeSmoothCanvas(sz, sz, (g) => {
         const out = '#3f4a28';
-        // 기둥
-        g.fillStyle = '#5c3b1e'; g.fillRect(6, 11, 4, 4);
-        g.fillStyle = '#b3753d'; g.fillRect(7, 11, 2, 4);
-        // 수관 외곽선
+        // 부드러운 곡선 나무 기둥
+        g.fillStyle = '#4a2e16';
+        g.beginPath(); g.roundRect(33, 52, 22, 30, 6); g.fill();
+        const tGrad = g.createLinearGradient(35, 52, 53, 52);
+        tGrad.addColorStop(0, '#c88b55');
+        tGrad.addColorStop(1, '#7c4a21');
+        g.fillStyle = tGrad;
+        g.beginPath(); g.roundRect(35, 52, 18, 28, 5); g.fill();
+
+        // 몽글몽글한 4단 수관 외곽선
         g.fillStyle = out;
-        g.fillRect(4, 1, 8, 11);
-        g.fillRect(2, 3, 12, 8);
-        g.fillRect(1, 5, 14, 4);
-        // 수관 그늘 & 메인 & 하이라이트
+        g.beginPath(); g.arc(44, 36, 34, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(24, 44, 21, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(64, 44, 21, 0, Math.PI * 2); g.fill();
+
+        // 수관 그림자층
         g.fillStyle = th.tree1;
-        g.fillRect(4, 2, 8, 9);
-        g.fillRect(2, 4, 12, 6);
+        g.beginPath(); g.arc(44, 37, 31, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(25, 44, 18.5, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(63, 44, 18.5, 0, Math.PI * 2); g.fill();
+
+        // 수관 메인층
         g.fillStyle = th.tree2;
-        g.fillRect(4, 2, 8, 7);
-        g.fillRect(3, 4, 10, 4);
+        g.beginPath(); g.arc(44, 31, 27, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(27, 39, 15, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(61, 39, 15, 0, Math.PI * 2); g.fill();
+
+        // 햇살 하이라이트 왕관
         g.fillStyle = th.treeHi;
-        g.fillRect(5, 2, 5, 3);
-        g.fillRect(4, 4, 3, 2);
+        g.beginPath(); g.arc(38, 22, 15, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(52, 25, 10, 0, Math.PI * 2); g.fill();
       });
       TREE_CACHE[regionId] = c;
       return c;
@@ -3219,159 +3423,220 @@
 
     function drawTree25D(ctx, x, y, th) {
       const px = x * TILE, py = y * TILE;
-      ctx.fillStyle = 'rgba(63, 53, 44, 0.22)';
-      ctx.beginPath(); ctx.ellipse(px + 22, py + 41, 16, 5.5, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.drawImage(getPixelTreeSprite(getCurrentRegion().id, th), px, py, TILE, TILE);
+      ctx.fillStyle = 'rgba(63, 53, 44, 0.24)';
+      ctx.beginPath(); ctx.ellipse(px + 22, py + 41, 17, 6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.drawImage(getSmoothTreeSprite(getCurrentRegion().id, th), px, py, TILE, TILE);
     }
-
-    const SIGN_PIXEL_SPRITE = bakePixelCanvas(16, 16, (g) => {
-      // image_1e730b.png 우측 상단의 따뜻한 나무 안내 표지판 (16x16 픽셀)
-      g.fillStyle = '#5c3b1e'; g.fillRect(7, 10, 2, 5);
-      g.fillStyle = '#8c5a32'; g.fillRect(3, 3, 10, 8);
-      g.fillStyle = '#d49659'; g.fillRect(4, 4, 8, 6);
-      g.fillStyle = '#f2cfa5'; g.fillRect(4, 4, 8, 2);
-      g.fillStyle = '#8c5a32'; g.fillRect(5, 7, 6, 1); g.fillRect(5, 9, 4, 1);
-    });
 
     function drawWorldProp(ctx, p) {
       const px = p.x * TILE, py = p.y * TILE;
       if (p.type === 'lamp') {
         ctx.fillStyle = 'rgba(63, 53, 44, 0.22)';
         ctx.beginPath(); ctx.ellipse(px + 22, py + 40, 8, 3.5, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#52525b'; ctx.fillRect(px + 20, py + 12, 4, 28);
-        ctx.fillStyle = '#3f3f46'; ctx.fillRect(px + 15, py + 6, 14, 8);
-        ctx.fillStyle = '#fef3c7'; ctx.fillRect(px + 17, py + 8, 10, 5);
+        ctx.fillStyle = '#3f3f46';
+        ctx.beginPath(); ctx.roundRect(px + 18, py + 34, 8, 6, 3); ctx.fill();
+        ctx.fillRect(px + 20.5, py + 13, 3, 22);
+        ctx.fillStyle = '#27272a';
+        ctx.beginPath(); ctx.roundRect(px + 15, py + 5, 14, 9, 4); ctx.fill();
+        ctx.fillStyle = '#fef3c7';
+        ctx.beginPath(); ctx.roundRect(px + 17, py + 7, 10, 5.5, 2.5); ctx.fill();
       } else if (p.type === 'sign') {
         ctx.fillStyle = 'rgba(63, 53, 44, 0.2)';
         ctx.beginPath(); ctx.ellipse(px + 22, py + 41, 9, 3.5, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.drawImage(SIGN_PIXEL_SPRITE, px, py, TILE, TILE);
+        ctx.fillStyle = '#5c3b1e';
+        ctx.beginPath(); ctx.roundRect(px + 19.5, py + 24, 5, 16, 2); ctx.fill();
+        ctx.fillStyle = '#6e472b';
+        ctx.beginPath(); ctx.roundRect(px + 8, py + 9, 28, 19, 5); ctx.fill();
+        ctx.fillStyle = '#dfa86e';
+        ctx.beginPath(); ctx.roundRect(px + 10, py + 11, 24, 15, 4); ctx.fill();
+        ctx.fillStyle = '#8c5a32';
+        ctx.beginPath(); ctx.roundRect(px + 13, py + 15, 18, 2, 1); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(px + 13, py + 20, 12, 2, 1); ctx.fill();
       } else if (p.type === 'bench') {
-        ctx.fillStyle = 'rgba(63, 53, 44, 0.2)';
+        ctx.fillStyle = 'rgba(63, 53, 44, 0.22)';
         ctx.beginPath(); ctx.ellipse(px + 22, py + 39, 17, 4.5, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#7c4a21'; ctx.fillRect(px + 6, py + 20, 32, 12);
-        ctx.fillStyle = '#c4834b'; ctx.fillRect(px + 6, py + 23, 32, 5);
+        ctx.fillStyle = '#5c3b1e';
+        ctx.beginPath(); ctx.roundRect(px + 5, py + 19, 34, 14, 5); ctx.fill();
+        ctx.fillStyle = '#d49659';
+        ctx.beginPath(); ctx.roundRect(px + 7, py + 21, 30, 4.5, 2); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(px + 7, py + 27, 30, 4.5, 2); ctx.fill();
       }
     }
 
     const TRAINER_SPRITE_CACHE = {};
-    function getChibiPixelSprite(cls, dir, frame, badgeColor = '#38bdf8') {
+    function getHGSSChibiSprite(cls, dir, frame, badgeColor = '#38bdf8') {
       const fIdx = frame % 2;
-      const key = `v13_${cls}_${dir}_${fIdx}_${badgeColor}`;
+      const key = `v14_hgss_${cls}_${dir}_${fIdx}_${badgeColor}`;
       if (TRAINER_SPRITE_CACHE[key]) return TRAINER_SPRITE_CACHE[key];
 
       const outfits = {
-        boy:         { hat:'#d9534f', visor:'#a93734', hair:'#3b2b20', top:'#f7f3eb', stripe:'#d9534f', pants:'#475569', skin:'#fbd3a8' },
-        girl:        { hat:'#f7f3eb', visor:'#e06c75', hair:'#7c4a21', top:'#e87a90', stripe:'#ffffff', pants:'#c94f6d', skin:'#fbd3a8' },
-        nurse:       { hat:'#fce7f3', visor:'#e879a9', hair:'#e879a9', top:'#fbcfe8', stripe:'#ffffff', pants:'#f472b6', skin:'#fbd3a8' },
-        clerk:       { hat:'#4a89dc', visor:'#3162a8', hair:'#2c3545', top:'#5dade2', stripe:'#ffffff', pants:'#2c3545', skin:'#fbd3a8' },
-        oak:         { hat:null, visor:null, hair:'#cbd5e1', top:'#f7f3eb', stripe:'#a94442', pants:'#7c5332', skin:'#fbd3a8' },
-        captain:     { hat:'#f7f3eb', visor:'#2c3545', hair:'#5c687a', top:'#2c4c8c', stripe:'#f2c94c', pants:'#f7f3eb', skin:'#fbd3a8' },
-        champion:    { hat:'#2c3545', visor:'#f2c94c', hair:'#1e2430', top:'#475569', stripe:'#d9534f', pants:'#1e2430', skin:'#fbd3a8' },
-        rival:       { hat:null, visor:null, hair:'#b86228', top:'#d96b27', stripe:'#f2c94c', pants:'#2c3545', skin:'#fbd3a8' },
-        rocket:      { hat:'#2c3545', visor:'#d9534f', hair:'#1e2430', top:'#2c3545', stripe:'#d9534f', pants:'#1e2430', skin:'#fbd3a8' },
-        rocket_exec: { hat:null, visor:null, hair:'#c93b3b', top:'#2c3545', stripe:'#d9534f', pants:'#1e2430', skin:'#fbd3a8' },
-        rocket_boss: { hat:null, visor:null, hair:'#2c3545', top:'#d96b27', stripe:'#2c3545', pants:'#1e2430', skin:'#fbd3a8' },
-        galactic:    { hat:'#48b8d0', visor:'#2c3545', hair:'#5dade2', top:'#5c687a', stripe:'#f2c94c', pants:'#2c3545', skin:'#fbd3a8' },
-        galactic_exec:{ hat:null, visor:null, hair:'#d9534f', top:'#5c687a', stripe:'#f2c94c', pants:'#2c3545', skin:'#fbd3a8' },
-        galactic_boss:{ hat:null, visor:null, hair:'#3178b5', top:'#2c3545', stripe:'#5dade2', pants:'#1e2430', skin:'#fbd3a8' },
-        plasma:      { hat:'#e2e8f0', visor:'#3178b5', hair:'#64748b', top:'#f7f3eb', stripe:'#3178b5', pants:'#475569', skin:'#fbd3a8' },
-        plasma_exec: { hat:null, visor:null, hair:'#82b346', top:'#2d2a5e', stripe:'#f2c94c', pants:'#1e2430', skin:'#fbd3a8' },
-        plasma_boss: { hat:'#f7f3eb', visor:'#2c3545', hair:'#4ca65a', top:'#f7f3eb', stripe:'#2c3545', pants:'#475569', skin:'#fbd3a8' },
-        shorts:      { hat:'#f2c94c', visor:'#c79c28', hair:'#4a2c14', top:'#5dade2', stripe:'#ffffff', pants:'#2c5aa0', skin:'#fbd3a8' },
-        bug:         { hat:'#8ec641', visor:'#558222', hair:'#43631b', top:'#6ca62c', stripe:'#f7f3eb', pants:'#6e472b', skin:'#fbd3a8' },
-        lass:        { hat:null, visor:null, hair:'#c97a2b', top:'#e87a90', stripe:'#ffffff', pants:'#c94f6d', skin:'#fbd3a8' },
-        fisher:      { hat:'#f2d04e', visor:'#a88524', hair:'#3e4859', top:'#d96b27', stripe:'#fef3c7', pants:'#2c4c8c', skin:'#fbd3a8' },
-        picnic:      { hat:'#f7f3eb', visor:'#4ca65a', hair:'#7c4a21', top:'#58b868', stripe:'#fef3c7', pants:'#387a43', skin:'#fbd3a8' },
-        camper:      { hat:'#387a43', visor:'#26572e', hair:'#4a2c14', top:'#58b868', stripe:'#26572e', pants:'#7c4a21', skin:'#fbd3a8' },
-        hiker:       { hat:'#7c4a21', visor:'#4a2c14', hair:'#2c3545', top:'#b86e2e', stripe:'#fbd3a8', pants:'#52525b', skin:'#fbd3a8' },
-        blackbelt:   { hat:null, visor:null, hair:'#2c3545', top:'#f7f3eb', stripe:'#2c3545', pants:'#f7f3eb', skin:'#fbd3a8' },
-        psychic:     { hat:null, visor:null, hair:'#8e44ad', top:'#6c3483', stripe:'#d2b4de', pants:'#4a235a', skin:'#fbd3a8' },
-        swimmer:     { hat:'#5dade2', visor:'#2e86c1', hair:'#2c3545', top:'#fbd3a8', stripe:'#3498db', pants:'#2e86c1', skin:'#fbd3a8' },
-        dragon:      { hat:null, visor:null, hair:'#c93b3b', top:'#3b3778', stripe:'#f2c94c', pants:'#24214d', skin:'#fbd3a8' },
-        ace:         { hat:null, visor:null, hair:'#d9534f', top:'#2c3545', stripe:'#5dade2', pants:'#1e2430', skin:'#fbd3a8' },
-        gym:         { hat:badgeColor, visor:'#2c3545', hair:'#2c3545', top:badgeColor, stripe:'#ffffff', pants:'#2c3545', skin:'#fbd3a8' }
+        boy:         { hat:'#e11d48', visor:'#9f1239', hair:'#3b281e', top:'#f8fafc', stripe:'#e11d48', pants:'#334155', skin:'#fed7aa', bag:'#2563eb' },
+        girl:        { hat:'#fff1f2', visor:'#fb7185', hair:'#78350f', top:'#fb7185', stripe:'#ffffff', pants:'#e11d48', skin:'#fed7aa', bag:'#facc15' },
+        nurse:       { hat:'#fce7f3', visor:'#ec4899', hair:'#f472b6', top:'#fbcfe8', stripe:'#ffffff', pants:'#f472b6', skin:'#fed7aa' },
+        clerk:       { hat:'#0284c7', visor:'#0369a1', hair:'#1e293b', top:'#38bdf8', stripe:'#ffffff', pants:'#1e293b', skin:'#fed7aa' },
+        oak:         { hat:null, visor:null, hair:'#cbd5e1', top:'#f8fafc', stripe:'#991b1b', pants:'#78350f', skin:'#fed7aa' },
+        captain:     { hat:'#f8fafc', visor:'#1e293b', hair:'#475569', top:'#1e3a8a', stripe:'#facc15', pants:'#f8fafc', skin:'#fed7aa' },
+        champion:    { hat:'#1e293b', visor:'#facc15', hair:'#0f172a', top:'#334155', stripe:'#ef4444', pants:'#0f172a', skin:'#fed7aa', cape:'#dc2626' },
+        rival:       { hat:null, visor:null, hair:'#c2410c', top:'#ea580c', stripe:'#facc15', pants:'#1e293b', skin:'#fed7aa' },
+        rocket:      { hat:'#1e293b', visor:'#ef4444', hair:'#0f172a', top:'#1e293b', stripe:'#ef4444', pants:'#0f172a', skin:'#fed7aa' },
+        rocket_exec: { hat:null, visor:null, hair:'#dc2626', top:'#1e293b', stripe:'#ef4444', pants:'#0f172a', skin:'#fed7aa' },
+        rocket_boss: { hat:null, visor:null, hair:'#1e293b', top:'#ea580c', stripe:'#1e293b', pants:'#0f172a', skin:'#fed7aa' },
+        galactic:    { hat:'#22d3ee', visor:'#0f172a', hair:'#38bdf8', top:'#475569', stripe:'#facc15', pants:'#1e293b', skin:'#fed7aa' },
+        galactic_exec:{ hat:null, visor:null, hair:'#ef4444', top:'#475569', stripe:'#facc15', pants:'#1e293b', skin:'#fed7aa' },
+        galactic_boss:{ hat:null, visor:null, hair:'#0284c7', top:'#1e293b', stripe:'#38bdf8', pants:'#0f172a', skin:'#fed7aa' },
+        plasma:      { hat:'#e2e8f0', visor:'#0284c7', hair:'#64748b', top:'#f8fafc', stripe:'#0284c7', pants:'#334155', skin:'#fed7aa' },
+        plasma_exec: { hat:null, visor:null, hair:'#84cc16', top:'#1e1b4b', stripe:'#facc15', pants:'#0f172a', skin:'#fed7aa' },
+        plasma_boss: { hat:'#f8fafc', visor:'#0f172a', hair:'#22c55e', top:'#f8fafc', stripe:'#0f172a', pants:'#334155', skin:'#fed7aa' },
+        shorts:      { hat:'#facc15', visor:'#ca8a04', hair:'#451a03', top:'#38bdf8', stripe:'#ffffff', pants:'#1e40af', skin:'#fed7aa' },
+        bug:         { hat:'#a3e635', visor:'#4d7c0f', hair:'#365314', top:'#65a30d', stripe:'#fef08a', pants:'#713f12', skin:'#fed7aa' },
+        lass:        { hat:null, visor:null, hair:'#d97706', top:'#fb7185', stripe:'#ffffff', pants:'#f43f5e', skin:'#fed7aa' },
+        fisher:      { hat:'#fde047', visor:'#a16207', hair:'#334155', top:'#ea580c', stripe:'#fef08a', pants:'#1e3a8a', skin:'#fed7aa' },
+        picnic:      { hat:'#f8fafc', visor:'#16a34a', hair:'#78350f', top:'#4ade80', stripe:'#fef08a', pants:'#15803d', skin:'#fed7aa' },
+        camper:      { hat:'#15803d', visor:'#14532d', hair:'#451a03', top:'#4ade80', stripe:'#166534', pants:'#78350f', skin:'#fed7aa' },
+        hiker:       { hat:'#78350f', visor:'#451a03', hair:'#1e293b', top:'#b45309', stripe:'#fed7aa', pants:'#3f3f46', skin:'#fed7aa', bag:'#92400e' },
+        blackbelt:   { hat:null, visor:null, hair:'#1e293b', top:'#f8fafc', stripe:'#1e293b', pants:'#f8fafc', skin:'#fed7aa' },
+        psychic:     { hat:null, visor:null, hair:'#9333ea', top:'#6b21a8', stripe:'#e879f9', pants:'#3b0764', skin:'#fed7aa' },
+        swimmer:     { hat:'#38bdf8', visor:'#0284c7', hair:'#1e293b', top:'#fed7aa', stripe:'#0ea5e9', pants:'#0284c7', skin:'#fed7aa' },
+        dragon:      { hat:null, visor:null, hair:'#dc2626', top:'#312e81', stripe:'#facc15', pants:'#1e1b4b', skin:'#fed7aa' },
+        ace:         { hat:null, visor:null, hair:'#e11d48', top:'#1e293b', stripe:'#38bdf8', pants:'#0f172a', skin:'#fed7aa' },
+        gym:         { hat:badgeColor, visor:'#1e293b', hair:'#1e293b', top:badgeColor, stripe:'#ffffff', pants:'#1e293b', skin:'#fed7aa' }
       };
       const st = outfits[cls] || outfits.boy;
-      const out = '#3b2b20'; // 어나더레드 스샷(image_1e730b.png)의 따뜻한 짙은 갈색 픽셀 외곽선
+      const out = '#3b281e';
 
-      // 20x28 네이티브 픽셀아트 캐릭터 스프라이트
-      const c = bakePixelCanvas(20, 28, (g) => {
-        const bobY = fIdx === 1 ? -1 : 0;
-        const leftFootY = fIdx === 1 ? 23 : 24;
-        const rightFootY = fIdx === 1 ? 24 : 23;
+      // 고해상도 80x112 캔버스에 부드러운 곡선으로 2등신 치비 캐릭터 베이킹
+      const c = bakeSmoothCanvas(80, 112, (g) => {
+        const bobY = fIdx === 1 ? -3 : 0;
+        const swing = fIdx === 1 ? 5 : 0;
+        const cx = 40;
 
-        // 여자 트레이너 트윈테일
+        // 챔피언 망토 또는 뒤가방
+        if (st.cape) {
+          g.fillStyle = out;
+          g.beginPath(); g.roundRect(cx - 22, 54 + bobY, 44, 38, 12); g.fill();
+          g.fillStyle = st.cape;
+          g.beginPath(); g.roundRect(cx - 20, 56 + bobY, 40, 34, 10); g.fill();
+        }
+        if (st.bag && dir === 'up') {
+          g.fillStyle = out;
+          g.beginPath(); g.roundRect(cx - 16, 56 + bobY, 32, 24, 9); g.fill();
+          g.fillStyle = st.bag;
+          g.beginPath(); g.roundRect(cx - 14, 58 + bobY, 28, 20, 7); g.fill();
+        }
+
+        // 여자 트레이너 둥근 트윈테일
         if (cls === 'girl') {
-          g.fillStyle = out;
-          g.fillRect(2, 8 + bobY, 3, 7); g.fillRect(15, 8 + bobY, 3, 7);
-          g.fillStyle = st.hair;
-          g.fillRect(3, 9 + bobY, 1, 5); g.fillRect(16, 9 + bobY, 1, 5);
+          [-1, 1].forEach(side => {
+            const tx = cx + side * 22;
+            const ty = 34 + bobY + (side === -1 ? swing * 0.4 : -swing * 0.4);
+            g.fillStyle = out;
+            g.beginPath(); g.roundRect(tx - 6, ty, 12, 28, 6); g.fill();
+            g.fillStyle = st.hair;
+            g.beginPath(); g.roundRect(tx - 4.5, ty + 1.5, 9, 25, 4.5); g.fill();
+          });
         }
 
-        // 머리 & 모자 외곽선 (둥근 2등신 치비 머리)
+        // 둥근 다리 & 운동화
+        [-1, 1].forEach(side => {
+          const lx = side === -1 ? cx - 14 : cx + 3;
+          const ly = 80 + (side === -1 ? -swing * 0.5 : swing * 0.5);
+          g.fillStyle = out;
+          g.beginPath(); g.roundRect(lx - 1.5, ly - 1, 14, 24, 6); g.fill();
+          g.fillStyle = st.pants;
+          g.beginPath(); g.roundRect(lx, ly, 11, 17, 4); g.fill();
+          g.fillStyle = '#f8fafc';
+          g.beginPath(); g.roundRect(lx - 0.5, ly + 15, 12, 7, 4); g.fill();
+          g.fillStyle = st.stripe;
+          g.fillRect(lx + 1, ly + 17, 9, 2);
+        });
+
+        // 부드러운 상의 몸통
         g.fillStyle = out;
-        g.fillRect(5, 2 + bobY, 10, 12);
-        g.fillRect(4, 4 + bobY, 12, 9);
+        g.beginPath(); g.roundRect(cx - 19, 53 + bobY, 38, 31, 11); g.fill();
+        g.fillStyle = st.top;
+        g.beginPath(); g.roundRect(cx - 17, 55 + bobY, 34, 27, 9); g.fill();
+        g.fillStyle = st.stripe;
+        g.beginPath(); g.roundRect(cx - 4.5, 55 + bobY, 9, 27, 3); g.fill();
 
-        // 모자 또는 헤어
-        if (st.hat) {
-          g.fillStyle = st.hat;
-          g.fillRect(5, 3 + bobY, 10, 4);
-          g.fillStyle = '#ffffff';
-          g.fillRect(9, 4 + bobY, 2, 1);
-          g.fillStyle = st.visor;
-          if (dir === 'left') g.fillRect(3, 6 + bobY, 8, 1);
-          else if (dir === 'right') g.fillRect(9, 6 + bobY, 8, 1);
-          else g.fillRect(4, 6 + bobY, 12, 1);
-        } else {
-          g.fillStyle = st.hair;
-          g.fillRect(5, 3 + bobY, 10, 4);
+        // 가방 멜빵 (앞/옆 모습일 때)
+        if (st.bag && dir !== 'up') {
+          g.fillStyle = st.bag;
+          g.fillRect(cx - 13, 56 + bobY, 4, 24);
+          g.fillRect(cx + 9, 56 + bobY, 4, 24);
         }
 
-        // 얼굴 & 옆머리
-        g.fillStyle = st.skin;
-        g.fillRect(5, 7 + bobY, 10, 6);
-        g.fillStyle = st.hair;
-        g.fillRect(5, 7 + bobY, 2, 3);
-        g.fillRect(13, 7 + bobY, 2, 3);
-        if (dir === 'up') {
-          g.fillRect(5, 6 + bobY, 10, 7);
-        } else {
-          // 또렷한 도트 눈
+        // 둥근 팔 & 손
+        [-1, 1].forEach(side => {
+          const ax = side === -1 ? cx - 22 : cx + 15;
+          const ay = 57 + bobY + (side === -1 ? swing * 0.4 : -swing * 0.4);
           g.fillStyle = out;
+          g.beginPath(); g.roundRect(ax - 1, ay - 1, 9, 19, 4.5); g.fill();
+          g.fillStyle = st.skin;
+          g.beginPath(); g.roundRect(ax, ay, 7, 17, 3.5); g.fill();
+        });
+
+        // 둥근 2등신 치비 머리
+        g.fillStyle = out;
+        g.beginPath(); g.roundRect(cx - 21, 10 + bobY, 42, 46, 19); g.fill();
+
+        // 얼굴 피부 + 부드러운 턱 그늘
+        g.fillStyle = st.skin;
+        g.beginPath(); g.roundRect(cx - 19, 16 + bobY, 38, 38, 16); g.fill();
+        g.fillStyle = 'rgba(225, 160, 110, 0.35)';
+        g.beginPath(); g.roundRect(cx - 16, 46 + bobY, 32, 7, 4); g.fill();
+
+        // 뒷머리 / 옆머리
+        g.fillStyle = st.hair;
+        if (dir === 'up') {
+          g.beginPath(); g.roundRect(cx - 19, 14 + bobY, 38, 39, 16); g.fill();
+        } else {
+          g.beginPath(); g.roundRect(cx - 19, 22 + bobY, 6, 16, 3); g.fill();
+          g.beginPath(); g.roundRect(cx + 13, 22 + bobY, 6, 16, 3); g.fill();
+
+          // 볼터치
+          g.fillStyle = 'rgba(244, 114, 182, 0.38)';
           if (dir === 'down') {
-            g.fillRect(7, 9 + bobY, 1, 2);
-            g.fillRect(12, 9 + bobY, 1, 2);
+            g.beginPath(); g.ellipse(cx - 12, 41 + bobY, 4, 2.3, 0, 0, Math.PI * 2); g.fill();
+            g.beginPath(); g.ellipse(cx + 12, 41 + bobY, 4, 2.3, 0, 0, Math.PI * 2); g.fill();
+          }
+
+          // 하이라이트가 살아있는 큰 눈망울
+          const drawEye = (ex, ey) => {
+            g.fillStyle = out;
+            g.beginPath(); g.roundRect(ex - 3, ey - 5, 6, 10, 3); g.fill();
+            g.fillStyle = '#ffffff';
+            g.beginPath(); g.arc(ex - 0.8, ey - 2.2, 1.7, 0, Math.PI * 2); g.fill();
+          };
+          if (dir === 'down') {
+            drawEye(cx - 8, 35 + bobY);
+            drawEye(cx + 8, 35 + bobY);
           } else if (dir === 'left') {
-            g.fillRect(6, 9 + bobY, 1, 2);
+            drawEye(cx - 11, 35 + bobY);
           } else if (dir === 'right') {
-            g.fillRect(13, 9 + bobY, 1, 2);
+            drawEye(cx + 11, 35 + bobY);
           }
         }
 
-        // 몸통 외곽선 & 상의
-        g.fillStyle = out;
-        g.fillRect(4, 14 + bobY, 12, 8);
-        g.fillStyle = st.top;
-        g.fillRect(6, 14 + bobY, 8, 7);
-        g.fillStyle = st.stripe;
-        g.fillRect(9, 14 + bobY, 2, 7);
+        // 모자 또는 풍성한 앞머리
+        if (st.hat) {
+          g.fillStyle = st.hat;
+          g.beginPath(); g.roundRect(cx - 20, 11 + bobY, 40, 16, [15, 15, 4, 4]); g.fill();
+          g.fillStyle = '#ffffff';
+          g.beginPath(); g.roundRect(cx - 5, 14 + bobY, 10, 4.5, 2); g.fill();
 
-        // 팔
-        g.fillStyle = st.skin;
-        g.fillRect(4, 15 + bobY, 1, 4);
-        g.fillRect(15, 15 + bobY, 1, 4);
-
-        // 다리 & 신발
-        g.fillStyle = out;
-        g.fillRect(5, 21, 4, 5);
-        g.fillRect(11, 21, 4, 5);
-        g.fillStyle = st.pants;
-        g.fillRect(6, 21, 2, leftFootY - 21);
-        g.fillRect(12, 21, 2, rightFootY - 21);
-        g.fillStyle = '#f8fafc';
-        g.fillRect(6, leftFootY, 2, 1);
-        g.fillRect(12, rightFootY, 2, 1);
+          // 입체 모자 챙(Visor)
+          g.fillStyle = st.visor;
+          if (dir === 'left') {
+            g.beginPath(); g.roundRect(cx - 26, 23 + bobY, 28, 5, 2.5); g.fill();
+          } else if (dir === 'right') {
+            g.beginPath(); g.roundRect(cx - 2, 23 + bobY, 28, 5, 2.5); g.fill();
+          } else {
+            g.beginPath(); g.roundRect(cx - 22, 23 + bobY, 44, 5, 2.5); g.fill();
+          }
+        } else {
+          g.fillStyle = st.hair;
+          g.beginPath(); g.roundRect(cx - 20, 11 + bobY, 40, 16, [15, 15, 6, 6]); g.fill();
+        }
       });
 
       TRAINER_SPRITE_CACHE[key] = c;
@@ -3384,18 +3649,18 @@
       const baseY = py + TILE * 0.9;
 
       // 부드러운 발밑 타원 그림자
-      ctx.fillStyle = 'rgba(63, 53, 44, 0.26)';
-      ctx.beginPath(); ctx.ellipse(cx, baseY, 11, 4.2, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(63, 53, 44, 0.25)';
+      ctx.beginPath(); ctx.ellipse(cx, baseY, 11.5, 4.4, 0, 0, Math.PI * 2); ctx.fill();
 
-      const spr = getChibiPixelSprite(cls, dir, frame, badgeColor);
-      ctx.drawImage(spr, Math.round(px + 2), Math.round(py - 12), TILE - 4, Math.round((TILE - 4) * 1.4));
+      const spr = getHGSSChibiSprite(cls, dir, frame, badgeColor);
+      ctx.drawImage(spr, px + 2, py - 12, TILE - 4, (TILE - 4) * 1.4);
 
       if (isSpotting) {
-        const sy = Math.round(py - 34);
-        ctx.fillStyle = '#fffbeb'; ctx.strokeStyle = '#3b2b20'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.roundRect(cx - 10, sy, 20, 20, 5); ctx.fill(); ctx.stroke();
+        const sy = py - 34;
+        ctx.fillStyle = '#fffbeb'; ctx.strokeStyle = '#3b281e'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(cx - 11, sy, 22, 22, 7); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#e11d48'; ctx.font = '900 14px "Black Han Sans"';
-        ctx.textAlign = 'center'; ctx.fillText('!', cx, sy + 15); ctx.textAlign = 'left';
+        ctx.textAlign = 'center'; ctx.fillText('!', cx, sy + 16); ctx.textAlign = 'left';
       }
     }
 
@@ -3406,7 +3671,7 @@
       const py = worldAnim.partner.vy * TILE;
       const cx = px + TILE * 0.5;
       const baseY = py + TILE * 0.9;
-      const hop = Math.round(Math.abs(Math.sin(worldAnim.tick * 0.16)) * 3);
+      const hop = Math.abs(Math.sin(worldAnim.tick * 0.16)) * 3.2;
 
       ctx.fillStyle = 'rgba(63, 53, 44, 0.25)';
       ctx.beginPath(); ctx.ellipse(cx, baseY, 13, 4.8, 0, 0, Math.PI * 2); ctx.fill();
@@ -3414,12 +3679,12 @@
       const img = getOverworldPokeImg(lead.dex, lead.shiny);
       if (img && img.complete && img.naturalWidth > 0) {
         ctx.save();
-        ctx.imageSmoothingEnabled = false;
+        ctx.imageSmoothingEnabled = true;
         if (lead.shiny) {
           ctx.shadowColor = 'rgba(250, 204, 21, 0.85)';
-          ctx.shadowBlur = 8;
+          ctx.shadowBlur = 9;
         }
-        ctx.drawImage(img, Math.round(px - 10), Math.round(py - 20 - hop), TILE + 20, TILE + 20);
+        ctx.drawImage(img, px - 10, py - 20 - hop, TILE + 20, TILE + 20);
         ctx.restore();
       } else {
         ctx.fillStyle = '#facc15';
@@ -3444,66 +3709,76 @@
       }
     }
 
-    /* ----- 따뜻한 본가 실내 픽셀아트 스프라이트 & 인테리어 렌더러 (v13.0) ----- */
+    /* ----- 따뜻한 본가 하트골드 스타일 실내 인테리어 렌더러 (v14.0) ----- */
     const INDOOR_SPRITES = {
-      woodFloor: bakePixelCanvas(16, 16, (g) => {
-        // 부드러운 꿀색 오크 원목 마루 (grid line 없이 자연스러운 나뭇결)
-        g.fillStyle = '#e3bc8c'; g.fillRect(0, 0, 16, 16);
-        g.fillStyle = '#d6ab78';
-        g.fillRect(0, 3, 16, 1); g.fillRect(0, 7, 16, 1); g.fillRect(0, 11, 16, 1); g.fillRect(0, 15, 16, 1);
-        g.fillRect(5, 0, 1, 3); g.fillRect(12, 4, 1, 3); g.fillRect(3, 8, 1, 3); g.fillRect(10, 12, 1, 3);
-        g.fillStyle = '#edd0a8';
-        g.fillRect(1, 1, 3, 1); g.fillRect(8, 5, 3, 1); g.fillRect(6, 9, 4, 1); g.fillRect(2, 13, 4, 1);
+      woodFloor: bakeSmoothCanvas(88, 88, (g) => {
+        g.fillStyle = '#e5be8e'; g.fillRect(0, 0, 88, 88);
+        for (let y = 0; y < 88; y += 22) {
+          g.fillStyle = '#d4a672';
+          g.fillRect(0, y + 20, 88, 2);
+          g.fillStyle = '#f0d3ab';
+          g.fillRect(4, y + 3, 34, 3);
+          g.fillRect(48, y + 10, 32, 3);
+        }
+        g.fillStyle = '#d4a672';
+        g.fillRect(28, 0, 2, 22); g.fillRect(66, 22, 2, 22);
+        g.fillRect(18, 44, 2, 22); g.fillRect(54, 66, 2, 22);
       }),
-      wallTile: bakePixelCanvas(16, 16, (g) => {
-        // 따뜻한 베이지 벽면 + 원목 웨인스코팅 몰딩
-        g.fillStyle = '#f5ebd9'; g.fillRect(0, 0, 16, 10);
-        g.fillStyle = '#e6d5ba'; g.fillRect(0, 9, 16, 1);
-        g.fillStyle = '#c49666'; g.fillRect(0, 10, 16, 5);
-        g.fillStyle = '#a8794a'; g.fillRect(3, 11, 1, 3); g.fillRect(11, 11, 1, 3);
-        g.fillStyle = '#6e472b'; g.fillRect(0, 15, 16, 1);
+      wallTile: bakeSmoothCanvas(88, 88, (g) => {
+        g.fillStyle = '#f7efe0'; g.fillRect(0, 0, 88, 54);
+        g.fillStyle = '#e6d5ba'; g.fillRect(0, 52, 88, 4);
+        g.fillStyle = '#c49666'; g.fillRect(0, 56, 88, 28);
+        g.strokeStyle = '#a37345'; g.lineWidth = 2;
+        g.strokeRect(8, 60, 30, 18);
+        g.strokeRect(50, 60, 30, 18);
+        g.fillStyle = '#6e472b'; g.fillRect(0, 84, 88, 4);
       }),
-      bookshelf: bakePixelCanvas(16, 16, (g) => {
-        // 디테일한 원목 책장 & 알록달록 책등 픽셀아트
-        g.fillStyle = '#5c3b1e'; g.fillRect(1, 1, 14, 14);
-        g.fillStyle = '#9c6638'; g.fillRect(2, 2, 12, 12);
-        g.fillStyle = '#4a2e16'; g.fillRect(3, 3, 10, 4); g.fillRect(3, 9, 10, 4);
-        // 윗칸 책들
-        g.fillStyle = '#e06c65'; g.fillRect(3, 4, 2, 3);
-        g.fillStyle = '#5dade2'; g.fillRect(5, 3, 2, 4);
-        g.fillStyle = '#f2c94c'; g.fillRect(7, 4, 2, 3);
-        g.fillStyle = '#58b868'; g.fillRect(10, 3, 2, 4);
-        // 아랫칸 책들
-        g.fillStyle = '#af7ac5'; g.fillRect(4, 9, 2, 4);
-        g.fillStyle = '#eb984e'; g.fillRect(6, 10, 2, 3);
-        g.fillStyle = '#5dade2'; g.fillRect(9, 9, 3, 4);
+      bookshelf: bakeSmoothCanvas(88, 88, (g) => {
+        g.fillStyle = '#4a2e16'; g.beginPath(); g.roundRect(6, 4, 76, 80, 10); g.fill();
+        g.fillStyle = '#9c6638'; g.beginPath(); g.roundRect(10, 8, 68, 72, 8); g.fill();
+        g.fillStyle = '#3d2410';
+        g.beginPath(); g.roundRect(16, 14, 56, 24, 5); g.fill();
+        g.beginPath(); g.roundRect(16, 46, 56, 24, 5); g.fill();
+        const bCols1 = ['#e06c65', '#5dade2', '#f2c94c', '#58b868', '#af7ac5'];
+        bCols1.forEach((col, i) => {
+          g.fillStyle = col;
+          g.beginPath(); g.roundRect(20 + i * 10, 18, 8, 19, 2); g.fill();
+        });
+        const bCols2 = ['#eb984e', '#5dade2', '#e06c65', '#58b868'];
+        bCols2.forEach((col, i) => {
+          g.fillStyle = col;
+          g.beginPath(); g.roundRect(22 + i * 12, 50, 9, 19, 2); g.fill();
+        });
       }),
-      labMachine: bakePixelCanvas(16, 16, (g) => {
-        // 오박사 연구소 컴퓨터 & 몬스터볼 연구 테이블
-        g.fillStyle = '#5c3b1e'; g.fillRect(1, 4, 14, 11);
-        g.fillStyle = '#d4a373'; g.fillRect(2, 5, 12, 9);
-        g.fillStyle = '#334155'; g.fillRect(3, 2, 10, 7);
-        g.fillStyle = '#7dd3fc'; g.fillRect(4, 3, 8, 5);
-        g.fillStyle = '#e0f2fe'; g.fillRect(5, 4, 3, 2);
+      labMachine: bakeSmoothCanvas(88, 88, (g) => {
+        g.fillStyle = '#4a2e16'; g.beginPath(); g.roundRect(6, 24, 76, 58, 10); g.fill();
+        g.fillStyle = '#d4a373'; g.beginPath(); g.roundRect(10, 28, 68, 50, 8); g.fill();
+        g.fillStyle = '#1e293b'; g.beginPath(); g.roundRect(18, 10, 52, 36, 8); g.fill();
+        g.fillStyle = '#7dd3fc'; g.beginPath(); g.roundRect(23, 15, 42, 26, 5); g.fill();
+        g.fillStyle = '#e0f2fe'; g.beginPath(); g.roundRect(27, 19, 16, 8, 3); g.fill();
       }),
-      counter: bakePixelCanvas(16, 16, (g) => {
-        g.fillStyle = '#7c4a21'; g.fillRect(0, 3, 16, 12);
-        g.fillStyle = '#f8f5f0'; g.fillRect(0, 3, 16, 4);
-        g.fillStyle = '#e2d9c8'; g.fillRect(0, 7, 16, 2);
+      counter: bakeSmoothCanvas(88, 88, (g) => {
+        g.fillStyle = '#6e421e'; g.beginPath(); g.roundRect(0, 14, 88, 68, 6); g.fill();
+        g.fillStyle = '#f8f5f0'; g.beginPath(); g.roundRect(0, 14, 88, 22, 6); g.fill();
+        g.fillStyle = '#dfd4c3'; g.fillRect(0, 34, 88, 8);
       }),
-      pillar: bakePixelCanvas(16, 16, (g) => {
-        g.fillStyle = '#52525b'; g.fillRect(4, 1, 8, 14);
-        g.fillStyle = '#a1a1aa'; g.fillRect(5, 2, 6, 12);
-        g.fillStyle = '#e4e4e7'; g.fillRect(6, 2, 2, 12);
+      pillar: bakeSmoothCanvas(88, 88, (g) => {
+        g.fillStyle = '#3f3f46'; g.beginPath(); g.roundRect(22, 4, 44, 80, 10); g.fill();
+        const pGrad = g.createLinearGradient(26, 0, 62, 0);
+        pGrad.addColorStop(0, '#f4f4f5');
+        pGrad.addColorStop(0.5, '#cbd5e1');
+        pGrad.addColorStop(1, '#71717a');
+        g.fillStyle = pGrad;
+        g.beginPath(); g.roundRect(26, 8, 36, 72, 8); g.fill();
       })
     };
 
     function renderIndoorScene(ctx, canvas, loc) {
       const m = INDOOR_MAPS[loc];
       const reg = getCurrentRegion();
-      ctx.imageSmoothingEnabled = false;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
 
-      // 바깥 여백도 차분한 웜 다크톤으로 마감
       ctx.fillStyle = '#1b1924';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -3516,37 +3791,30 @@
       ctx.scale(CAM_ZOOM, CAM_ZOOM);
       ctx.translate(offX, offY);
 
-      // 건물 외곽 그림자 프레임
-      ctx.fillStyle = '#3b2b20';
-      ctx.beginPath(); ctx.roundRect(-6, -6, mapPxW + 12, mapPxH + 12, 10); ctx.fill();
+      ctx.fillStyle = '#3b281e';
+      ctx.beginPath(); ctx.roundRect(-7, -7, mapPxW + 14, mapPxH + 14, 14); ctx.fill();
 
       const rugColor = loc === 'lab' ? '#6ca88e' : (loc === 'center' ? '#df7a7a' : (loc === 'shop' ? '#6da0cf' : (loc === 'league_hall' ? '#d4a843' : '#7b84c7')));
       const rugTrim = loc === 'lab' ? '#b7e4cf' : (loc === 'center' ? '#fecaca' : (loc === 'shop' ? '#bae6fd' : (loc === 'league_hall' ? '#fef08a' : '#c7d2fe')));
 
-      // 1) 바닥 & 벽면 기본 타일 (격자선 없이 부드러운 원목 마루!)
       for (let y = 0; y < m.h; y++) {
         for (let x = 0; x < m.w; x++) {
           const t = m.grid[y][x];
           const px = x * TILE, py = y * TILE;
-          if (t === 20) {
-            ctx.drawImage(INDOOR_SPRITES.wallTile, px, py, TILE, TILE);
-          } else {
-            ctx.drawImage(INDOOR_SPRITES.woodFloor, px, py, TILE, TILE);
-          }
+          if (t === 20) ctx.drawImage(INDOOR_SPRITES.wallTile, px, py, TILE, TILE);
+          else ctx.drawImage(INDOOR_SPRITES.woodFloor, px, py, TILE, TILE);
         }
       }
 
-      // 벽면 장식 액자(관동 지도 / 포켓몬 포스터)
       if (loc === 'lab' || loc === 'center') {
         [4, 8].forEach((wx, idx) => {
-          const px = wx * TILE + 8, py = 8;
-          ctx.fillStyle = '#6e472b'; ctx.fillRect(px, py, 28, 20);
-          ctx.fillStyle = idx === 0 ? '#bae6fd' : '#bbf7d0'; ctx.fillRect(px + 3, py + 3, 22, 14);
-          ctx.fillStyle = '#f97316'; ctx.fillRect(px + 8, py + 7, 6, 5);
+          const px = wx * TILE + 8, py = 7;
+          ctx.fillStyle = '#5c3b1e'; ctx.beginPath(); ctx.roundRect(px, py, 28, 20, 4); ctx.fill();
+          ctx.fillStyle = idx === 0 ? '#bae6fd' : '#bbf7d0'; ctx.beginPath(); ctx.roundRect(px + 3, py + 3, 22, 14, 2); ctx.fill();
+          ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(px + 12, py + 10, 3.5, 0, Math.PI * 2); ctx.fill();
         });
       }
 
-      // 2) 중앙 우븐 러그(카펫) 영역 부드럽게 렌더링
       const rugTiles = [];
       for (let y = 0; y < m.h; y++) {
         for (let x = 0; x < m.w; x++) {
@@ -3559,30 +3827,29 @@
         const minY = Math.min(...rugTiles.map(r => r.y)) * TILE;
         const maxY = (Math.max(...rugTiles.map(r => r.y)) + 1) * TILE;
         ctx.fillStyle = rugColor;
-        ctx.beginPath(); ctx.roundRect(minX + 2, minY + 2, maxX - minX - 4, maxY - minY - 4, 8); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(minX + 2, minY + 2, maxX - minX - 4, maxY - minY - 4, 12); ctx.fill();
         ctx.strokeStyle = rugTrim; ctx.lineWidth = 2.5;
-        ctx.strokeRect(minX + 6, minY + 6, maxX - minX - 12, maxY - minY - 12);
+        ctx.beginPath(); ctx.roundRect(minX + 6, minY + 6, maxX - minX - 12, maxY - minY - 12, 9); ctx.stroke();
       }
 
-      // 3) 실내 가구 & 출구 매트
       for (let y = 0; y < m.h; y++) {
         for (let x = 0; x < m.w; x++) {
           const t = m.grid[y][x];
           const px = x * TILE, py = y * TILE;
           if (t === 23) {
             ctx.fillStyle = '#c96a5b';
-            ctx.beginPath(); ctx.roundRect(px + 3, py + 6, TILE - 6, TILE - 8, 6); ctx.fill();
+            ctx.beginPath(); ctx.roundRect(px + 3, py + 6, TILE - 6, TILE - 8, 8); ctx.fill();
             ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2; ctx.stroke();
           } else if (t === 22) {
             ctx.drawImage(INDOOR_SPRITES.counter, px, py, TILE, TILE);
           } else if (t === 24) {
             ctx.drawImage(INDOOR_SPRITES.labMachine, px, py, TILE, TILE);
           } else if (t === 25) {
-            ctx.fillStyle = '#475569'; ctx.beginPath(); ctx.roundRect(px + 5, py + 4, TILE - 10, TILE - 6, 6); ctx.fill();
+            ctx.fillStyle = '#475569'; ctx.beginPath(); ctx.roundRect(px + 5, py + 4, TILE - 10, TILE - 6, 8); ctx.fill();
             const lit = worldAnim.healGlow > 0 && Math.floor(worldAnim.tick / 3) % 2 === 0;
             for (let bx = 0; bx < 3; bx++) {
               ctx.fillStyle = lit ? '#fef08a' : '#f43f5e';
-              ctx.beginPath(); ctx.arc(px + 13 + bx * 9, py + 18, 3, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(px + 13 + bx * 9, py + 18, 3.2, 0, Math.PI * 2); ctx.fill();
             }
           } else if (t === 26) {
             ctx.drawImage(INDOOR_SPRITES.bookshelf, px, py, TILE, TILE);
@@ -3592,7 +3859,6 @@
         }
       }
 
-      // 4) 실내 캐릭터 & 뒤따라오는 파트너 포켓몬 (Y-Sorting)
       const indoorChars = [];
       getActiveNpcs().forEach(n => {
         if (n.cls === 'pc') return;
@@ -3618,9 +3884,8 @@
       });
       indoorChars.sort((a, b) => a.sortY - b.sortY).forEach(item => item.draw());
 
-      // 따뜻한 창가 실내 햇살 보케
       const beam = ctx.createLinearGradient(0, 0, mapPxW * 0.55, mapPxH * 0.75);
-      beam.addColorStop(0, 'rgba(254, 249, 195, 0.24)');
+      beam.addColorStop(0, 'rgba(254, 249, 195, 0.25)');
       beam.addColorStop(1, 'rgba(254, 249, 195, 0)');
       ctx.fillStyle = beam;
       ctx.fillRect(0, 0, mapPxW, mapPxH);
@@ -3633,7 +3898,8 @@
       const canvas = document.getElementById('world-canvas');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
-      ctx.imageSmoothingEnabled = false;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
       const loc = playerData?.location || 'overworld';
       if (loc !== 'overworld') {
         renderIndoorScene(ctx, canvas, loc);
@@ -3641,7 +3907,6 @@
       }
 
       const reg = getCurrentRegion(), th = reg.theme;
-      // 어나더레드 스타일 코지(Cozy) 줌 배율로 캐릭터·건물·말뚝의 밀도감 향상
       const CAM_ZOOM = 1.24;
       const viewW = canvas.width / CAM_ZOOM;
       const viewH = canvas.height / CAM_ZOOM;
@@ -3678,20 +3943,20 @@
           if (t === 1) drawRoadBorders(ctx, x, y, th);
           else if (t === 4) drawShorelinesAndWaves(ctx, x, y);
           else if (t === 3) {
-            const sway = Math.round(Math.sin(worldAnim.tick * 0.08 + x + y)) * 2;
+            const sway = Math.sin(worldAnim.tick * 0.08 + x + y) * 2.2;
             ctx.fillStyle = th.grassHi;
-            ctx.fillRect(px + 9 + sway, py + 12, 3, 5);
-            ctx.fillRect(px + 25 - sway, py + 15, 3, 5);
+            ctx.beginPath(); ctx.arc(px + 10 + sway, py + 13, 2, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(px + 27 - sway, py + 16, 2, 0, Math.PI * 2); ctx.fill();
           } else if (t === 9) {
-            const fOff = Math.round(Math.sin(worldAnim.tick * 0.07 + x * 1.4 + y)) * 2;
-            const flw = ['#e06c65', '#f2c94c', '#5dade2', '#f8f5f0'];
-            [[9, 10], [27, 13], [14, 28], [30, 30]].forEach(([fx, fy], idx) => {
-              ctx.fillStyle = '#4a3828';
-              ctx.fillRect(px + fx + fOff - 4, py + fy - 4, 8, 8);
+            const fOff = Math.sin(worldAnim.tick * 0.07 + x * 1.4 + y) * 1.8;
+            const flw = ['#fb7185', '#facc15', '#38bdf8', '#f8fafc'];
+            [[10, 11], [28, 14], [14, 29], [31, 30]].forEach(([fx, fy], idx) => {
+              ctx.fillStyle = '#4ade80';
+              ctx.beginPath(); ctx.arc(px + fx + fOff, py + fy + 1.5, 4.5, 0, Math.PI * 2); ctx.fill();
               ctx.fillStyle = flw[(x + y + idx) % flw.length];
-              ctx.fillRect(px + fx + fOff - 3, py + fy - 3, 6, 6);
+              ctx.beginPath(); ctx.arc(px + fx + fOff, py + fy, 4, 0, Math.PI * 2); ctx.fill();
               ctx.fillStyle = '#fef3c7';
-              ctx.fillRect(px + fx + fOff - 1, py + fy - 1, 2, 2);
+              ctx.beginPath(); ctx.arc(px + fx + fOff, py + fy, 1.6, 0, Math.PI * 2); ctx.fill();
             });
           } else if (t === 13) {
             const spout = Math.sin(worldAnim.tick * 0.18) * 3;
@@ -3702,21 +3967,21 @@
         }
       }
 
-      // 건물 렌더링 (어나더레드 image_1e730b.png 스타일 삼각 박공지붕 & 따뜻한 파스텔 벽면)
+      // 하트골드 스타일 2.5D 건축물 렌더링
       drawBuildingStructure(ctx, 3, 14, 3, 3, {
         doorX: 4, label: '오박사 연구소',
         roofMain: '#6da34d', roofDark: '#4e7835', roofHi: '#95c973',
-        wallMain: '#f5efe6', wallShade: '#ded3c3', doorColor: '#6da34d', signBorder: '#86efac', signText: '#bbf7d0'
+        wallMain: '#faf5ec', wallShade: '#e3d8c8', doorColor: '#6da34d', signBorder: '#86efac', signText: '#bbf7d0'
       });
       drawBuildingStructure(ctx, 8, 14, 3, 3, {
         doorX: 9, label: '포켓몬 센터',
         roofMain: '#e07a5f', roofDark: '#b5563d', roofHi: '#f2a38d',
-        wallMain: '#f5efe6', wallShade: '#ded3c3', doorColor: '#e07a5f', signBorder: '#fca5a5', signText: '#fecaca'
+        wallMain: '#faf5ec', wallShade: '#e3d8c8', doorColor: '#e07a5f', signBorder: '#fca5a5', signText: '#fecaca'
       });
       drawBuildingStructure(ctx, 13, 14, 3, 3, {
         doorX: 14, label: '프렌들리숍',
         roofMain: '#5b8fb9', roofDark: '#3d688c', roofHi: '#88b8de',
-        wallMain: '#f5efe6', wallShade: '#ded3c3', doorColor: '#5b8fb9', signBorder: '#93c5fd', signText: '#dbeafe'
+        wallMain: '#faf5ec', wallShade: '#e3d8c8', doorColor: '#5b8fb9', signBorder: '#93c5fd', signText: '#dbeafe'
       });
 
       reg.gyms.forEach(g => {
@@ -3724,26 +3989,25 @@
         drawBuildingStructure(ctx, g.doorX - 1, isSouth ? 14 : 8, 3, 3, {
           doorX: g.doorX, label: `${g.num}번 체육관`,
           roofMain: '#7d746d', roofDark: '#57504b', roofHi: '#a69c94',
-          wallMain: '#f5efe6', wallShade: '#ded3c3', doorColor: '#8c7a6b', signBorder: g.color, signText: '#ffffff'
+          wallMain: '#faf5ec', wallShade: '#e3d8c8', doorColor: '#8c7a6b', signBorder: g.color, signText: '#ffffff'
         });
       });
 
       drawBuildingStructure(ctx, 29, 2, 6, 3, {
         doorX: 31, label: `${reg.short} 챔피언 리그`,
         roofMain: '#d4a338', roofDark: '#9e741c', roofHi: '#f2cb6b',
-        wallMain: '#ede9e1', wallShade: '#cfc8ba', doorColor: '#d4a338', signBorder: '#facc15', signText: '#fef08a'
+        wallMain: '#f2efe9', wallShade: '#d6cfc2', doorColor: '#d4a338', signBorder: '#facc15', signText: '#fef08a'
       });
 
       drawDockFerry(ctx);
 
-      // 마을 ↔ 도로 경계 아치 게이트 (동쪽 1번 도로 입구 & 북쪽 숲길 입구)
       const drawRouteGate = (gx, gy, label) => {
         const px = gx * TILE, py = gy * TILE;
         ctx.fillStyle = '#4a2c14';
-        ctx.fillRect(px + 2, py - 10, 7, TILE + 8);
-        ctx.fillRect(px + TILE - 9, py - 10, 7, TILE + 8);
+        ctx.beginPath(); ctx.roundRect(px + 2, py - 10, 7, TILE + 8, 3); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(px + TILE - 9, py - 10, 7, TILE + 8, 3); ctx.fill();
         ctx.fillStyle = '#b87a44';
-        ctx.beginPath(); ctx.roundRect(px - 4, py - 16, TILE + 8, 12, 4); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(px - 4, py - 16, TILE + 8, 12, 5); ctx.fill();
         ctx.fillStyle = '#fef3c7';
         ctx.font = 'bold 9px "Noto Sans KR"';
         ctx.textAlign = 'center';
@@ -3753,7 +4017,6 @@
       drawRouteGate(16, 18, '1번 도로');
       drawRouteGate(11, 13, '숲길 입구');
 
-      // 북서쪽 전설의 제단 위 전설 포켓몬
       const lg = reg.legend;
       const lx = 6 * TILE, ly = 2.4 * TILE + Math.sin(worldAnim.tick * 0.09) * 4;
       const bossBlocked = reg.storyEvents.some(ev => !(playerData?.defeatedNpcs || []).includes(ev.id));
@@ -3767,7 +4030,7 @@
         ctx.filter = 'none';
       }
       ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
-      ctx.beginPath(); ctx.roundRect(lx - 20, ly - 24, 84, 15, 5); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(lx - 20, ly - 24, 84, 15, 6); ctx.fill();
       ctx.fillStyle = bossBlocked ? '#fca5a5' : lg.color;
       ctx.font = 'bold 10px "Noto Sans KR"';
       ctx.textAlign = 'center';
@@ -3775,7 +4038,6 @@
       ctx.textAlign = 'left';
       ctx.restore();
 
-      // 2.5D 깊이 정렬(Y-Sorting) 오브젝트 & 통나무 말뚝 & 캐릭터 & 파트너 포켓몬 렌더링
       const renderables = [];
 
       for (let y = startRow; y <= endRow; y++) {
@@ -3804,13 +4066,12 @@
               cls: n.cls, dir: n.dir || 'down', frame: rt ? rt.step : 0,
               name: n.name, defeated: cleared, isSpotting: worldAnim.spottedTrainer === n.id
             });
-            // 마우스 커서를 올렸을 때만 깔끔하게 이름 툴팁 표시
             if (worldAnim.hoverTile.x === n.x && worldAnim.hoverTile.y === n.y) {
               const cx = (n.x + 0.5) * TILE, by = n.y * TILE - 14;
               ctx.font = 'bold 10px "Noto Sans KR"';
               const tw = ctx.measureText(n.name).width;
               ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
-              ctx.beginPath(); ctx.roundRect(cx - (tw + 12) / 2, by, tw + 12, 16, 5); ctx.fill();
+              ctx.beginPath(); ctx.roundRect(cx - (tw + 12) / 2, by, tw + 12, 16, 6); ctx.fill();
               ctx.fillStyle = '#fef3c7';
               ctx.textAlign = 'center';
               ctx.fillText(n.name, cx, by + 11);
@@ -3927,7 +4188,6 @@
           ctx.restore();
         }
       } else {
-        // 어나더레드 스샷의 좌측 상단에서 퍼지는 따뜻한 햇살 + 은은한 빛망울(Bokeh) 연출
         ctx.save();
         ctx.globalCompositeOperation = 'screen';
         const sunGrad = ctx.createRadialGradient(canvas.width * 0.12, canvas.height * 0.14, 15, canvas.width * 0.18, canvas.height * 0.2, canvas.width * 0.68);
@@ -3970,7 +4230,6 @@
         });
       }
 
-      // 타운맵 미니맵
       const mmScale = 3.6, mmW = MAP_W * mmScale, mmH = MAP_H * mmScale;
       const mmX = canvas.width - mmW - 12, mmY = canvas.height - mmH - 12;
       ctx.fillStyle = 'rgba(2, 6, 23, 0.82)';
