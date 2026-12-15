@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>포켓몬스터 어드벤처 & 온라인 아레나 — PC 패키지 에디션 (Game.exe Style)</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>포켓몬스터 모험의 시작</title>
+  <link rel="stylesheet" href="./adventure/base.css">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&family=Noto+Sans+KR:wght@400;600;700;900&display=swap" rel="stylesheet" />
@@ -162,6 +162,7 @@
     .custom-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); border-radius: 999px; }
     .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 999px; }
   </style>
+<link rel="stylesheet" href="./adventure/ui.css">
 </head>
 <body class="min-h-screen flex flex-col items-center justify-center p-2 sm:p-4">
 
@@ -172,7 +173,7 @@
     <header class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 border-b border-slate-700 px-3 py-1.5 flex items-center justify-between gap-2 text-xs">
       <div class="flex items-center gap-2 min-w-0">
         <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-rose-600 border border-white text-[10px] font-black text-white shadow">P</span>
-        <span class="font-game text-amber-300 tracking-wide truncate">포켓몬스터 어드벤처 & 온라인 아레나.exe</span>
+        <span class="font-game text-amber-300 tracking-wide truncate">포켓몬스터 모험의 시작.exe</span>
         <span class="hidden sm:inline-block px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-[10px] text-slate-400 font-mono">RPG ENGINE v16.5</span>
       </div>
       <div class="flex items-center gap-1.5 flex-shrink-0">
@@ -189,7 +190,7 @@
       <!-- 상단 타이틀 로고 & 마스코트 -->
       <div class="relative z-10 flex flex-col items-center text-center mt-2">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/80 border border-amber-400/50 text-amber-300 text-xs font-extrabold mb-3">
-          <span>★ 관동 · 성도 · 호연 3개 지방 오픈월드</span>
+          <span>★ 관동 · 성도 · 호연 3개 지방 모험</span>
           <span>•</span>
           <span>6대 능력치 & 25성격</span>
           <span>•</span>
@@ -197,20 +198,20 @@
         </div>
 
         <h1 class="font-impact text-3xl sm:text-5xl text-transparent bg-clip-text bg-gradient-to-b from-amber-200 via-amber-400 to-orange-500 drop-shadow-[0_4px_0_rgba(15,23,42,0.95)] tracking-tight">
-          포켓몬스터 어드벤처 & 온라인 아레나
+          포켓몬스터 모험의 시작
         </h1>
-        <p class="font-game text-sky-200 text-sm sm:text-base mt-1">POKÉMON ADVENTURE & CHAMPION ARENA — PC EDITION</p>
+        <p class="font-game text-sky-200 text-sm sm:text-base mt-1">THE JOURNEY BEGINS  ·  KANTO / JOHTO / HOENN</p>
 
         <!-- 타이틀 마스코트 3마리 -->
         <div class="flex items-center justify-center gap-4 sm:gap-8 my-4">
           <div class="w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center anim-idle" style="animation-delay: 0s;">
-            <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/6.png" alt="리자몽" class="w-full h-full object-contain drop-shadow-[0_8px_12px_rgba(0,0,0,0.65)]" />
+            <div class="title-partner w-full h-full" data-mon="6"></div>
           </div>
           <div class="w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center anim-idle" style="animation-delay: 0.35s;">
-            <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png" alt="피카츄" class="w-full h-full object-contain drop-shadow-[0_8px_12px_rgba(0,0,0,0.65)]" />
+            <div class="title-partner w-full h-full" data-mon="25"></div>
           </div>
           <div class="w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center anim-idle" style="animation-delay: 0.7s;">
-            <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/384.png" alt="레쿠쟈" class="w-full h-full object-contain drop-shadow-[0_8px_12px_rgba(0,0,0,0.65)]" />
+            <div class="title-partner w-full h-full" data-mon="384"></div>
           </div>
         </div>
 
@@ -255,7 +256,7 @@
         </button>
       </div>
 
-      <!-- 하단 키 조작 안내 -->
+      <a href="https://github.com/dopaminis/pokemon-battle/releases" target="_blank" rel="noopener" class="relative z-10 mt-4 self-center text-sm text-amber-300 underline">Windows 실행기 · 릴리스 보기</a>
       <div class="relative z-10 mt-4 text-center text-[11px] text-slate-400 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
         <span>이동: <strong class="text-slate-200">방향키 / WASD</strong></span>
         <span>결정 · 대화: <strong class="text-slate-200">Space / Enter / Z</strong></span>
@@ -299,7 +300,7 @@
       </div>
     </section>
 
-    <!-- ================= 3. 3개 지방 오픈월드 탐험 화면 ================= -->
+    <!-- ================= 3. 3개 지방 모험 탐험 화면 ================= -->
     <section id="screen-world" class="hidden flex-col">
       <!-- 상단 HUD 바: 현재 지방, 배지, 소지금, 스토리 목표, 단축 버튼 -->
       <div class="bg-slate-900 border-b-2 border-slate-800 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
@@ -330,7 +331,7 @@
       </div>
 
       <!-- 2D 타일맵 오픈월드 캔버스 + 오버레이(RPG 대화창 & 우측 시스템 메뉴) -->
-      <div class="relative w-full bg-slate-950" style="height: 410px;">
+      <div class="relative w-full bg-slate-950" style="height:clamp(340px,51vw,510px);max-width:1062px;margin:auto">
         <canvas id="world-canvas" class="w-full h-full block"></canvas>
 
         <!-- RPG Maker XP 스타일 필드 대화창 -->
@@ -644,7 +645,7 @@
     <div class="w-full max-w-2xl rmxp-window rounded-2xl p-5">
       <div class="flex items-center justify-between pb-3 border-b border-slate-700">
         <div>
-          <h3 class="font-game text-xl text-indigo-300">🗺️ 3개 지방 오픈월드 이동 (관동 · 성도 · 호연)</h3>
+          <h3 class="font-game text-xl text-indigo-300">🗺️ 3개 지방 모험 이동 (관동 · 성도 · 호연)</h3>
           <p class="text-xs text-slate-400">각 지방마다 고유한 야생 포켓몬, 스토리, 체육관 관장, 전설의 포켓몬이 등장합니다.</p>
         </div>
         <button type="button" id="close-regions" class="btn-3d px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold">✕ 닫기</button>
@@ -668,7 +669,7 @@
   </div>
 
   <!-- ================= 모달 8: 통신 케이블 클럽 (친구 대전 / 라이벌 아레나) ================= -->
-  <div id="modal-friends" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3">
+  <div id="modal-friends" style="overflow:auto;align-items:safe center" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3">
     <div class="w-full max-w-xl rmxp-window rounded-2xl p-5">
       <div class="flex items-center justify-between pb-3 border-b border-slate-700">
         <div>
@@ -682,15 +683,15 @@
         <div class="bg-slate-900 border border-slate-700 rounded-xl p-3 flex items-center justify-between gap-2">
           <div>
             <span class="text-[11px] text-slate-400">내 트레이너 통신 코드</span>
-            <p id="my-trainer-code" class="font-mono text-base font-black text-amber-300">PKM-8824</p>
+            <p id="my-trainer-code" class="font-mono text-base font-black text-amber-300">—</p>
           </div>
           <button type="button" id="btn-copy-mycode" class="btn-3d px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-xs font-extrabold text-white">📋 코드 복사</button>
         </div>
 
-        <p id="friend-msg-banner" class="hidden text-xs font-bold text-emerald-300 bg-emerald-950/70 border border-emerald-500/40 rounded-lg px-3 py-2"></p>
+        <button type="button" class="adv-btn" onclick="Arena.open()">친구 방 만들기 / 참가하기 · Lv.50</button><p id="friend-msg-banner" class="hidden text-xs font-bold text-emerald-300 bg-emerald-950/70 border border-emerald-500/40 rounded-lg px-3 py-2"></p>
 
         <div class="space-y-2">
-          <h4 class="text-xs font-black text-slate-300">🌐 온라인 라이벌 & 챔피언 대전 매칭</h4>
+          <h4 class="text-xs font-black text-slate-300">🌐 오프라인 연습 상대</h4>
           <button type="button" data-rival="red" class="rival-battle-btn w-full p-3 rounded-xl bg-slate-900 hover:bg-rose-950/50 border border-slate-700 hover:border-rose-400 flex items-center justify-between text-left">
             <div>
               <p class="font-game text-sm text-rose-300">🔥 전설의 트레이너 레드 (Lv. 보정 매치)</p>
@@ -1028,17 +1029,11 @@
 
     const STARTER_IDS = Object.values(POKEMON_DB).filter(p => p.starter).map(p => p.id);
 
-    function getSpriteUrl(id, shiny = false) {
-      if (shiny) {
-        return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/${id}.png`;
-      }
-      return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
-    }
-
-    function renderPokemonImg(id, shiny = false, extraClass = 'w-full h-full object-contain') {
-      const url = getSpriteUrl(id, shiny);
-      const fallback = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;
-      return `<img src="${url}" onerror="this.onerror=null;this.src='${fallback}'" alt="${POKEMON_DB[id]?.name || ''}" class="${extraClass}" />`;
+    function artURL(key){return window.ART_DATA?.[key]||'./art/'+key+'.png'}
+    function renderPokemonImg(id, shiny=false, extraClass='w-full h-full object-contain', back=false){
+      const key=(back?(shiny?'r':'b'):(shiny?'s':'f'))+id;
+      const n=FRAME_COUNTS[key]||1;
+      return `<span role="img" aria-label="${POKEMON_DB[id]?.name||''}" class="monster-sheet ${extraClass}" style="--sprite:url('${artURL(key)}');--steps:${n};--travel:${100*n}%;--speed:${n/18}s"></span>`
     }
 
     /* =====================================================================
@@ -1200,7 +1195,7 @@
 
     let gameState = {
       trainerName: '레드',
-      trainerId: 'PKM-' + Math.floor(1000 + Math.random() * 9000),
+      trainerId: '',
       money: 3000,
       playSeconds: 0,
       currentRegion: 'kanto',
@@ -1241,6 +1236,7 @@
     }
 
     function writeSaveToSlot(slotIdx) {
+      Journey.track(slotIdx);
       const slots = getAllSaveSlots();
       const snapshot = JSON.parse(JSON.stringify(gameState));
       snapshot.savedAt = new Date().toLocaleString('ko-KR');
@@ -1254,6 +1250,7 @@
       const data = slots[slotIdx];
       if (!data) return false;
       gameState = data;
+      Journey.resume(slotIdx);
       gameState.party.forEach(m => refreshPokemonStats(m, true));
       gameState.pcBox.forEach(m => refreshPokemonStats(m, true));
       return true;
@@ -1401,13 +1398,13 @@
     }
 
     function startNewAdventure() {
+      if(!Journey.ready()) return;
       if (!selectedStarterId) return;
       SoundFX.levelUp();
-      const nameInput = document.getElementById('input-trainer-name').value.trim();
+
       const starterMon = createPokemonInstance(selectedStarterId, 5);
       gameState = {
-        trainerName: nameInput || '레드',
-        trainerId: 'PKM-' + Math.floor(1000 + Math.random() * 9000),
+        ...Journey.profile(),
         money: 3000,
         playSeconds: 0,
         currentRegion: 'kanto',
@@ -1427,42 +1424,14 @@
         },
         playerPos: { x: 7, y: 8, dir: 'down' }
       };
-      writeSaveToSlot(0);
+      Overworld.reset();writeSaveToSlot(Journey.slot());
       switchScreen('world');
-      openFieldDialog('오박사', `${gameState.trainerName}! ${POKEMON_DB[selectedStarterId].name}(성격: ${NATURES[starterMon.natureIdx].name})와 함께 모험을 떠나는구나! 풀숲에서 야생 포켓몬을 만나고, 3개 지방의 체육관 배지를 모아보렴!`);
+      openFieldDialog('오박사', `${gameState.trainerName}! ${POKEMON_DB[selectedStarterId].name}(성격: ${NATURES[starterMon.natureIdx].name})와 함께 모험을 떠나는구나! 풀숲에서 야생 포켓몬을 만나고, 마을 북쪽 1번도로를 지나 상록시티로 가 보렴!`);
     }
 
     /* =====================================================================
        10. 2D 타일맵 오픈월드 렌더링 & 이동/상호작용 엔진
        ===================================================================== */
-    const MAP_COLS = 20;
-    const MAP_ROWS = 13;
-    // 0: 잔디, 1: 길, 2: 풀숲(야생 조우), 3: 벽/나무, 4: 포켓몬센터, 5: 프렌들리숍, 6: 체육관, 7: 전설의 제단
-    const WORLD_MAP = [
-      [3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3],
-      [3,4,4,4,0,0,1,1,1,1,1,1,0,0,6,6,6,0,7,3],
-      [3,4,4,4,0,0,1,0,0,0,0,1,0,0,6,6,6,0,0,3],
-      [3,0,1,0,0,0,1,0,2,2,0,1,0,0,0,1,0,0,0,3],
-      [3,0,1,1,1,1,1,1,2,2,1,1,1,1,1,1,1,1,0,3],
-      [3,0,0,0,0,0,1,0,2,2,0,1,0,0,0,0,0,1,0,3],
-      [3,5,5,5,0,0,1,0,0,0,0,1,2,2,2,2,0,1,0,3],
-      [3,5,5,5,0,0,1,1,1,1,1,1,2,2,2,2,1,1,0,3],
-      [3,0,1,0,0,0,1,0,0,0,0,1,2,2,2,2,0,0,0,3],
-      [3,0,1,1,1,1,1,1,1,1,1,1,0,0,0,0,2,2,0,3],
-      [3,0,0,2,2,2,0,0,1,0,0,0,0,2,2,2,2,2,0,3],
-      [3,0,0,2,2,2,0,0,1,0,0,0,0,2,2,2,2,2,0,3],
-      [3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3]
-    ];
-
-    const WORLD_NPCS = [
-      { id: 'nurse',   name: '간호순',       x: 2,  y: 3, color: '#f472b6', role: 'heal' },
-      { id: 'shop',    name: '숍 점원',      x: 2,  y: 8, color: '#38bdf8', role: 'shop' },
-      { id: 'prof',    name: '오박사',       x: 8,  y: 8, color: '#facc15', role: 'prof' },
-      { id: 'trainer', name: '라이벌 그린',  x: 11, y: 5, color: '#fb7185', role: 'trainer' },
-      { id: 'gym',     name: '체육관 관장',  x: 15, y: 3, color: '#a855f7', role: 'gym' },
-      { id: 'legend',  name: '전설의 수호자', x: 18, y: 2, color: '#f97316', role: 'legend' }
-    ];
-
     const TIME_MODES = [
       { label: '☀️ 낮', tint: null },
       { label: '🌇 노을', tint: 'rgba(249, 115, 22, 0.16)' },
@@ -1478,13 +1447,7 @@
     const worldCanvas = document.getElementById('world-canvas');
     const worldCtx = worldCanvas ? worldCanvas.getContext('2d') : null;
 
-    function resizeWorldCanvas() {
-      if (!worldCanvas) return;
-      const parent = worldCanvas.parentElement;
-      worldCanvas.width = parent.clientWidth || 960;
-      worldCanvas.height = parent.clientHeight || 410;
-    }
-
+    function resizeWorldCanvas(){Overworld.dims()}
     function updateWorldHud() {
       const reg = REGIONS_DATA[gameState.currentRegion] || REGIONS_DATA.kanto;
       const totalBadges = (gameState.badges.kanto || 0) + (gameState.badges.johto || 0) + (gameState.badges.hoenn || 0);
@@ -1495,7 +1458,8 @@
       document.getElementById('hud-party-mini').textContent = `파티 ${gameState.party.length}/6 • PC ${gameState.pcBox.length}마리`;
 
       const ch = STORY_CHAPTERS[Math.min(gameState.storyStep - 1, STORY_CHAPTERS.length - 1)];
-      document.getElementById('hud-quest-text').textContent = `${ch.title} — ${ch.desc}`;
+      const won=gameState.titles?.[reg.id],count=gameState.badges[reg.id],elite=gameState.elite?.[reg.id]||0;
+      document.getElementById('hud-quest-text').textContent = won ? (reg.id==='hoenn'?'세 지방 챔피언 등극!':'우승 완료 · 지방 이동에서 다음 지방으로 출발하세요.') : count===8 ? (elite===4?'체육관에서 챔피언에게 도전하세요.':'체육관에서 사천왕 '+(elite+1)+'에게 도전하세요.') : reg.name+' · '+(count+1)+'번째 배지에 도전하세요.';
     }
 
     function renderWorldLoop() {
@@ -1505,109 +1469,7 @@
 
       const W = worldCanvas.width;
       const H = worldCanvas.height;
-      const tileW = W / MAP_COLS;
-      const tileH = H / MAP_ROWS;
-      const reg = REGIONS_DATA[gameState.currentRegion] || REGIONS_DATA.kanto;
-
-      worldCtx.clearRect(0, 0, W, H);
-
-      for (let r = 0; r < MAP_ROWS; r++) {
-        for (let c = 0; c < MAP_COLS; c++) {
-          const t = WORLD_MAP[r][c];
-          const x = c * tileW;
-          const y = r * tileH;
-
-          // 기본 잔디
-          worldCtx.fillStyle = reg.themeGrass;
-          worldCtx.fillRect(x, y, tileW + 0.5, tileH + 0.5);
-
-          if (t === 1) {
-            worldCtx.fillStyle = reg.themePath;
-            worldCtx.fillRect(x, y, tileW + 0.5, tileH + 0.5);
-          } else if (t === 2) {
-            worldCtx.fillStyle = reg.themeTallGrass;
-            worldCtx.fillRect(x + 2, y + 2, tileW - 4, tileH - 4);
-            worldCtx.fillStyle = '#4ade80';
-            const sway = Math.sin(worldAnim.tick * 0.06 + c + r) * 2;
-            worldCtx.fillRect(x + 7 + sway, y + 8, 3, tileH - 14);
-            worldCtx.fillRect(x + tileW - 11 + sway, y + 8, 3, tileH - 14);
-          } else if (t === 3) {
-            worldCtx.fillStyle = '#064e3b';
-            worldCtx.fillRect(x, y, tileW + 0.5, tileH + 0.5);
-            worldCtx.fillStyle = '#047857';
-            worldCtx.beginPath();
-            worldCtx.arc(x + tileW / 2, y + tileH / 2, Math.min(tileW, tileH) * 0.38, 0, Math.PI * 2);
-            worldCtx.fill();
-          } else if (t === 4) {
-            worldCtx.fillStyle = '#f43f5e';
-            worldCtx.fillRect(x + 1, y + 1, tileW - 2, tileH - 2);
-          } else if (t === 5) {
-            worldCtx.fillStyle = '#0284c7';
-            worldCtx.fillRect(x + 1, y + 1, tileW - 2, tileH - 2);
-          } else if (t === 6) {
-            worldCtx.fillStyle = '#7e22ce';
-            worldCtx.fillRect(x + 1, y + 1, tileW - 2, tileH - 2);
-          } else if (t === 7) {
-            worldCtx.fillStyle = '#ea580c';
-            worldCtx.beginPath();
-            worldCtx.arc(x + tileW / 2, y + tileH / 2, Math.min(tileW, tileH) * 0.42, 0, Math.PI * 2);
-            worldCtx.fill();
-          }
-        }
-      }
-
-      // 건물 간판 텍스트
-      worldCtx.font = 'bold 11px "Jua", sans-serif';
-      worldCtx.textAlign = 'center';
-      worldCtx.fillStyle = '#ffffff';
-      worldCtx.fillText('포켓몬센터', 2.5 * tileW, 2.1 * tileH);
-      worldCtx.fillText('프렌들리숍', 2.5 * tileW, 7.1 * tileH);
-      worldCtx.fillText('체육관(GYM)', 15.5 * tileW, 2.1 * tileH);
-      worldCtx.fillText('전설 제단', 18.5 * tileW, 0.85 * tileH);
-
-      // NPC 렌더링
-      WORLD_NPCS.forEach(npc => {
-        const cx = (npc.x + 0.5) * tileW;
-        const cy = (npc.y + 0.5) * tileH;
-        worldCtx.fillStyle = 'rgba(0,0,0,0.35)';
-        worldCtx.beginPath();
-        worldCtx.ellipse(cx, cy + tileH * 0.3, tileW * 0.25, tileH * 0.12, 0, 0, Math.PI * 2);
-        worldCtx.fill();
-
-        worldCtx.fillStyle = npc.color;
-        worldCtx.beginPath();
-        worldCtx.arc(cx, cy, Math.min(tileW, tileH) * 0.3, 0, Math.PI * 2);
-        worldCtx.fill();
-        worldCtx.strokeStyle = '#ffffff';
-        worldCtx.lineWidth = 2;
-        worldCtx.stroke();
-
-        worldCtx.fillStyle = '#fef08a';
-        worldCtx.font = 'bold 10px "Noto Sans KR", sans-serif';
-        worldCtx.fillText(npc.name, cx, cy - tileH * 0.36);
-      });
-
-      // 플레이어 캐릭터 렌더링
-      const px = (gameState.playerPos.x + 0.5) * tileW;
-      const py = (gameState.playerPos.y + 0.5) * tileH;
-      const bob = Math.sin(worldAnim.tick * 0.14) * 2;
-      worldCtx.fillStyle = 'rgba(0,0,0,0.4)';
-      worldCtx.beginPath();
-      worldCtx.ellipse(px, py + tileH * 0.32, tileW * 0.27, tileH * 0.12, 0, 0, Math.PI * 2);
-      worldCtx.fill();
-
-      worldCtx.fillStyle = '#ef4444';
-      worldCtx.beginPath();
-      worldCtx.arc(px, py + bob, Math.min(tileW, tileH) * 0.32, 0, Math.PI * 2);
-      worldCtx.fill();
-      worldCtx.strokeStyle = '#ffffff';
-      worldCtx.lineWidth = 2.5;
-      worldCtx.stroke();
-
-      worldCtx.fillStyle = '#ffffff';
-      worldCtx.font = 'bold 11px "Jua", sans-serif';
-      worldCtx.fillText(gameState.trainerName, px, py - tileH * 0.4 + bob);
-
+      if(Overworld.draw(worldCtx,W,H,performance.now())===false)return;
       // 시간대 오버레이
       const tMode = TIME_MODES[worldAnim.timeIdx];
       if (tMode && tMode.tint) {
@@ -1685,67 +1547,10 @@
       updateWorldHud();
     }
 
-    function movePlayer(dir) {
-      if (dialogState.open) return;
-      if (!document.getElementById('world-sysmenu').classList.contains('hidden')) return;
-
-      gameState.playerPos.dir = dir;
-      let nx = gameState.playerPos.x;
-      let ny = gameState.playerPos.y;
-      if (dir === 'up') ny--;
-      if (dir === 'down') ny++;
-      if (dir === 'left') nx--;
-      if (dir === 'right') nx++;
-
-      if (nx < 0 || nx >= MAP_COLS || ny < 0 || ny >= MAP_ROWS) return;
-      const tile = WORLD_MAP[ny][nx];
-      if (tile === 3 || tile === 4 || tile === 5 || tile === 6) return;
-      if (WORLD_NPCS.some(n => n.x === nx && n.y === ny)) return;
-
-      gameState.playerPos.x = nx;
-      gameState.playerPos.y = ny;
-
-      // 풀숲(타일 2) 야생 포켓몬 조우 판정
-      if (tile === 2 && Math.random() < 0.24) {
-        triggerWildEncounter();
-      }
-    }
-
-    function interactWorld() {
-      if (dialogState.open) {
-        const hasChoices = !document.getElementById('dialog-choices').classList.contains('hidden');
-        if (!hasChoices) closeFieldDialog();
-        return;
-      }
-
-      const { x, y, dir } = gameState.playerPos;
-      const offsets = [
-        dir === 'up' ? [0, -1] : dir === 'down' ? [0, 1] : dir === 'left' ? [-1, 0] : [1, 0],
-        [0, -1], [0, 1], [-1, 0], [1, 0]
-      ];
-
-      for (const [dx, dy] of offsets) {
-        const tx = x + dx;
-        const ty = y + dy;
-        const npc = WORLD_NPCS.find(n => n.x === tx && n.y === ty);
-        if (npc) {
-          SoundFX.click();
-          handleNpcInteraction(npc);
-          return;
-        }
-        if (WORLD_MAP[ty]?.[tx] === 7) {
-          SoundFX.click();
-          const reg = REGIONS_DATA[gameState.currentRegion];
-          openFieldDialog('전설의 제단', `${reg.name}의 수호신 [${reg.legendary.name} Lv.${reg.legendary.lv}]의 기운이 느껴진다! 도전하시겠습니까?`, [
-            { label: `⚔️ ${reg.legendary.name}에게 도전한다!`, action: () => startLegendaryBattle() },
-            { label: '물러난다', action: () => {} }
-          ]);
-          return;
-        }
-      }
-    }
-
+    function movePlayer(dir){Overworld.move(dir)}
+    function interactWorld(){Overworld.talk()}
     function handleNpcInteraction(npc) {
+      if(Journey.interact(npc)) return;
       const reg = REGIONS_DATA[gameState.currentRegion];
       if (npc.role === 'heal') {
         healAllParty();
@@ -1758,8 +1563,8 @@
       } else if (npc.role === 'prof') {
         openFieldDialog('오박사', `현재 ${gameState.trainerName}의 도감 등록 수는 ${gameState.caughtIds.length}종이구나! 각 포켓몬의 6대 능력치와 성격(▲/▼)을 잘 살펴보며 육성하렴!`);
       } else if (npc.role === 'trainer') {
-        openFieldDialog('라이벌 그린', `승부다, ${gameState.trainerName}! 네 파트너가 얼마나 강해졌는지 시험해 주지!`, [
-          { label: '⚔️ 트레이너 배틀 시작!', action: () => startTrainerBattle('라이벌 그린', [{ id: 16, lv: 6 }, { id: 25, lv: 8 }], 600, false) },
+        openFieldDialog(Journey.npc(npc), `승부다, ${gameState.trainerName}! 네 파트너가 얼마나 강해졌는지 시험해 주지!`, [
+          { label: '⚔️ 트레이너 배틀 시작!', action: () => startTrainerBattle(Journey.npc(npc), [{ id: 16, lv: 6 }, { id: 25, lv: 8 }], 600, false) },
           { label: '준비하고 올게', action: () => {} }
         ]);
       } else if (npc.role === 'gym') {
@@ -1848,6 +1653,8 @@
       };
 
       const stage = document.getElementById('battle-stage');
+      const key=cfg.isGym?'bggym':worldAnim.timeIdx===2?'bgfield_night':worldAnim.timeIdx===1?'bgfield_eve':gameState.playerPos.map===104?'bgforest':'bgfield';
+      stage.style.backgroundImage='url("'+artURL(key)+'")';
       if (worldAnim.timeIdx === 2) stage.classList.add('night-mode');
       else stage.classList.remove('night-mode');
 
@@ -1931,7 +1738,7 @@
       // 스프라이트 갱신
       const p1Box = document.getElementById('p1-sprite-box');
       const p2Box = document.getElementById('p2-sprite-box');
-      p1Box.innerHTML = renderPokemonImg(myMon.speciesId, myMon.shiny, `w-full h-full object-contain ${myMon.gimmick === 'mega' ? 'mega-aura' : myMon.gimmick === 'gmax' ? 'gmax-aura' : ''}`);
+      p1Box.innerHTML = renderPokemonImg(myMon.speciesId, myMon.shiny, `w-full h-full object-contain ${myMon.gimmick === 'mega' ? 'mega-aura' : myMon.gimmick === 'gmax' ? 'gmax-aura' : ''}`,true);
       p2Box.innerHTML = renderPokemonImg(oppMon.speciesId, oppMon.shiny, `w-full h-full object-contain ${oppMon.gimmick === 'mega' ? 'mega-aura' : oppMon.gimmick === 'gmax' ? 'gmax-aura' : ''}`);
 
       // 메가진화 & 거다이맥스 버튼 상태
@@ -2174,10 +1981,12 @@
         // 배틀 최종 승리
         gameState.money += battle.rewardMoney;
         let extraMsg = '';
+        if (battle.leagueRound) extraMsg=Journey.victory(battle.leagueRound);
         if (battle.isGym) {
           const regId = gameState.currentRegion;
           gameState.badges[regId] = Math.min(8, (gameState.badges[regId] || 0) + 1);
           if (gameState.storyStep < 4) gameState.storyStep = 4;
+          Journey.save();
           extraMsg = ` 🏅 ${REGIONS_DATA[regId].name} 체육관 배지를 획득했다!`;
         }
         if (oppMon.speciesId === 150 || oppMon.speciesId === 249 || oppMon.speciesId === 384) {
@@ -2696,7 +2505,7 @@
               <h4 class="font-game text-2xl text-white mt-1">${gameState.trainerName}</h4>
             </div>
             <div class="text-right font-mono text-xs text-sky-300">
-              <p>ID No. ${gameState.trainerId}</p>
+              <p>${gameState.avatar==='F'?'여':'남'} · 라이벌 ${gameState.rivalName||'그린'}<br>ID ${gameState.trainerId}</p>
               <p class="text-slate-400 mt-0.5">PLAY ${formatPlayTime(gameState.playSeconds)}</p>
             </div>
           </div>
@@ -2746,7 +2555,7 @@
 
     function openRegionsModal() {
       document.getElementById('regions-grid').innerHTML = Object.values(REGIONS_DATA).map(reg => {
-        const isCurrent = gameState.currentRegion === reg.id;
+        const isCurrent = gameState.currentRegion === reg.id; const locked=!Journey.allowed(reg.id);
         return `
           <div class="p-3.5 rounded-2xl border-2 ${isCurrent ? 'bg-indigo-950/60 border-amber-400' : 'bg-slate-900 border-slate-700'} flex flex-col justify-between">
             <div>
@@ -2756,8 +2565,8 @@
               <p class="text-xs text-amber-300 mt-0.5">전설: ${reg.legendary.name} (Lv.${reg.legendary.lv})</p>
               <p class="text-xs text-emerald-300 mt-1 font-bold">보유 배지: ${gameState.badges[reg.id] || 0} / 8</p>
             </div>
-            <button type="button" data-reg="${reg.id}" ${isCurrent ? 'disabled' : ''} class="btn-move-region btn-3d mt-3 w-full py-2 rounded-xl bg-sky-600 disabled:bg-slate-800 text-xs font-black text-white">
-              ${isCurrent ? '현재 체류 중' : `${reg.name}으로 이동`}
+            <button type="button" data-reg="${reg.id}" ${isCurrent||locked ? 'disabled' : ''} class="btn-move-region btn-3d mt-3 w-full py-2 rounded-xl bg-sky-600 disabled:bg-slate-800 text-xs font-black text-white">
+              ${locked?'이전 지방 우승 필요':isCurrent ? '현재 체류 중' : `${reg.name}으로 이동`}
             </button>
           </div>
         `;
@@ -2766,11 +2575,12 @@
       document.querySelectorAll('.btn-move-region').forEach(btn => {
         btn.onclick = () => {
           SoundFX.click();
+          if(!Journey.allowed(btn.dataset.reg))return;
           gameState.currentRegion = btn.dataset.reg;
-          gameState.playerPos = { x: 7, y: 8, dir: 'down' };
+          Overworld.reset();
           document.getElementById('modal-regions').classList.add('hidden');
           updateWorldHud();
-          openFieldDialog('비행 택시 안내', `${REGIONS_DATA[gameState.currentRegion].name}(${REGIONS_DATA[gameState.currentRegion].area})에 도착했습니다!`);
+          Journey.arrive();
         };
       });
 
@@ -2872,6 +2682,8 @@
        ===================================================================== */
     window.onload = function () {
       updateTitleSavePreview();
+      document.querySelectorAll('.title-partner').forEach(el=>el.innerHTML=renderPokemonImg(+el.dataset.mon));
+      Overworld.prefetch(55);
       resizeWorldCanvas();
       resizeBattleCanvas();
       renderWorldLoop();
@@ -2913,8 +2725,7 @@
         selectedStarterId = null;
         starterGenFilter = 'all';
         document.getElementById('btn-confirm-starter').disabled = true;
-        renderStarterScreen();
-        switchScreen('starter');
+        Journey.setup();
       };
 
       document.getElementById('btn-title-manage-saves').onclick = () => {
@@ -2937,7 +2748,7 @@
       };
 
       document.querySelectorAll('.dpad-btn').forEach(btn => {
-        btn.onclick = () => movePlayer(btn.dataset.dir);
+        btn.onclick = e => {if(e.detail===0) movePlayer(btn.dataset.dir)};
       });
       document.getElementById('btn-interact-pad').onclick = interactWorld;
 
@@ -3067,6 +2878,7 @@
 
       // 키보드 조작 (방향키 / WASD / Space / Enter / Z / ESC / X)
       window.addEventListener('keydown', (e) => {
+        if(document.getElementById('adventure-panel').open) return;
         if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
         const inWorld = !document.getElementById('screen-world').classList.contains('hidden');
         if (!inWorld) return;
@@ -3095,5 +2907,13 @@
       switchScreen('title');
     };
   </script>
+<dialog id="adventure-panel"></dialog>
+<script src="./adventure/config.js"></script>
+<script src="./adventure/maps.js"></script>
+<script src="./adventure/draw.js"></script>
+<script src="./adventure/frames.js"></script>
+<script src="./adventure/field.js"></script>
+<script src="./adventure/journey.js"></script>
+<script src="./adventure/arena.js"></script>
 </body>
 </html>
