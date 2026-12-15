@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>포켓몬스터 어드벤처 &amp; 온라인 아레나 v11.0</title>
+  <title>포켓몬스터 어드벤처 &amp; 온라인 아레나 v11.5</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -37,11 +37,11 @@
           #15803d 100%);
       position: relative;
       overflow: hidden;
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease;
       transform-origin: center center;
     }
-    .stadium-bg.cam-focus-p1 { transform: scale(1.045) translate(12px, -6px); }
-    .stadium-bg.cam-focus-p2 { transform: scale(1.045) translate(-12px, 6px); }
+    .stadium-bg.cam-focus-p1 { transform: scale(1.06) translate(16px, -8px); }
+    .stadium-bg.cam-focus-p2 { transform: scale(1.06) translate(-16px, 8px); }
     .stadium-bg::before {
       content: '';
       position: absolute;
@@ -166,7 +166,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="font-game text-base sm:text-lg text-white leading-none">포켓몬 어드벤처 PRO</h1>
-            <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-gradient-to-r from-amber-300 via-rose-400 to-sky-400 text-slate-950">v11.0 SMOOTH</span>
+            <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-gradient-to-r from-amber-300 via-rose-400 to-sky-400 text-slate-950">v11.5 CHAMPIONS</span>
           </div>
           <p id="header-user-sub" class="text-[11px] text-slate-400">캐릭터와 닉네임을 선택해 모험을 시작하세요</p>
         </div>
@@ -2301,7 +2301,7 @@
         showWorldDialog(t.name, t.dialog, [
           { label: '⚔️ 승부한다!', cls: 'bg-rose-600 text-white', fn: () => {
             closeWorldDialog();
-            startTrainerBattle({ ...t, role: 'trainer' });
+            triggerBattleTransition(() => startTrainerBattle({ ...t, role: 'trainer' }));
           }}
         ]);
       }, 650);
@@ -2757,7 +2757,10 @@
         }
         SoundFX.encounter();
         showWorldDialog(lg.name, lg.dialog, [
-          { label: `${lg.icon} 전설에 도전!`, cls: 'bg-fuchsia-600 text-white', fn: () => { closeWorldDialog(); startWildBattle(lg.dex, lg.lv, true, lg.id); } },
+          { label: `${lg.icon} 전설에 도전!`, cls: 'bg-fuchsia-600 text-white', fn: () => {
+            closeWorldDialog();
+            triggerBattleTransition(() => startWildBattle(lg.dex, lg.lv, true, lg.id));
+          }},
           { label: '물러난다', cls: 'bg-slate-700 text-white', fn: closeWorldDialog }
         ]);
       }
@@ -4322,6 +4325,7 @@
           const stg = document.getElementById('battle-stage');
           stg.classList.add(`cam-focus-${atkVisual}`);
           const aBox = document.getElementById(`${atkVisual}-sprite-box`), dBox = document.getElementById(`${defVisual}-sprite-box`);
+          aBox.classList.remove('anim-idle');
           aBox.classList.add(mv.cat === 'spc' ? 'anim-cast' : `anim-dash-${atkVisual}`);
 
           await playChampionsAttackVfx(atkVisual, defVisual, mv, eff, isCrit, false);
@@ -4330,6 +4334,7 @@
           if (eff > 0) stg.classList.add(`cam-focus-${defVisual}`);
           SoundFX.hit(eff);
           aBox.classList.remove('anim-cast', 'anim-dash-p1', 'anim-dash-p2');
+          aBox.classList.add('anim-idle');
 
           if (eff === 0) {
             spawnFloat(defVisual, '효과가 없다...', '#cbd5e1');
@@ -4337,6 +4342,7 @@
             await wait(700);
           } else {
             def.hp = Math.max(0, def.hp - dmg);
+            dBox.classList.remove('anim-idle');
             dBox.classList.add(`anim-hit-${defVisual}`);
             if (eff >= 2 || isCrit) {
               stg.classList.add('anim-stage-shake');
@@ -4362,6 +4368,7 @@
             renderBattleHUD();
             await wait(520);
             dBox.classList.remove('anim-hit-p1', 'anim-hit-p2');
+            dBox.classList.add('anim-idle');
           }
           stg.classList.remove('cam-focus-p1', 'cam-focus-p2');
         }
@@ -4567,17 +4574,15 @@
             vfxBeam = null;
             if (eff > 0) {
               vfxFlashColor = isCrit ? '#fef08a' : (eff >= 2 ? hex : '#ffffff');
-              vfxFlashAlpha = (isCrit || eff >= 2) ? 0.55 : 0.28;
-              shockwaves.push({ x: dst.x, y: dst.y, r: 12, maxR: (isCrit || eff >= 2) ? 105 : 75, alpha: 1, color: hex, shrink: false });
-              if (eff >= 2 || isCrit) {
-                shockwaves.push({ x: dst.x, y: dst.y, r: 6, maxR: 65, alpha: 0.9, color: '#ffffff', shrink: false });
-              }
+              vfxFlashAlpha = (isCrit || eff >= 2) ? 0.62 : 0.32;
+              shockwaves.push({ x: dst.x, y: dst.y, r: 12, maxR: (isCrit || eff >= 2) ? 115 : 82, alpha: 1, color: hex, shrink: false });
+              shockwaves.push({ x: dst.x, y: dst.y, r: 6, maxR: 68, alpha: 0.95, color: '#ffffff', shrink: false });
               if (mv.cat === 'phy') {
-                slashArcs.push({ x: dst.x, y: dst.y, angle: -0.7, len: 68, alpha: 1, color: '#ffffff' });
-                slashArcs.push({ x: dst.x, y: dst.y, angle: 0.7, len: 68, alpha: 1, color: hex });
+                slashArcs.push({ x: dst.x, y: dst.y, angle: -0.75, len: 76, progress: 0.2, alpha: 1, color: '#ffffff' });
+                slashArcs.push({ x: dst.x, y: dst.y, angle: 0.75, len: 76, progress: 0.2, alpha: 1, color: hex });
               }
-              spawnParticles(defSide, hex, eff >= 2 ? 30 : 18);
-              spawnParticles(defSide, '#ffffff', 10);
+              spawnParticles(defSide, hex, eff >= 2 ? 32 : 20);
+              spawnParticles(defSide, '#ffffff', 12);
             }
             resolve();
           }, 210);
@@ -4634,7 +4639,8 @@
 
       for (let i = slashArcs.length - 1; i >= 0; i--) {
         const sl = slashArcs[i];
-        sl.alpha -= 0.075;
+        sl.progress = Math.min(1, (sl.progress || 0) + 0.18);
+        sl.alpha -= 0.07;
         if (sl.alpha <= 0) { slashArcs.splice(i, 1); continue; }
         vfxCtx.save();
         vfxCtx.globalAlpha = sl.alpha;
@@ -4642,7 +4648,7 @@
         vfxCtx.rotate(sl.angle);
         vfxCtx.fillStyle = sl.color;
         vfxCtx.beginPath();
-        vfxCtx.ellipse(0, 0, sl.len, 5, 0, 0, Math.PI * 2);
+        vfxCtx.ellipse(0, 0, sl.len * sl.progress, 6 * (1.2 - sl.progress * 0.4), 0, 0, Math.PI * 2);
         vfxCtx.fill();
         vfxCtx.restore();
       }
