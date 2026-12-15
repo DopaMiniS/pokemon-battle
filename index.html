@@ -204,6 +204,21 @@
 #screen-battle .lesson-next:not(.pad-selected){outline:none}
 .pad-help{display:flex;justify-content:center;flex-wrap:wrap;gap:5px 14px;font-size:12px;color:#d6e4f6;padding:6px 0 10px}
 .pad-help kbd{font:bold 12px monospace;border:1px solid #61738a;border-bottom-width:2px;padding:1px 5px;border-radius:5px;background:#24334a;color:#ffe28a}
+.scene-shade{position:fixed;inset:0;z-index:2147483646;background:#040814;pointer-events:auto;overflow:hidden;touch-action:none}
+.scene-field{position:absolute}
+.scene-duel{background:transparent}
+.scene-duel i{position:absolute;left:0;width:100%;height:calc(50% + 1px);background:#040814}
+.scene-duel i:first-child{top:0;background:linear-gradient(180deg,#040814 55%,#10233a 94%,#517c8c 99%,#fae8ae)}
+.scene-duel i:last-child{bottom:0;background:linear-gradient(0deg,#040814 55%,#10233a 94%,#517c8c 99%,#fae8ae)}
+@media(prefers-reduced-motion:no-preference){
+ #world-dialog:not(.hidden),#world-sysmenu:not(.hidden),#adventure-panel[open],.fixed[id^="modal-"]:not(.hidden)>div:first-child{animation:scene-rise .19s ease-out both}
+ #adventure-panel[open]::backdrop,.fixed[id^="modal-"]:not(.hidden){animation:scene-appear .16s ease-out}
+ #adventure-panel .oak-scene+p,#adventure-panel .oak-scene+h2+p,#profile{animation:scene-appear .22s ease-out}
+}
+@keyframes scene-rise{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+@keyframes scene-appear{from{opacity:0}to{opacity:1}}
+
+#adventure-panel.scene-leave::backdrop{animation:scene-appear .2s ease-in reverse both}
 
 </style>
 </head>
@@ -243,7 +258,7 @@
         <h1 class="font-impact text-3xl sm:text-5xl text-transparent bg-clip-text bg-gradient-to-b from-amber-200 via-amber-400 to-orange-500 drop-shadow-[0_4px_0_rgba(15,23,42,0.95)] tracking-tight">
           포켓몬스터 모험의 시작
         </h1>
-        <p class="font-game text-sky-200 text-sm sm:text-base mt-1">THE JOURNEY BEGINS  ·  KANTO / JOHTO / HOENN</p>
+        <p class="font-game text-sky-200 text-sm sm:text-base mt-1">THE JOURNEY BEGINS  ·  KANTO / JOHTO / HOENN · v0.4.2</p>
 
         <!-- 타이틀 마스코트 3마리 -->
         <div class="flex items-center justify-center gap-4 sm:gap-8 my-4">
@@ -832,7 +847,7 @@
               const gain = c.createGain();
               osc.type = currentTrack === 'battle' ? 'sawtooth' : 'triangle';
               osc.frequency.setValueAtTime(freq, c.currentTime);
-              gain.gain.setValueAtTime(0.03, c.currentTime);
+              gain.gain.setValueAtTime(0.03*Scenes.volume, c.currentTime);
               gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.22);
               osc.connect(gain);
               gain.connect(c.destination);
@@ -1681,11 +1696,13 @@
       else stage.classList.remove('night-mode');
 
       document.getElementById('b-log').innerHTML = '';
+      Scenes.run('battle',()=>{
       switchScreen('battle');
       updateBattleHud();
       const oppMon = battle.oppParty[0];
       setBattleMessage(`${battle.mode === 'wild' ? '야생의' : battle.oppName + '의'} ${POKEMON_DB[oppMon.speciesId].name}${oppMon.shiny ? ' ✨(이로치!)' : ''}이(가) 나타났다!`);
       showBattleMenu('main');
+      });
     }
 
     function setBattleMessage(msg) {
@@ -2052,10 +2069,14 @@
     }
 
     function endBattleToWorld() {
+      if(!battle)return;
+      battle.busy=true;
+      Scenes.run('return',()=>{
       const previous=battle;
       battle = null;
       switchScreen('world');
       if(previous?.lesson)Prologue.finished(previous);
+      },gameState.playerPos.map);
     }
 
     /* =====================================================================
@@ -2604,11 +2625,13 @@
         btn.onclick = () => {
           SoundFX.click();
           if(!Journey.allowed(btn.dataset.reg))return;
+          Scenes.run('region',()=>{
           gameState.currentRegion = btn.dataset.reg;
           Overworld.reset();
           document.getElementById('modal-regions').classList.add('hidden');
           updateWorldHud();
           Journey.arrive();
+          });
         };
       });
 
@@ -2664,12 +2687,12 @@
       listEl.querySelectorAll('.btn-slot-load').forEach(btn => {
         btn.onclick = () => {
           const idx = Number(btn.dataset.loadslot);
-          if (loadSaveFromSlot(idx)) {
+          Scenes.run('menu',()=>{if (loadSaveFromSlot(idx)) {
             SoundFX.levelUp();
             document.getElementById('modal-save').classList.add('hidden');
             switchScreen('world');
             if(!Prologue.resume())openFieldDialog('리포트 시스템', `SLOT ${idx + 1}의 모험 데이터를 성공적으로 불러왔습니다!`);
-          }
+          }});
         };
       });
 
@@ -2740,9 +2763,11 @@
         SoundFX.click();
         const slots = getAllSaveSlots();
         const firstIdx = slots.findIndex(s => s !== null);
-        if (firstIdx !== -1 && loadSaveFromSlot(firstIdx)) {
+        if (firstIdx !== -1) {
+          Scenes.run('menu',()=>{if(!loadSaveFromSlot(firstIdx))return;
           switchScreen('world');
           if(!Prologue.resume())openFieldDialog('리포트 시스템', `SLOT ${firstIdx + 1}에서 모험을 이어서 시작합니다!`);
+          });
         } else {
           openSaveModal(true);
         }
@@ -2764,7 +2789,7 @@
       // 스타팅 선택 화면 이벤트
       document.getElementById('btn-starter-back-title').onclick = () => {
         SoundFX.click();
-        switchScreen('title');
+        Scenes.run('menu',()=>switchScreen('title'));
       };
       document.getElementById('btn-confirm-starter').onclick = startNewAdventure;
 
@@ -2864,7 +2889,7 @@
           else if (act === 'story') openStoryModal();
           else if (act === 'regions') openRegionsModal();
           else if (act === 'save') openSaveModal(false);
-          else if (act === 'title') switchScreen('title');
+          else if (act === 'title') Scenes.run('menu',()=>switchScreen('title'));
         };
       });
 
@@ -2990,6 +3015,96 @@ const Atlas=(()=>{
 </script>
 <script>
 const FRAME_COUNTS={"f1": 49, "f2": 55, "f3": 83, "f4": 53, "f5": 45, "f6": 72, "f7": 26, "f8": 44, "f9": 122, "f152": 25, "f154": 45, "f155": 128, "f157": 112, "f158": 44, "f160": 41, "f252": 54, "f254": 63, "f255": 74, "f257": 57, "f258": 70, "f260": 46, "f387": 50, "f389": 57, "f390": 70, "f392": 66, "f393": 75, "f395": 65, "f495": 72, "f497": 73, "f498": 59, "f500": 83, "f501": 148, "f503": 96, "f650": 52, "f652": 90, "f653": 73, "f655": 16, "f656": 31, "f658": 23, "f722": 84, "f724": 49, "f725": 118, "f727": 82, "f728": 85, "f730": 92, "f810": 56, "f812": 12, "f813": 73, "f815": 12, "f816": 45, "f818": 95, "f906": 53, "f908": 68, "f909": 26, "f911": 88, "f912": 62, "f914": 54, "f25": 56, "f16": 20, "f18": 35, "f94": 44, "f130": 43, "f149": 51, "f150": 62, "f248": 42, "f249": 60, "f282": 122, "f376": 53, "f384": 57, "f445": 44, "f448": 72, "b1": 49, "b2": 56, "b3": 84, "b4": 53, "b5": 45, "b6": 71, "b7": 26, "b8": 43, "b9": 122, "b152": 25, "b154": 44, "b155": 128, "b157": 112, "b158": 44, "b160": 42, "b252": 54, "b254": 68, "b255": 74, "b257": 56, "b258": 69, "b260": 47, "b387": 48, "b389": 55, "b390": 70, "b392": 67, "b393": 75, "b395": 65, "b495": 73, "b497": 70, "b498": 57, "b500": 83, "b501": 148, "b503": 110, "b650": 15, "b652": 12, "b653": 96, "b655": 16, "b656": 47, "b658": 8, "b722": 84, "b724": 8, "b725": 118, "b727": 82, "b728": 85, "b730": 92, "b810": 56, "b812": 10, "b813": 73, "b815": 10, "b816": 45, "b818": 95, "b906": 8, "b908": 8, "b909": 8, "b911": 8, "b912": 8, "b914": 8, "b25": 57, "b16": 21, "b18": 34, "b94": 44, "b130": 43, "b149": 51, "b150": 63, "b248": 43, "b249": 60, "b282": 121, "b376": 51, "b384": 58, "b445": 45, "b448": 72, "s1": 49, "s2": 55, "s3": 83, "s4": 53, "s5": 45, "s6": 72, "s7": 26, "s8": 44, "s9": 122, "s152": 25, "s154": 45, "s155": 128, "s157": 112, "s158": 44, "s160": 41, "s252": 54, "s254": 63, "s255": 74, "s257": 57, "s258": 70, "s260": 46, "s387": 50, "s389": 57, "s390": 70, "s392": 66, "s393": 75, "s395": 65, "s495": 72, "s497": 73, "s498": 59, "s500": 83, "s501": 148, "s503": 96, "s650": 52, "s652": 90, "s653": 73, "s655": 16, "s656": 31, "s658": 23, "s722": 84, "s724": 49, "s725": 118, "s727": 82, "s728": 85, "s730": 92, "s810": 56, "s812": 12, "s813": 73, "s815": 12, "s816": 45, "s818": 95, "s906": 53, "s908": 68, "s909": 26, "s911": 88, "s912": 62, "s914": 54, "s25": 56, "s16": 20, "s18": 35, "s94": 44, "s130": 43, "s149": 51, "s150": 62, "s248": 42, "s249": 60, "s282": 122, "s376": 53, "s384": 57, "s445": 44, "s448": 72, "r1": 49, "r2": 56, "r3": 84, "r4": 53, "r5": 45, "r6": 71, "r7": 26, "r8": 43, "r9": 122, "r152": 25, "r154": 44, "r155": 128, "r157": 112, "r158": 44, "r160": 42, "r252": 54, "r254": 68, "r255": 74, "r257": 56, "r258": 69, "r260": 47, "r387": 48, "r389": 55, "r390": 70, "r392": 67, "r393": 75, "r395": 65, "r495": 73, "r497": 70, "r498": 57, "r500": 83, "r501": 148, "r503": 110, "r650": 15, "r652": 12, "r653": 104, "r655": 16, "r656": 78, "r658": 8, "r722": 84, "r724": 8, "r725": 118, "r727": 82, "r728": 85, "r730": 92, "r810": 56, "r812": 10, "r813": 73, "r815": 10, "r816": 45, "r818": 95, "r906": 8, "r908": 8, "r909": 8, "r911": 8, "r912": 8, "r914": 8, "r25": 57, "r16": 21, "r18": 34, "r94": 44, "r130": 43, "r149": 51, "r150": 63, "r248": 43, "r249": 60, "r282": 121, "r376": 51, "r384": 58, "r445": 45, "r448": 72};
+
+</script>
+<script>
+// A scene change commits exactly once, while the previous frame is covered.
+const Scenes=(()=>{
+ let busy=false,committing=false,volume=1;
+ const deferred=[];
+ function revealed(fn){if(busy)deferred.push(fn);else fn()}
+ const $=id=>document.getElementById(id);
+ const reduced=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+ const blocked=e=>{
+   if(!busy||e.key==='Tab'&&e.ctrlKey)return;
+   e.preventDefault();e.stopImmediatePropagation();
+ };
+ for(const type of ['click','pointerdown','keydown','wheel'])window.addEventListener(type,blocked,{capture:true,passive:false});
+ async function tween(el,frames,duration){
+   let a;
+   try{
+     a=el.animate(frames,{duration,easing:'cubic-bezier(.42,0,.25,1)',fill:'forwards'});
+     await Promise.race([a.finished,wait(duration+180)]);
+   }catch(_){}
+   Object.assign(el.style,frames[frames.length-1]);
+   a?.cancel();
+ }
+ async function transition(kind,change,dest){
+   const field=kind==='door',fight=kind==='battle',region=kind==='region';
+   const layer=document.createElement('div');
+   layer.className='scene-shade'+(field?' scene-field':'');
+   layer.setAttribute('aria-hidden','true');
+   const host=field?$('world-canvas').parentElement:document.body;
+   host.appendChild(layer);
+   let committed=false;
+   function apply(){
+     committed=committing=true;
+     try{change()}finally{committing=false}
+   }
+   try{
+     if(dest)Overworld.prepare(dest);
+     const panel=$('adventure-panel');
+     if(panel.open){
+       panel.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'}).finished.catch(()=>{});
+       panel.classList.add('scene-leave');
+     }
+     if(fight){
+       layer.classList.add('scene-duel');
+       const panels=[-1,1].map(sign=>{
+         const panel=document.createElement('i');
+         layer.appendChild(panel);
+         return tween(panel,[{transform:'translateY('+sign*104+'%)'},{transform:'translateY(0)'}],335);
+       });
+       await Promise.all(panels);
+       layer.style.background='#040814';
+       await Promise.all([...layer.children].map(p=>tween(p,[{opacity:1},{opacity:0}],85)));
+       layer.replaceChildren();
+     }else await tween(layer,[{opacity:0},{opacity:1}],field?160:region?310:220);
+     apply();
+     if(panel.classList.contains('scene-leave')){
+       panel.classList.remove('scene-leave');
+       panel.getAnimations().forEach(a=>a.cancel());
+     }
+     const ready=async()=>{
+       await frame();
+       if(!$('screen-world').classList.contains('hidden')){
+         const id=Overworld.player().map;
+         while(busy&&layer.isConnected&&!Overworld.ready(id))await frame();
+       }
+       await frame();
+     };
+     await Promise.all([wait(fight?100:field?45:75),Promise.race([ready(),wait(900)])]);
+     if(fight){
+       layer.classList.remove('scene-duel');
+       await tween(layer,[{clipPath:'inset(0% 0)'},{clipPath:'inset(50% 0)'}],380);
+     }else await tween(layer,[{opacity:1},{opacity:0}],field?225:region?370:305);
+   }finally{
+     layer.remove();busy=false;volume=1;
+     if(!committed)change();
+     for(const fn of deferred.splice(0))fn();
+   }
+ }
+ function run(kind,change,dest){
+   if(committing)return change();
+   if(busy)return;
+   if(!document.body.animate||reduced())return change();
+   busy=true;volume=kind==='door' ? 0.65 : 0.18;Overworld.clearInput();
+   return transition(kind,change,dest);
+ }
+ return {run,revealed,get volume(){return volume},get busy(){return busy}};
+})();
 
 </script>
 <script>
@@ -3119,6 +3234,15 @@ const Overworld=(()=>{
  function prefetch(id){
    const m=FIELDS[id];[m.atlas,...Object.values(m.auto),...m.doors.map(d=>d[2]),...list(id).map(d=>d[2]),'M','F','Mr','Fr'].forEach(want)
  }
+ function prepare(id){
+   prefetch(id);for(const [k] of neighbors[id]||[])prefetch(k);
+ }
+ function ready(id){
+   return !!pics[gameState.avatar||'M']&&[id,...(neighbors[id]||[]).map(n=>n[0])].every(k=>{
+    const m=FIELDS[k];
+    return pics[m.atlas]&&Object.values(m.auto).every(a=>pics[a])
+   });
+ }
  function reset(){
    clearInput();const [map,x,y]=starts[gameState.currentRegion]||starts.kanto;
    gameState.playerPos={map,x,y,dir:'down'};motion=null;encounter=false;oldMap=0;frame=-1;idle=0
@@ -3152,9 +3276,18 @@ const Overworld=(()=>{
    const p=player();p.dir=dir;frame=-1;
    const n=next(p.map,p.x,p.y,dir);if(!n)return;
    const [id,x,y,portal]=n,[dx,dy]=directions[dir],run=worldAnim.runToggle||shift;
+   if(portal||(p.map===55&&id===10&&gameState.tutorial?.stage==='route')){
+     clearInput();motion=null;encounter=false;
+     return Scenes.run('door',()=>{
+       if(Prologue.before(p,id,x,y))return;
+       Object.assign(p,{map:id,x,y,dir:(outside.has(id)||id===900)?'down':'up'});
+       if(id===80||id===104)p.dir=id===80?'left':'right';
+       idle=performance.now()+100;frame=-1;
+     },id)
+   }
    if(typeof Prologue!=="undefined"&&Prologue.before(p,id,x,y)){clearInput();motion=null;encounter=false;return}
    Object.assign(p,{map:id,x,y});
-   if(portal){motion=null;idle=now+230;clearInput();p.dir=(outside.has(id)||id===900)?'down':'up';if(id===80||id===104)p.dir=id===80?'left':'right';return}
+
    const ms=run?115:205;idle=now+ms;motion={start:now,ms,dx,dy,run,step:stride++%2};
    encounter=!!FIELDS[id].grass[y*FIELDS[id].w+x]&&Math.random()<.20
  }
@@ -3238,7 +3371,7 @@ const Overworld=(()=>{
    b.style.touchAction='none';b.onpointerdown=e=>{if(!canHold())return;b.setPointerCapture(e.pointerId);held=b.dataset.dir;move(held)};
    b.onpointerup=b.onpointercancel=b.onlostpointercapture=clearInput
  });
- return {draw,reset,dims,move,talk,next,list,player,prefetch};
+ return {prepare,ready,clearInput,draw,reset,dims,move,talk,next,list,player,prefetch};
 })();
 
 </script>
@@ -3276,8 +3409,8 @@ const Journey=(()=>{
       try{
         const trainerId=await issue();if(!panel.open||!form.isConnected)return;
         draft={trainerName,rivalName,avatar,trainerId,titles:{},gifts:{kanto:true},elite:{}};
-        slot=index;panel.close();const name=$('input-trainer-name');name.value=trainerName;name.readOnly=true;
-        Prologue.begin(draft)
+        slot=index;const name=$('input-trainer-name');name.value=trainerName;name.readOnly=true;
+        Scenes.run('menu',()=>{panel.close();Prologue.begin(draft)},155)
       }catch(err){console.error(err);form.querySelector('button').disabled=false;$('hint').textContent='HTTPS 또는 localhost에서 열고 브라우저 저장소를 허용하세요.'}
     }
   }
@@ -3526,7 +3659,7 @@ const Prologue=(()=>{
      openFieldDialog('엄마','오박사님이 기다리셔. 아래쪽 문으로 나가서 오른쪽 아래 큰 연구소로 가 보렴.'+(t.mode==='full'?' 리포트로 모험을 저장할 수 있단다.':''));
    }else if(t.stage==='town'&&p.map===55&&(id===157||id===10||y<=2)){
      const enter=()=>{warp(157,7,6);checkpoint('lab');resume()};
-     if(id===157)enter();else openFieldDialog('오박사','잠깐! 혼자 풀숲에 들어가면 위험해. 먼저 연구소에서 네 짝을 만나 보자.',null,enter);
+     if(id===157)enter();else openFieldDialog('오박사','잠깐! 혼자 풀숲에 들어가면 위험해. 먼저 연구소에서 네 짝을 만나 보자.',null,()=>Scenes.run('door',enter,157));
    }else if(t.stage==='route'&&id===10){
      warp(10,24,38,'right');healAllParty();checkpoint('capture');resume();
    }else return false;
@@ -3537,13 +3670,13 @@ const Prologue=(()=>{
    if(t.stage==='lab'){
      openFieldDialog('오박사',gameState.trainerName+'! 이곳엔 여러 지방에서 온 27마리가 있단다. 함께 여행하고 싶은 한 마리를 골라 보렴.',null,()=>{
        $('starter-selected-info').textContent='첫 파트너를 한 마리 골라 주세요.';selectedStarterId=null;starterGenFilter='all';$('btn-confirm-starter').disabled=true;
-       $('input-trainer-name').value=gameState.trainerName;renderStarterScreen();switchScreen('starter');
+       $('input-trainer-name').value=gameState.trainerName;renderStarterScreen();Scenes.run('menu',()=>switchScreen('starter'));
      });
    }else if(t.stage==='rival'){
      openFieldDialog(gameState.rivalName,'난 '+POKEMON_DB[t.foe].name+'을 골랐어! 우리 둘이 첫 상대가 돼 주는 거야. 준비됐지?',null,()=>lesson(false));
    }else if(t.stage==='capture'){
      openFieldDialog('연구소 조수','앗, 저기 구구가 내려앉았어! '+(t.mode==='skip'?'네 차례야!':'먼저 HP를 줄이고 가방에서 몬스터볼을 골라 봐. 연습용 볼은 내가 준비했어.'),null,()=>lesson(true));
-   }else if(t.stage==='nickname')nickname();
+   }else if(t.stage==='nickname')Scenes.revealed(nickname);
    else return false;
    return true;
  }
@@ -3552,7 +3685,7 @@ const Prologue=(()=>{
    const group=STARTER_IDS.filter(k=>POKEMON_DB[k].gen===POKEMON_DB[id].gen);
    t.foe=group[(group.indexOf(id)+2)%3];
    gameState.party.push(createPokemonInstance(id,5));gameState.caughtIds.push(id);
-   SoundFX.levelUp();checkpoint('rival');switchScreen('world');resume();
+   SoundFX.levelUp();checkpoint('rival');Scenes.run('menu',()=>{switchScreen('world');resume()},157);
  }
  function lesson(wild){
    const t=state();
@@ -3593,7 +3726,7 @@ const Prologue=(()=>{
      healAllParty();gameState.bag.pokeball+=10;gameState.storyStep=2;checkpoint('route');
      openFieldDialog('오박사',(b.oppParty[0].hp?'졌어도 괜찮단다. 첫 호흡을 맞춰 봤으니 충분해!':'멋진 첫 승리구나! 경험치가 쌓이면 레벨이 오른단다.')+' 회복도 마쳤고 몬스터볼 10개를 챙겨 뒀어. 마을 북쪽 1번도로에서 조수를 만나렴.');
    }else{
-     checkpoint('nickname');nickname();
+     checkpoint('nickname');Scenes.revealed(nickname);
    }
  }
  function name(mon){return /^[가-힣A-Za-z0-9 ]{1,10}$/.test(mon.nickname||'')?mon.nickname:POKEMON_DB[mon.speciesId].name}
