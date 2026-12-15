@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>포켓몬스터 어드벤처 &amp; 온라인 아레나 v9.0</title>
+  <title>포켓몬스터 어드벤처 &amp; 온라인 아레나 v10.0</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -22,6 +22,7 @@
     .font-game { font-family: 'Jua', sans-serif; }
     .font-impact { font-family: 'Black Han Sans', sans-serif; }
 
+    /* 본가 DS 배틀 스테이지 배경 */
     .stadium-bg {
       background:
         radial-gradient(circle at 78% 18%, rgba(254, 249, 195, 0.45) 0%, rgba(254, 240, 138, 0.12) 22%, transparent 48%),
@@ -128,7 +129,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="font-game text-base sm:text-lg text-white leading-none">포켓몬 어드벤처 PRO</h1>
-            <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-gradient-to-r from-amber-300 via-rose-400 to-sky-400 text-slate-950">v9.0</span>
+            <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-gradient-to-r from-amber-300 via-rose-400 to-sky-400 text-slate-950">v10.0 DS</span>
           </div>
           <p id="header-user-sub" class="text-[11px] text-slate-400">캐릭터와 닉네임을 선택해 모험을 시작하세요</p>
         </div>
@@ -136,6 +137,9 @@
 
       <div id="header-controls" class="hidden items-center gap-1.5 flex-wrap">
         <span id="hdr-money" class="px-2.5 py-1 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-extrabold">₽ 2,000</span>
+        <button id="btn-open-story" class="px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/50 text-rose-200 text-xs font-extrabold transition flex items-center gap-1">
+          <span>📜</span><span id="hdr-story-badge">1장 스토리</span>
+        </button>
         <button id="btn-open-regions" class="px-2.5 py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/35 border border-indigo-400/50 text-indigo-200 text-xs font-extrabold transition flex items-center gap-1">
           <span>🗺️</span><span id="hdr-region-badge">관동 🏅 0/8</span>
         </button>
@@ -220,7 +224,7 @@
 
           <div>
             <label class="block text-xs font-bold text-slate-300 mb-1">트레이너 닉네임</label>
-            <input id="reg-nickname" type="text" maxlength="12" placeholder="예: 지우, 레드, 빛나, 봄이" class="w-full bg-slate-950 border-2 border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+            <input id="reg-nickname" type="text" maxlength="12" placeholder="예: 지우, 레드, 빛나, 투희" class="w-full bg-slate-950 border-2 border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
             <p class="text-[11px] text-slate-400 mt-1.5">모험을 시작하면 서버 검증을 거쳐 나만의 고유 트레이너 코드가 자동 발급됩니다.</p>
           </div>
           <button id="btn-register-submit" class="w-full btn-3d py-3 rounded-2xl bg-gradient-to-r from-sky-400 to-indigo-600 text-white font-game text-lg mt-1">
@@ -256,24 +260,36 @@
       <div id="starter-cards-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full max-w-3xl"></div>
     </section>
 
-    <!-- ================= 3. 2.5D 오픈 월드 & 실내 맵 모험 화면 ================= -->
+    <!-- ================= 3. 2.5D DS 오픈 월드 & 실내 맵 모험 화면 ================= -->
     <section id="screen-world" class="hidden flex-col">
-      <div class="relative w-full bg-slate-950 flex items-center justify-center overflow-hidden" style="height: 480px;">
-        <canvas id="world-canvas" width="960" height="480" class="w-full h-full block"></canvas>
+      <div class="relative w-full bg-slate-950 flex items-center justify-center overflow-hidden" style="height: 490px;">
+        <canvas id="world-canvas" width="960" height="490" class="w-full h-full block"></canvas>
 
         <!-- 배틀 돌입 본가 플래시 오버레이 -->
         <div id="battle-transition-overlay" class="hidden absolute inset-0 bg-white z-30 pointer-events-none"></div>
 
-        <!-- 본가 HGSS/GBA 스타일 지역 명판 -->
-        <div class="absolute top-3 left-3 bg-slate-950/85 backdrop-blur-md border-2 border-amber-400/80 rounded-2xl px-4 py-2 shadow-[0_8px_24px_rgba(0,0,0,0.75)] pointer-events-none">
-          <div id="world-zone-name" class="font-game text-base text-amber-300 leading-tight">🏡 [관동] 태초마을</div>
-          <div id="world-zone-hint" class="text-[11px] text-slate-200 mt-0.5">WASD 이동 • Shift 달리기 • Space 대화</div>
+        <!-- 좌측 상단: 지역 명판 + 현재 스토리 목표 배너 -->
+        <div class="absolute top-3 left-3 flex flex-col gap-1.5 pointer-events-none max-w-[330px]">
+          <div class="bg-slate-950/85 backdrop-blur-md border-2 border-amber-400/80 rounded-2xl px-3.5 py-2 shadow-[0_8px_24px_rgba(0,0,0,0.75)]">
+            <div id="world-zone-name" class="font-game text-base text-amber-300 leading-tight">🏡 [관동] 태초마을</div>
+            <div id="world-zone-hint" class="text-[11px] text-slate-200 mt-0.5">WASD 이동 • Shift 달리기 • Space 대화</div>
+          </div>
+          <div id="world-story-banner" class="bg-slate-950/85 backdrop-blur-md border border-rose-400/60 rounded-xl px-3 py-1.5 shadow-lg">
+            <div id="world-story-title" class="text-[11px] font-black text-rose-300">📜 1장 • 라이벌과의 첫 승부</div>
+            <div id="world-story-obj" class="text-[10px] text-slate-200 truncate">마을 동쪽 입구의 라이벌 민혁에게 다가가자!</div>
+          </div>
         </div>
 
-        <!-- 우측 상단 내 파티 퀵 슬롯 -->
-        <div id="world-quick-party" class="absolute top-3 right-3 bg-slate-950/85 backdrop-blur-md border border-slate-700/90 rounded-2xl p-2 flex items-center gap-1.5 shadow-xl"></div>
+        <!-- 우측 상단: 내 파티 퀵 슬롯 + 포켓치 환경 바 -->
+        <div class="absolute top-3 right-3 flex flex-col items-end gap-1.5">
+          <div id="world-quick-party" class="bg-slate-950/85 backdrop-blur-md border border-slate-700/90 rounded-2xl p-2 flex items-center gap-1.5 shadow-xl"></div>
+          <div class="bg-slate-950/85 backdrop-blur-md border border-slate-700/80 rounded-xl px-2 py-1 flex items-center gap-1.5 shadow">
+            <button id="btn-cycle-time" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-extrabold text-amber-300 transition">☀️ 낮</button>
+            <button id="btn-cycle-weather" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-extrabold text-sky-300 transition">🍃 맑음</button>
+          </div>
+        </div>
 
-        <!-- 본가 GBA/DS 스타일 이중 테두리 RPG 대화창 -->
+        <!-- 본가 DS 스타일 이중 테두리 RPG 대화창 -->
         <div id="world-dialog" class="hidden gba-dialog-frame absolute bottom-3 left-3 right-3 rounded-2xl px-4 py-3 z-20">
           <div class="flex items-start justify-between gap-3">
             <div class="space-y-1 flex-1 min-w-0">
@@ -287,6 +303,7 @@
         </div>
       </div>
 
+      <!-- DS 하단 컨트롤 덱 -->
       <div class="bg-slate-900 border-t border-slate-800 p-3 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
           <div class="grid grid-cols-3 gap-1 w-28">
@@ -302,14 +319,15 @@
           </div>
           <div class="text-[11px] text-slate-400 hidden sm:block leading-relaxed">
             <div><b class="text-sky-300">조작</b>: <kbd class="px-1 rounded bg-slate-800 text-slate-200">WASD/방향키</kbd> 이동 • <kbd class="px-1 rounded bg-slate-800 text-slate-200">Shift</kbd> 러닝슈즈 • <kbd class="px-1 rounded bg-slate-800 text-slate-200">Space</kbd> 대화</div>
-            <div><b class="text-amber-300">건물 출입</b>: 포켓몬 센터·프렌들리숍·챔피언 리그 자동문으로 들어가 실내 이용!</div>
-            <div><b class="text-rose-300">필드 트레이너</b>: 움직이는 트레이너와 눈이 마주치면 <b class="text-amber-300">!</b> 승부가 시작됩니다!</div>
+            <div><b class="text-amber-300">실내 출입</b>: 연구소 · 포켓몬 센터 · 상점 · 체육관 도장 · 리그 전당 자동문으로 직접 입장!</div>
+            <div><b class="text-rose-300">스토리 &amp; 시선배틀</b>: 악의 조직을 물리쳐 전설을 해방하고, 트레이너 시선(<b class="text-amber-300">!</b>) 승부에 도전하세요!</div>
           </div>
         </div>
 
         <div class="flex items-center gap-1.5 flex-wrap">
           <button id="btn-quick-heal" class="btn-3d px-2.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">💖 센터</button>
           <button id="btn-open-shop" class="btn-3d px-2.5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold">🛒 상점</button>
+          <button id="btn-open-story-2" class="btn-3d px-2.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold">📜 스토리</button>
           <button id="btn-open-regions-2" class="btn-3d px-2.5 py-2 rounded-xl bg-sky-600 text-white text-xs font-extrabold">🗺️ 지방/리그</button>
           <button id="btn-open-pokedex" class="btn-3d px-2.5 py-2 rounded-xl bg-slate-800 text-sky-300 border border-slate-700 text-xs font-bold">📖 도감</button>
           <button id="btn-open-save-2" class="btn-3d px-2.5 py-2 rounded-xl bg-teal-600 text-white text-xs font-extrabold">💾 리포트</button>
@@ -318,7 +336,7 @@
       </div>
     </section>
 
-    <!-- ================= 4. 배틀 화면 (야생 / NPC / 리그 / 친구 온라인 통합) ================= -->
+    <!-- ================= 4. 배틀 화면 ================= -->
     <section id="screen-battle" class="hidden flex-col">
       <div id="battle-stage" class="stadium-bg w-full h-[335px] sm:h-[395px] relative select-none">
         <svg class="absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="none" viewBox="0 0 960 395">
@@ -487,6 +505,20 @@
         </div>
       </div>
     </section>
+  </div>
+
+  <!-- ================= 모달: 스토리 & 지방별 악의 조직 수첩 ================= -->
+  <div id="modal-story" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl bg-slate-900 border-2 border-rose-400/60 rounded-3xl p-5 shadow-2xl flex flex-col gap-3 max-h-[88vh]">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="font-game text-xl text-white">📜 모험 수첩 — 메인 스토리 &amp; 악의 조직</h3>
+          <p id="story-modal-sub" class="text-[11px] text-slate-400">지방별 악의 조직의 음모를 저지하고 전설의 포켓몬과 챔피언 리그에 도전하세요!</p>
+        </div>
+        <button id="close-story" class="px-3 py-1 rounded-xl bg-slate-800 text-xs font-bold text-slate-300">닫기 ✕</button>
+      </div>
+      <div id="story-modal-body" class="overflow-y-auto custom-scroll space-y-2.5 pr-1"></div>
+    </div>
   </div>
 
   <!-- ================= 모달: 3개 지방 & 24체육관 / 챔피언 리그 현황 ================= -->
@@ -673,6 +705,9 @@
         wild: { label: '야생 배틀', stepMs: 112,
           lead: ['E5','F5','E5','D#5','E5','G5','B5','A5','G5','F#5','E5','D5','C5','B4','C5','D5','E5','G5','B5','E6','D6','C6','B5','A5','G5','A5','B5','G5','F#5','E5','D#5','F#5'],
           bass: ['E2','E3','E2','E3','E2','E3','G2','E2','C2','C3','C2','C3','D2','D3','D2','D3','E2','E3','G2','E2','A2','E2','G2','E2','C2','C3','G2','C2','B1','B2','F#2','B1'], perc: [1,0,1,0,1,1,0,1] },
+        evil: { label: '악의 조직전', stepMs: 108,
+          lead: ['C5','Eb5','F#5','G5','Ab5','G5','F#5','Eb5','C5','Eb5','G5','Bb5','Ab5','G5','F5','Eb5','D5','F5','Ab5','B5','C6','B5','Ab5','F5','G5','F#5','F5','E5','Eb5','D5','Db5','C5'],
+          bass: ['C2','C3','Eb2','C3','F#2','C3','G2','C3','Ab1','Ab2','G1','G2','F1','F2','Eb1','Eb2','D1','D2','F1','D2','G1','G2','B1','G2','C2','G1','Eb1','C1','G1','F1','Eb1','D1'], perc: [1,1,0,1,1,0,1,1] },
         trainer: { label: '관장 배틀', stepMs: 118,
           lead: ['D5',null,'D5','F5','A5',null,'G5','F5','E5','F5','G5','E5','C#5',null,'A4',null,'D5','E5','F5','G5','A5',null,'Bb5','A5','G5',null,'F5','E5','D5',null,'A4',null],
           bass: ['D2','A2','D2','A2','D2','A2','F2','D2','A1','E2','A1','E2','A1','E2','C#2','A1','D2','A2','D2','A2','Bb1','F2','Bb1','F2','C2','G2','C2','G2','D2','A2','D2','A1'], perc: [1,0,0,1,1,0,1,0] },
@@ -802,39 +837,25 @@
     };
     const STRUGGLE_MOVE = { name: '발버둥', type: 'normal', power: 50, pp: 1, currentPp: 1, cat: 'phy', isStruggle: true };
 
-    // 본가 25가지 성격 데이터 (상승 능력치 1.1배 / 하락 능력치 0.9배)
     const STAT_LABELS = { atk: '공격', def: '방어', spAtk: '특수공격', spDef: '특수방어', spd: '스피드' };
     const NATURES = [
-      { name: '외로움', up: 'atk', down: 'def' },
-      { name: '고집', up: 'atk', down: 'spAtk' },
-      { name: '개구쟁이', up: 'atk', down: 'spDef' },
-      { name: '용감', up: 'atk', down: 'spd' },
-      { name: '대담', up: 'def', down: 'atk' },
-      { name: '장난꾸러기', up: 'def', down: 'spAtk' },
-      { name: '촐랑', up: 'def', down: 'spDef' },
-      { name: '무사태평', up: 'def', down: 'spd' },
-      { name: '조심', up: 'spAtk', down: 'atk' },
-      { name: '의젓', up: 'spAtk', down: 'def' },
-      { name: '덜렁', up: 'spAtk', down: 'spDef' },
-      { name: '냉정', up: 'spAtk', down: 'spd' },
-      { name: '차분', up: 'spDef', down: 'atk' },
-      { name: '얌전', up: 'spDef', down: 'def' },
-      { name: '신중', up: 'spDef', down: 'spAtk' },
-      { name: '건방', up: 'spDef', down: 'spd' },
-      { name: '겁쟁이', up: 'spd', down: 'atk' },
-      { name: '성급', up: 'spd', down: 'def' },
-      { name: '명랑', up: 'spd', down: 'spAtk' },
-      { name: '천진난만', up: 'spd', down: 'spDef' },
-      { name: '노력', up: null, down: null },
-      { name: '온순', up: null, down: null },
-      { name: '수줍음', up: null, down: null },
-      { name: '변덕', up: null, down: null },
+      { name: '외로움', up: 'atk', down: 'def' }, { name: '고집', up: 'atk', down: 'spAtk' },
+      { name: '개구쟁이', up: 'atk', down: 'spDef' }, { name: '용감', up: 'atk', down: 'spd' },
+      { name: '대담', up: 'def', down: 'atk' }, { name: '장난꾸러기', up: 'def', down: 'spAtk' },
+      { name: '촐랑', up: 'def', down: 'spDef' }, { name: '무사태평', up: 'def', down: 'spd' },
+      { name: '조심', up: 'spAtk', down: 'atk' }, { name: '의젓', up: 'spAtk', down: 'def' },
+      { name: '덜렁', up: 'spAtk', down: 'spDef' }, { name: '냉정', up: 'spAtk', down: 'spd' },
+      { name: '차분', up: 'spDef', down: 'atk' }, { name: '얌전', up: 'spDef', down: 'def' },
+      { name: '신중', up: 'spDef', down: 'spAtk' }, { name: '건방', up: 'spDef', down: 'spd' },
+      { name: '겁쟁이', up: 'spd', down: 'atk' }, { name: '성급', up: 'spd', down: 'def' },
+      { name: '명랑', up: 'spd', down: 'spAtk' }, { name: '천진난만', up: 'spd', down: 'spDef' },
+      { name: '노력', up: null, down: null }, { name: '온순', up: null, down: null },
+      { name: '수줍음', up: null, down: null }, { name: '변덕', up: null, down: null },
       { name: '성실', up: null, down: null }
     ];
     function getRandomNature() { return NATURES[Math.floor(Math.random() * NATURES.length)].name; }
     function getNatureObj(name) { return NATURES.find(n => n.name === name) || NATURES[24]; }
 
-    // [dex, name, types, bHp, bAtk, bDef, bSpAtk, bSpDef, bSpd, evoLv, evoTo, catchRate, mega, gmax]
     const SPECIES_RAW = [
       // 1~9세대 스타팅 27종 전체 진화 트리
       [1,'이상해씨',['grass','poison'],45,49,49,65,65,45,16,2,0.45,null,null],
@@ -919,7 +940,7 @@
       [913,'아꾸왁',['water'],70,85,65,65,60,65,36,914,0.30,null,null],
       [914,'웨이니발',['water','fighting'],85,120,80,85,75,85,null,null,0.15,null,null],
 
-      // 관동 / 성도 / 호연 야생 · 트레이너 · 관장 · 챔피언 · 전설 포켓몬
+      // 관동 / 성도 / 호연 야생 · 트레이너 · 악의 조직 · 관장 · 챔피언 · 전설 포켓몬
       [10,'캐터피',['bug'],45,30,35,20,20,45,10,12,0.80,null,null],
       [12,'버터플',['bug','flying'],60,45,50,90,80,70,null,null,0.35,null,10198],
       [16,'구구',['normal','flying'],40,45,40,35,35,56,18,18,0.78,null,null],
@@ -993,25 +1014,61 @@
     });
 
     /* =========================================================================
-       3. 3개 지방(관동 · 성도 · 호연) + 24체육관 + 챔피언 리그 + 움직이는 필드 트레이너 42명
+       3. 3개 지방(관동 · 성도 · 호연) + 지방별 악의 조직(로켓단 · 갤럭시단 · 플라스마단)
+          + 실내 체육관 24개 + 챔피언 리그 + 움직이는 필드 트레이너 42명
        ========================================================================= */
     const REGIONS = {
       1: {
         id: 1, name: '관동지방', short: '관동', town: '태초마을', nextId: 2,
-        desc: '모험의 시작! 8개의 관동 체육관 배지를 모아 석영고원 챔피언 리그에 도전하세요.',
+        evilOrg: '🚀 로켓단', evilDesc: '희귀 포켓몬을 약탈하고 북서쪽 제단에서 뮤츠를 깨우려는 지하 범죄 조직',
+        desc: '모험의 시작! 로켓단의 음모를 저지하고 8개 배지를 모아 석영고원 챔피언 리그에 도전하세요.',
         theme: { g1:'#4ade80', g2:'#22c55e', gDark:'#15803d', road:'#edd8b4', roadEdge:'#c4a472', tree1:'#14532d', tree2:'#166534', treeHi:'#4ade80', grassBg:'#065f46', grassBlade:'#10b981', grassHi:'#6ee7b7', water:'#0284c7', waterDeep:'#0369a1' },
         wildLow: [[10,4],[16,4],[19,4],[25,5],[58,6],[74,6],[129,5],[133,7]],
         wildHigh: [[63,16],[66,18],[92,20],[131,22],[143,24],[147,25],[130,26]],
         legend: { id:'boss_r1', name:'전설의 뮤츠', dex:150, lv:38, icon:'✨', color:'#e879f9', dialog:'강렬한 염력이 느껴진다...! 관동의 전설 뮤츠가 앞을 막아섰다!' },
+        storyEvents: [
+          { id:'r1_s1', ch:1, cls:'rival', name:'라이벌 민혁', x:16, y:18, dir:'left', minBadges:0, reward:600, bonusItem:'greatball', bonusQty:3,
+            title:'1장 • 라이벌과의 첫 승부', obj:'마을 동쪽 출구(16, 18)에서 기다리는 라이벌 민혁과 배틀!',
+            dialog:'야! 오박사님께 첫 파트너를 받았구나! 나도 방금 파트너를 받았다고! 누가 더 강한지 첫 승부다!',
+            after:'칫, 역시 만만치 않네! 난 먼저 동쪽 체육관으로 갈 테니까 뒤처지지 마!', team:[[16,5],[133,6]] },
+          { id:'r1_s2', ch:2, cls:'rocket', name:'로켓단 조무래기', x:18, y:14, dir:'down', minBadges:1, reward:1200, bonusItem:'superPotion', bonusQty:2,
+            title:'2장 • 로켓단의 길목 봉쇄', obj:'1번 체육관 배지 획득 후 북쪽 교차로(18, 14)의 로켓단을 격퇴!',
+            dialog:'히히히! 이 앞은 우리 로켓단이 접수했다! 꼬마 녀석, 방해하면 포켓몬을 빼앗아 주마!',
+            after:'으악! 꼬마가 왜 이렇게 센 거야! 간부님께 보고해야겠어!', team:[[20,13],[110,14]] },
+          { id:'r1_s3', ch:3, cls:'rocket_exec', name:'로켓단 간부 아폴로', x:12, y:12, dir:'right', minBadges:4, reward:2200, bonusItem:'ultraball', bonusQty:3,
+            title:'3장 • 간부 아폴로의 유전자 계획', obj:'배지 4개 이상 획득 후 전설의 숲 입구(12, 12)의 간부 아폴로 저지!',
+            dialog:'훌륭하군, 여기까지 쫓아오다니. 하지만 북서쪽 제단의 초능력 포켓몬은 곧 우리 로켓단의 무기가 된다!',
+            after:'말도 안 돼... 보스 비주기님이 직접 제단 앞에서 의식을 진행 중이시다!', team:[[169,24],[94,25],[59,26]] },
+          { id:'r1_s4', ch:4, cls:'rocket_boss', name:'로켓단 보스 비주기', x:6, y:4, dir:'down', minBadges:6, reward:4000, bonusItem:'ultraball', bonusQty:5,
+            title:'4장 • 비주기 결전 & 뮤츠 해방', obj:'배지 6개 이상 획득 후 전설의 제단 앞(6, 4) 보스 비주기 격파!',
+            dialog:'내가 바로 로켓단의 보스 비주기다! 세계 최강의 포켓몬 뮤츠를 지배하려는 내 야망을 네가 막을 수 있을까?!',
+            after:'크윽... 대단한 트레이너로구나. 로켓단은 여기서 물러난다... 제단 안의 뮤츠는 네가 상대해라.', team:[[34,33],[112,34],[445,35]] }
+        ],
         gyms: [
-          { id:'r1_g1', num:1, name:'관장 웅이', badge:'회색배지', x:17, y:17, icon:'🪨', color:'#a8a29e', reward:800, dialog:'바위처럼 단단한 나의 수비를 뚫어보아라! 1번째 회색배지 승부다!', team:[[74,9],[76,11]] },
-          { id:'r1_g2', num:2, name:'관장 이슬', badge:'블루배지', x:22, y:17, icon:'💧', color:'#38bdf8', reward:1100, dialog:'물 타입 포켓몬의 화려한 파도를 보여줄게! 2번째 블루배지 승부야!', team:[[129,12],[121,15]] },
-          { id:'r1_g3', num:3, name:'관장 마티스', badge:'오렌지배지', x:27, y:17, icon:'⚡', color:'#facc15', reward:1400, dialog:'헤이 보이! 전격으로 짜릿하게 지져주마! 3번째 오렌지배지 승부다!', team:[[25,17],[26,19]] },
-          { id:'r1_g4', num:4, name:'관장 민화', badge:'무지개배지', x:31, y:17, icon:'🌸', color:'#4ade80', reward:1700, dialog:'풀 타입의 아름다움을 알려드리죠. 4번째 무지개배지 도전이시군요!', team:[[2,21],[45,23]] },
-          { id:'r1_g5', num:5, name:'관장 독수', badge:'핑크배지', x:17, y:11, icon:'☠️', color:'#c084fc', reward:2000, dialog:'크하하! 닌자의 독 전술을 견딜 수 있을까? 5번째 핑크배지다!', team:[[110,25],[169,27]] },
-          { id:'r1_g6', num:6, name:'관장 초련', badge:'골드배지', x:22, y:11, icon:'🔮', color:'#f472b6', reward:2300, dialog:'네가 올 줄 이미 예지하고 있었어... 6번째 골드배지 승부다!', team:[[196,28],[65,30]] },
-          { id:'r1_g7', num:7, name:'관장 강연', badge:'진홍배지', x:27, y:11, icon:'🔥', color:'#fb923c', reward:2600, dialog:'화상치료제는 준비했나! 뜨겁게 불타오르자! 7번째 진홍배지다!', team:[[59,31],[6,33]] },
-          { id:'r1_g8', num:8, name:'관장 비주기', badge:'그린배지', x:31, y:11, icon:'🌍', color:'#b45309', reward:3200, dialog:'관동 마지막 8번째 체육관이다! 대지의 힘 앞에 무릎 꿇어라!', team:[[34,34],[112,35],[445,36]] }
+          { id:'r1_g1', num:1, name:'관장 웅이', badge:'회색배지', doorX:20, doorY:16, typeTheme:'rock', icon:'🪨', color:'#a8a29e', reward:800,
+            apprentice:{ name:'체육관 제자 돌쇠', dialog:'웅이 관장님께 도전하기 전에 내 바위 포켓몬부터 상대해라!', team:[[74,7]] },
+            dialog:'바위처럼 단단한 나의 수비를 뚫어보아라! 1번째 회색배지 승부다!', team:[[74,9],[76,11]] },
+          { id:'r1_g2', num:2, name:'관장 이슬', badge:'블루배지', doorX:24, doorY:16, typeTheme:'water', icon:'💧', color:'#38bdf8', reward:1100,
+            apprentice:{ name:'수영팬 연수', dialog:'이슬 언니는 바다처럼 거친 상대야! 각오는 됐어?', team:[[129,10],[121,11]] },
+            dialog:'물 타입 포켓몬의 화려한 파도를 보여줄게! 2번째 블루배지 승부야!', team:[[129,12],[121,15]] },
+          { id:'r1_g3', num:3, name:'관장 마티스', badge:'오렌지배지', doorX:28, doorY:16, typeTheme:'electric', icon:'⚡', color:'#facc15', reward:1400,
+            apprentice:{ name:'신사 볼트', dialog:'찌릿찌릿한 전격 트랩을 뚫고 마티스님께 갈 수 있을까!', team:[[25,15]] },
+            dialog:'헤이 보이! 전격으로 짜릿하게 지져주마! 3번째 오렌지배지 승부다!', team:[[25,17],[26,19]] },
+          { id:'r1_g4', num:4, name:'관장 민화', badge:'무지개배지', doorX:32, doorY:16, typeTheme:'grass', icon:'🌸', color:'#4ade80', reward:1700,
+            apprentice:{ name:'아가씨 초롱', dialog:'향기로운 꽃잎 속에 숨은 가시를 조심하세요!', team:[[1,18],[2,19]] },
+            dialog:'풀 타입의 아름다움을 알려드리죠. 4번째 무지개배지 도전이시군요!', team:[[2,21],[45,23]] },
+          { id:'r1_g5', num:5, name:'관장 독수', badge:'핑크배지', doorX:20, doorY:10, typeTheme:'poison', icon:'☠️', color:'#c084fc', reward:2000,
+            apprentice:{ name:'닌자 그림자', dialog:'보이지 않는 벽을 뚫고 여기까지 오다니! 받아라!', team:[[92,22],[110,23]] },
+            dialog:'크하하! 닌자의 독 전술을 견딜 수 있을까? 5번째 핑크배지다!', team:[[110,25],[169,27]] },
+          { id:'r1_g6', num:6, name:'관장 초련', badge:'골드배지', doorX:24, doorY:10, typeTheme:'psychic', icon:'🔮', color:'#f472b6', reward:2300,
+            apprentice:{ name:'사이킥 명상', dialog:'초련님의 염력은 이미 네 마음을 꿰뚫고 있다...', team:[[63,25],[196,26]] },
+            dialog:'네가 올 줄 이미 예지하고 있었어... 6번째 골드배지 승부다!', team:[[196,28],[65,30]] },
+          { id:'r1_g7', num:7, name:'관장 강연', badge:'진홍배지', doorX:28, doorY:10, typeTheme:'fire', icon:'🔥', color:'#fb923c', reward:2600,
+            apprentice:{ name:'방화복 연구원', dialog:'퀴즈 정답은 배틀 승리! 뜨거운 불꽃을 견뎌봐!', team:[[58,28],[59,29]] },
+            dialog:'화상치료제는 준비했나! 뜨겁게 불타오르자! 7번째 진홍배지다!', team:[[59,31],[6,33]] },
+          { id:'r1_g8', num:8, name:'관장 비주기', badge:'그린배지', doorX:32, doorY:10, typeTheme:'ground', icon:'🌍', color:'#b45309', reward:3200,
+            apprentice:{ name:'엘리트 수호자', dialog:'관동 최후의 8번째 체육관이다! 전력을 다해 상대하겠다!', team:[[76,31],[34,32]] },
+            dialog:'관동 마지막 8번째 체육관이다! 대지의 힘 앞에 무릎 꿇어라!', team:[[34,34],[112,35],[445,36]] }
         ],
         league: {
           id:'r1_league', name:'관동 챔피언 레드', title:'관동 챔피언 리그', reward:8000,
@@ -1019,38 +1076,73 @@
           team: [[25,38],[143,39],[3,40],[9,40],[6,41],[149,42]]
         },
         trainers: [
-          { id:'r1_t1', cls:'shorts', name:'반바지 꼬마 철수', x:14, y:18, dir:'down', ai:'spin', sight:3, reward:250, dialog:'난 반바지가 좋아! 통풍이 잘되고 편하거든! 눈이 마주쳤으니 승부다!', after:'내 반바지보다 네 포켓몬이 훨씬 쿨하구나!', team:[[19,5],[16,6]] },
-          { id:'r1_t2', cls:'bug', name:'곤충채집소년 민수', x:12, y:20, dir:'right', ai:'patrol', axis:'x', min:12, max:16, sight:3, reward:300, dialog:'숲에서 갓 잡은 내 벌레 포켓몬을 봐줘! 승부하자!', after:'우와, 벌레 포켓몬이 순식간에 당했어!', team:[[10,6],[12,8]] },
-          { id:'r1_t3', cls:'lass', name:'짧은치마 보라', x:18, y:15, dir:'left', ai:'spin', sight:4, reward:380, dialog:'어머, 방금 나랑 눈 마주쳤지? 그냥 지나가면 실례야!', after:'흥! 다음엔 내가 꼭 이길 거니까!', team:[[16,9],[25,11]] },
-          { id:'r1_t4', cls:'fisher', name:'낚시꾼 대물', x:20, y:10, dir:'down', ai:'spin', sight:4, reward:450, dialog:'월척을 기다리다가 대어 대신 트레이너를 낚았구먼! 한판 붙자!', after:'크허허, 잉어킹이 아직 진화를 못 해서 졌구먼!', team:[[129,12],[129,14],[130,16]] },
-          { id:'r1_t5', cls:'picnic', name:'피크닉걸 다솜', x:21, y:18, dir:'up', ai:'patrol', axis:'x', min:20, max:24, sight:3, reward:520, dialog:'도시락 먹기 전에 가볍게 포켓몬 배틀 어때?', after:'배틀하니까 배가 더 고파졌어~', team:[[1,15],[58,16]] },
+          { id:'r1_t1', cls:'shorts', name:'반바지 꼬마 철수', x:19, y:19, dir:'up', ai:'spin', sight:3, reward:250, dialog:'난 반바지가 좋아! 통풍이 잘되고 편하거든! 눈이 마주쳤으니 승부다!', after:'내 반바지보다 네 포켓몬이 훨씬 쿨하구나!', team:[[19,5],[16,6]] },
+          { id:'r1_t2', cls:'bug', name:'곤충채집소년 민수', x:14, y:20, dir:'right', ai:'patrol', axis:'x', min:13, max:17, sight:3, reward:300, dialog:'숲에서 갓 잡은 내 벌레 포켓몬을 봐줘! 승부하자!', after:'우와, 벌레 포켓몬이 순식간에 당했어!', team:[[10,6],[12,8]] },
+          { id:'r1_t3', cls:'lass', name:'짧은치마 보라', x:22, y:17, dir:'down', ai:'spin', sight:3, reward:380, dialog:'어머, 방금 나랑 눈 마주쳤지? 그냥 지나가면 실례야!', after:'흥! 다음엔 내가 꼭 이길 거니까!', team:[[16,9],[25,11]] },
+          { id:'r1_t4', cls:'fisher', name:'낚시꾼 대물', x:17, y:10, dir:'left', ai:'spin', sight:4, reward:450, dialog:'월척을 기다리다가 대어 대신 트레이너를 낚았구먼! 한판 붙자!', after:'크허허, 잉어킹이 아직 진화를 못 해서 졌구먼!', team:[[129,12],[129,14],[130,16]] },
+          { id:'r1_t5', cls:'picnic', name:'피크닉걸 다솜', x:23, y:19, dir:'up', ai:'patrol', axis:'x', min:21, max:25, sight:3, reward:520, dialog:'도시락 먹기 전에 가볍게 포켓몬 배틀 어때?', after:'배틀하니까 배가 더 고파졌어~', team:[[1,15],[58,16]] },
           { id:'r1_t6', cls:'camper', name:'캠핑보이 준호', x:26, y:14, dir:'left', ai:'patrol', axis:'y', min:13, max:17, sight:4, reward:600, dialog:'야영 실력만큼 배틀 실력도 최고라고! 덤벼봐!', after:'텐트 치는 건 자신 있는데 배틀은 한 수 위네!', team:[[5,18],[8,18]] },
-          { id:'r1_t7', cls:'hiker', name:'등산가 바위산', x:29, y:18, dir:'left', ai:'spin', sight:4, reward:680, dialog:'하하하! 산 사나이의 묵직한 한 방을 맛보거라!', after:'허허허! 산처럼 듬직한 실력이로구나!', team:[[74,20],[76,22]] },
-          { id:'r1_t8', cls:'blackbelt', name:'공수도왕 태권', x:19, y:12, dir:'down', ai:'patrol', axis:'x', min:18, max:21, sight:4, reward:780, dialog:'이얍! 10년 수련한 정권을 포켓몬 배틀로 보여주마!', after:'완패다! 내 수련이 아직 부족했어!', team:[[66,24],[68,26]] },
-          { id:'r1_t9', cls:'psychic', name:'사이킥 유진', x:24, y:12, dir:'down', ai:'spin', sight:4, reward:860, dialog:'네가 이 길로 걸어올 것을 이미 내다보았다... 승부다!', after:'내 예지력보다 네 전술이 더 빨랐어...', team:[[63,26],[65,28]] },
-          { id:'r1_t10', cls:'swimmer', name:'수영팬 파도', x:24, y:6, dir:'down', ai:'patrol', axis:'x', min:22, max:26, sight:4, reward:920, dialog:'헤엄치다 보니 체육관 로드까지 왔어! 물살처럼 붙어보자!', after:'푸하하! 물 먹은 것처럼 졌네!', team:[[121,28],[131,29]] },
+          { id:'r1_t7', cls:'hiker', name:'등산가 바위산', x:30, y:18, dir:'left', ai:'spin', sight:4, reward:680, dialog:'하하하! 산 사나이의 묵직한 한 방을 맛보거라!', after:'허허허! 산처럼 듬직한 실력이로구나!', team:[[74,20],[76,22]] },
+          { id:'r1_t8', cls:'blackbelt', name:'공수도왕 태권', x:22, y:12, dir:'down', ai:'patrol', axis:'x', min:20, max:24, sight:4, reward:780, dialog:'이얍! 10년 수련한 정권을 포켓몬 배틀로 보여주마!', after:'완패다! 내 수련이 아직 부족했어!', team:[[66,24],[68,26]] },
+          { id:'r1_t9', cls:'psychic', name:'사이킥 유진', x:26, y:11, dir:'down', ai:'spin', sight:4, reward:860, dialog:'네가 이 길로 걸어올 것을 이미 내다보았다... 승부다!', after:'내 예지력보다 네 전술이 더 빨랐어...', team:[[63,26],[65,28]] },
+          { id:'r1_t10', cls:'swimmer', name:'수영팬 파도', x:23, y:6, dir:'down', ai:'patrol', axis:'x', min:21, max:25, sight:4, reward:920, dialog:'헤엄치다 보니 체육관 로드까지 왔어! 물살처럼 붙어보자!', after:'푸하하! 물 먹은 것처럼 졌네!', team:[[121,28],[131,29]] },
           { id:'r1_t11', cls:'dragon', name:'드래곤조련사 룡', x:14, y:6, dir:'down', ai:'patrol', axis:'x', min:11, max:16, sight:4, reward:1050, dialog:'전설의 숲을 지키는 드래곤의 후예다! 각오해라!', after:'훌륭하다... 너라면 전설의 제단으로 갈 자격이 있어.', team:[[147,30],[149,32]] },
-          { id:'r1_t12', cls:'ace', name:'엘리트 트레이너 한결', x:32, y:14, dir:'left', ai:'patrol', axis:'y', min:12, max:16, sight:4, reward:1250, dialog:'체육관 배지를 모으고 있나? 챔피언 리그에 갈 자격이 있는지 시험하겠다!', after:'대단해! 너라면 챔피언 레드와도 좋은 승부를 펼칠 거야!', team:[[59,33],[130,34],[448,35]] },
-          { id:'r1_t13', cls:'shorts', name:'반바지 꼬마 영웅', x:10, y:14, dir:'right', ai:'spin', sight:3, reward:420, dialog:'북쪽 길로 가려면 날 먼저 이기고 가야 해!', after:'졌지만 반바지는 절대 안 벗을 거야!', team:[[20,16],[25,18]] },
+          { id:'r1_t12', cls:'ace', name:'엘리트 트레이너 한결', x:34, y:14, dir:'left', ai:'patrol', axis:'y', min:12, max:16, sight:4, reward:1250, dialog:'체육관 배지를 모으고 있나? 챔피언 리그에 갈 자격이 있는지 시험하겠다!', after:'대단해! 너라면 챔피언 레드와도 좋은 승부를 펼칠 거야!', team:[[59,33],[130,34],[448,35]] },
+          { id:'r1_t13', cls:'shorts', name:'반바지 꼬마 영웅', x:11, y:15, dir:'right', ai:'spin', sight:3, reward:420, dialog:'북쪽 길로 가려면 날 먼저 이기고 가야 해!', after:'졌지만 반바지는 절대 안 벗을 거야!', team:[[20,16],[25,18]] },
           { id:'r1_t14', cls:'ace', name:'엘리트 트레이너 세라', x:28, y:6, dir:'down', ai:'spin', sight:4, reward:1400, dialog:'챔피언 리그 문 앞까지 왔구나! 마지막 관문이다!', after:'최고의 트레이너야! 챔피언 리그로 들어가!', team:[[282,35],[445,36],[149,37]] }
         ]
       },
       2: {
         id: 2, name: '성도지방', short: '성도', town: '연두마을', nextId: 3,
-        desc: '전통과 전설의 땅 성도! 레벨 35~62 구간의 8개 성도 체육관과 챔피언 목호에게 도전하세요.',
+        evilOrg: '🌌 갤럭시단', evilDesc: '시공의 에너지와 은빛 호수의 전설 루기아를 노리는 수수께끼 조직 (DP/Pt)',
+        desc: '전통과 시공의 땅 성도! 갤럭시단을 저지하고 8개 배지와 챔피언 목호에게 도전하세요.',
         theme: { g1:'#a3e635', g2:'#84cc16', gDark:'#4d7c0f', road:'#f6d5b0', roadEdge:'#c89b6e', tree1:'#7c2d12', tree2:'#b45309', treeHi:'#fbbf24', grassBg:'#3f6212', grassBlade:'#a3e635', grassHi:'#d9f99d', water:'#0369a1', waterDeep:'#075985' },
         wildLow: [[152,32],[155,32],[158,32],[181,34],[214,35],[241,35]],
         wildHigh: [[212,42],[208,43],[230,45],[246,44],[248,48],[196,46]],
         legend: { id:'boss_r2', name:'바다의 신 루기아', dex:249, lv:58, icon:'🌊', color:'#38bdf8', dialog:'거센 해풍이 몰아친다...! 성도의 전설 루기아가 모습을 드러냈다!' },
+        storyEvents: [
+          { id:'r2_s1', ch:1, cls:'rival', name:'라이벌 민혁', x:16, y:18, dir:'left', minBadges:0, reward:1500, bonusItem:'ultraball', bonusQty:2,
+            title:'1장 • 성도지방 라이벌 재회', obj:'연두마을 동쪽 출구(16, 18)에서 라이벌 민혁과 실력 테스트!',
+            dialog:'관동 챔피언이 되었다면서? 나도 성도에서 엄청 단련했다고! 다시 한 번 승부하자!',
+            after:'역시 대단해! 참, 북쪽 도로에 우주복 같은 옷을 입은 갤럭시단 녀석들이 돌아다니더라!', team:[[169,34],[181,35]] },
+          { id:'r2_s2', ch:2, cls:'galactic', name:'갤럭시단 조무래기', x:18, y:14, dir:'down', minBadges:1, reward:2400, bonusItem:'superPotion', bonusQty:3,
+            title:'2장 • 갤럭시단의 에너지 측정', obj:'성도 배지 1개 획득 후 교차로(18, 14)의 갤럭시단 격퇴!',
+            dialog:'우리는 우주의 질서를 재창조하는 갤럭시단! 시공의 균열 조사를 방해하지 마라!',
+            after:'크윽! 간부 마스님께 보고해야겠어!', team:[[169,40],[110,41]] },
+          { id:'r2_s3', ch:3, cls:'galactic_exec', name:'갤럭시단 간부 마스', x:12, y:12, dir:'right', minBadges:4, reward:3600, bonusItem:'ultraball', bonusQty:3,
+            title:'3장 • 간부 마스의 호수 폭탄 작전', obj:'배지 4개 이상 획득 후 숲 입구(12, 12)의 간부 마스 저지!',
+            dialog:'호수의 에너지를 폭파시켜 전설의 포켓몬을 깨울 거야! 네가 막을 수 있을 것 같아?!',
+            after:'보스 태홍님이 이미 제단에서 신세계를 열고 계셔!', team:[[94,48],[212,49],[181,50]] },
+          { id:'r2_s4', ch:4, cls:'galactic_boss', name:'갤럭시단 보스 태홍', x:6, y:4, dir:'down', minBadges:6, reward:6500, bonusItem:'ultraball', bonusQty:5,
+            title:'4장 • 보스 태홍 결전 & 루기아 해방', obj:'배지 6개 이상 획득 후 전설의 제단 앞(6, 4) 보스 태홍 격파!',
+            dialog:'감정 없는 완전한 신세계를 창조하기 위해 루기아의 힘을 손에 넣겠다! 비켜라!',
+            after:'...네 강한 마음이 나를 넘어섰군. 제단 안의 루기아를 마주할 자격이 있다.', team:[[130,54],[169,55],[248,56]] }
+        ],
         gyms: [
-          { id:'r2_g1', num:1, name:'관장 비상', badge:'윙배지', x:17, y:17, icon:'🪶', color:'#7dd3fc', reward:2500, dialog:'화려한 비행 포켓몬의 날갯짓을 보여주지! 성도 1번째 윙배지다!', team:[[18,36],[169,38]] },
-          { id:'r2_g2', num:2, name:'관장 호일', badge:'인섹트배지', x:22, y:17, icon:'🪲', color:'#84cc16', reward:2800, dialog:'벌레 포켓몬 연구의 성과를 보여줄게! 2번째 인섹트배지 승부야!', team:[[214,39],[212,41]] },
-          { id:'r2_g3', num:3, name:'관장 꼭두', badge:'레귤러배지', x:27, y:17, icon:'🐄', color:'#f9a8d4', reward:3100, dialog:'내 밀탱크는 엄청 세다구! 울지 마! 3번째 레귤러배지 승부야!', team:[[143,42],[241,44]] },
-          { id:'r2_g4', num:4, name:'관장 유빈', badge:'팬텀배지', x:31, y:17, icon:'👻', color:'#a855f7', reward:3400, dialog:'보이지 않는 그림자를 꿰뚫어 볼 수 있을까? 4번째 팬텀배지다!', team:[[94,45],[911,46]] },
-          { id:'r2_g5', num:5, name:'관장 사도', badge:'쇼크배지', x:17, y:11, icon:'🥊', color:'#ef4444', reward:3700, dialog:'폭포 아래서 단련한 주먹을 받아라! 5번째 쇼크배지다!', team:[[68,47],[448,49]] },
-          { id:'r2_g6', num:6, name:'관장 규리', badge:'스틸배지', x:22, y:11, icon:'⚙️', color:'#94a3b8', reward:4000, dialog:'강철처럼 단단한 마음으로... 6번째 스틸배지 승부 시작할게요!', team:[[208,50],[212,51]] },
-          { id:'r2_g7', num:7, name:'관장 류옹', badge:'아이스배지', x:27, y:11, icon:'❄️', color:'#22d3ee', reward:4300, dialog:'겨울의 혹독함을 일깨워 주마! 7번째 아이스배지다!', team:[[131,52],[221,54]] },
-          { id:'r2_g8', num:8, name:'관장 이향', badge:'라이징배지', x:31, y:11, icon:'🐉', color:'#6366f1', reward:5000, dialog:'세계 최강 드래곤 마스터의 자부심! 성도 8번째 라이징배지다!', team:[[230,55],[130,56],[149,58]] }
+          { id:'r2_g1', num:1, name:'관장 비상', badge:'윙배지', doorX:20, doorY:16, typeTheme:'flying', icon:'🪶', color:'#7dd3fc', reward:2500,
+            apprentice:{ name:'조류원 하늘', dialog:'바람을 가르며 비상관장님께 도전해 보아라!', team:[[18,34]] },
+            dialog:'화려한 비행 포켓몬의 날갯짓을 보여주지! 성도 1번째 윙배지다!', team:[[18,36],[169,38]] },
+          { id:'r2_g2', num:2, name:'관장 호일', badge:'인섹트배지', doorX:24, doorY:16, typeTheme:'bug', icon:'🪲', color:'#84cc16', reward:2800,
+            apprentice:{ name:'곤충채집소년 풀잎', dialog:'벌레 포켓몬의 진화를 우습게 보지 마!', team:[[12,37],[214,38]] },
+            dialog:'벌레 포켓몬 연구의 성과를 보여줄게! 2번째 인섹트배지 승부야!', team:[[214,39],[212,41]] },
+          { id:'r2_g3', num:3, name:'관장 꼭두', badge:'레귤러배지', doorX:28, doorY:16, typeTheme:'normal', icon:'🐄', color:'#f9a8d4', reward:3100,
+            apprentice:{ name:'아가씨 우유', dialog:'꼭두 관장님의 구르기 콤보는 아무도 못 막아!', team:[[20,40],[143,41]] },
+            dialog:'내 밀탱크는 엄청 세다구! 울지 마! 3번째 레귤러배지 승부야!', team:[[143,42],[241,44]] },
+          { id:'r2_g4', num:4, name:'관장 유빈', badge:'팬텀배지', doorX:32, doorY:16, typeTheme:'ghost', icon:'👻', color:'#a855f7', reward:3400,
+            apprentice:{ name:'무당 영혼', dialog:'어둠 속에서 길을 잃지 마라...', team:[[92,43],[94,44]] },
+            dialog:'보이지 않는 그림자를 꿰뚫어 볼 수 있을까? 4번째 팬텀배지다!', team:[[94,45],[911,46]] },
+          { id:'r2_g5', num:5, name:'관장 사도', badge:'쇼크배지', doorX:20, doorY:10, typeTheme:'fighting', icon:'🥊', color:'#ef4444', reward:3700,
+            apprentice:{ name:'격투가 강철주먹', dialog:'폭포수 밑에서 단련한 기합을 받아라!', team:[[68,46]] },
+            dialog:'폭포 아래서 단련한 주먹을 받아라! 5번째 쇼크배지다!', team:[[68,47],[448,49]] },
+          { id:'r2_g6', num:6, name:'관장 규리', badge:'스틸배지', doorX:24, doorY:10, typeTheme:'steel', icon:'⚙️', color:'#94a3b8', reward:4000,
+            apprentice:{ name:'신사 등대지기', dialog:'규리 관장님의 강철 방어는 철벽입니다!', team:[[208,48]] },
+            dialog:'강철처럼 단단한 마음으로... 6번째 스틸배지 승부 시작할게요!', team:[[208,50],[212,51]] },
+          { id:'r2_g7', num:7, name:'관장 류옹', badge:'아이스배지', doorX:28, doorY:10, typeTheme:'ice', icon:'❄️', color:'#22d3ee', reward:4300,
+            apprentice:{ name:'스키어 설원', dialog:'얼음판 위에서도 흔들리지 않는 실력을 보여줘!', team:[[221,51]] },
+            dialog:'겨울의 혹독함을 일깨워 주마! 7번째 아이스배지다!', team:[[131,52],[221,54]] },
+          { id:'r2_g8', num:8, name:'관장 이향', badge:'라이징배지', doorX:32, doorY:10, typeTheme:'dragon', icon:'🐉', color:'#6366f1', reward:5000,
+            apprentice:{ name:'드래곤조련사 용혈', dialog:'이향님께 도전하려면 드래곤의 시련을 넘어야 한다!', team:[[230,54]] },
+            dialog:'세계 최강 드래곤 마스터의 자부심! 성도 8번째 라이징배지다!', team:[[230,55],[130,56],[149,58]] }
         ],
         league: {
           id:'r2_league', name:'성도 챔피언 목호', title:'성도 챔피언 리그', reward:15000,
@@ -1058,38 +1150,73 @@
           team: [[130,58],[6,59],[181,60],[248,60],[149,61],[149,62]]
         },
         trainers: [
-          { id:'r2_t1', cls:'shorts', name:'반바지 꼬마 성민', x:14, y:18, dir:'down', ai:'spin', sight:3, reward:900, dialog:'관동을 제패한 트레이너라고?! 성도에서도 내 반바지는 무적이야!', after:'역시 관동 챔피언 출신은 다르네!', team:[[158,35],[181,36]] },
-          { id:'r2_t2', cls:'bug', name:'곤충채집소년 곤충왕', x:12, y:20, dir:'right', ai:'patrol', axis:'x', min:12, max:16, sight:3, reward:1000, dialog:'성도 숲에서 키운 헤라크로스의 괴력을 봐!', after:'내 헤라크로스가 밀리다니!', team:[[214,38],[212,39]] },
-          { id:'r2_t3', cls:'lass', name:'짧은치마 소희', x:18, y:15, dir:'left', ai:'spin', sight:4, reward:1100, dialog:'연두마을에서 온 신참이야? 귀여운 포켓몬들로 승부하자!', after:'어머나, 너무 강하잖아!', team:[[152,40],[241,41]] },
-          { id:'r2_t4', cls:'fisher', name:'낚시꾼 황금잉어', x:20, y:10, dir:'down', ai:'spin', sight:4, reward:1200, dialog:'성도 호수에서 낚은 붉은 갸라도스급 파워를 보여주지!', after:'줄이 끊어질 뻔했구먼!', team:[[130,43],[230,44]] },
-          { id:'r2_t5', cls:'picnic', name:'피크닉걸 연아', x:21, y:18, dir:'up', ai:'patrol', axis:'x', min:20, max:24, sight:3, reward:1300, dialog:'산들바람 맞으며 배틀 한 판 어때요?', after:'상쾌한 패배였어요!', team:[[154,44],[196,45]] },
+          { id:'r2_t1', cls:'shorts', name:'반바지 꼬마 성민', x:19, y:19, dir:'up', ai:'spin', sight:3, reward:900, dialog:'관동을 제패한 트레이너라고?! 성도에서도 내 반바지는 무적이야!', after:'역시 관동 챔피언 출신은 다르네!', team:[[158,35],[181,36]] },
+          { id:'r2_t2', cls:'bug', name:'곤충채집소년 곤충왕', x:14, y:20, dir:'right', ai:'patrol', axis:'x', min:13, max:17, sight:3, reward:1000, dialog:'성도 숲에서 키운 헤라크로스의 괴력을 봐!', after:'내 헤라크로스가 밀리다니!', team:[[214,38],[212,39]] },
+          { id:'r2_t3', cls:'lass', name:'짧은치마 소희', x:22, y:17, dir:'down', ai:'spin', sight:3, reward:1100, dialog:'연두마을에서 온 신참이야? 귀여운 포켓몬들로 승부하자!', after:'어머나, 너무 강하잖아!', team:[[152,40],[241,41]] },
+          { id:'r2_t4', cls:'fisher', name:'낚시꾼 황금잉어', x:17, y:10, dir:'left', ai:'spin', sight:4, reward:1200, dialog:'성도 호수에서 낚은 붉은 갸라도스급 파워를 보여주지!', after:'줄이 끊어질 뻔했구먼!', team:[[130,43],[230,44]] },
+          { id:'r2_t5', cls:'picnic', name:'피크닉걸 연아', x:23, y:19, dir:'up', ai:'patrol', axis:'x', min:21, max:25, sight:3, reward:1300, dialog:'산들바람 맞으며 배틀 한 판 어때요?', after:'상쾌한 패배였어요!', team:[[154,44],[196,45]] },
           { id:'r2_t6', cls:'camper', name:'캠핑보이 도윤', x:26, y:14, dir:'left', ai:'patrol', axis:'y', min:13, max:17, sight:4, reward:1400, dialog:'성도의 밤하늘 아래서 단련한 파티야!', after:'캠프파이어보다 뜨거운 배틀이었어!', team:[[157,46],[160,47]] },
-          { id:'r2_t7', cls:'hiker', name:'등산가 은빛산', x:29, y:18, dir:'left', ai:'spin', sight:4, reward:1500, dialog:'은빛산 정상까지 오르려면 날 먼저 넘어가야 할 걸!', after:'허허, 은빛산 정상도 거뜬하겠어!', team:[[208,48],[221,49]] },
-          { id:'r2_t8', cls:'blackbelt', name:'공수도왕 진무', x:19, y:12, dir:'down', ai:'patrol', axis:'x', min:18, max:21, sight:4, reward:1600, dialog:'폭포수 수련의 진수를 보여주겠다!', after:'완벽한 한판승이다!', team:[[214,50],[448,51]] },
-          { id:'r2_t9', cls:'psychic', name:'사이킥 채원', x:24, y:12, dir:'down', ai:'spin', sight:4, reward:1700, dialog:'성도의 신비로운 기운이 승부를 부르고 있어...', after:'마음의 눈으로도 막을 수 없었어...', team:[[196,52],[94,53]] },
-          { id:'r2_t10', cls:'swimmer', name:'수영팬 해류', x:24, y:6, dir:'down', ai:'patrol', axis:'x', min:22, max:26, sight:4, reward:1800, dialog:'소용돌이 섬을 건너온 실력을 보여주지!', after:'파도에 휩쓸려 버렸어!', team:[[160,54],[131,55]] },
+          { id:'r2_t7', cls:'hiker', name:'등산가 은빛산', x:30, y:18, dir:'left', ai:'spin', sight:4, reward:1500, dialog:'은빛산 정상까지 오르려면 날 먼저 넘어가야 할 걸!', after:'허허, 은빛산 정상도 거뜬하겠어!', team:[[208,48],[221,49]] },
+          { id:'r2_t8', cls:'blackbelt', name:'공수도왕 진무', x:22, y:12, dir:'down', ai:'patrol', axis:'x', min:20, max:24, sight:4, reward:1600, dialog:'폭포수 수련의 진수를 보여주겠다!', after:'완벽한 한판승이다!', team:[[214,50],[448,51]] },
+          { id:'r2_t9', cls:'psychic', name:'사이킥 채원', x:26, y:11, dir:'down', ai:'spin', sight:4, reward:1700, dialog:'성도의 신비로운 기운이 승부를 부르고 있어...', after:'마음의 눈으로도 막을 수 없었어...', team:[[196,52],[94,53]] },
+          { id:'r2_t10', cls:'swimmer', name:'수영팬 해류', x:23, y:6, dir:'down', ai:'patrol', axis:'x', min:21, max:25, sight:4, reward:1800, dialog:'소용돌이 섬을 건너온 실력을 보여주지!', after:'파도에 휩쓸려 버렸어!', team:[[160,54],[131,55]] },
           { id:'r2_t11', cls:'dragon', name:'드래곤조련사 검은먹', x:14, y:6, dir:'down', ai:'patrol', axis:'x', min:11, max:16, sight:4, reward:2000, dialog:'용의 굴에서 수련한 드래곤 트레이너다!', after:'목호님께 도전할 자격이 충분하군!', team:[[230,55],[149,56]] },
-          { id:'r2_t12', cls:'ace', name:'엘리트 트레이너 지훈', x:32, y:14, dir:'left', ai:'patrol', axis:'y', min:12, max:16, sight:4, reward:2200, dialog:'성도 리그의 문턱은 높다! 전력을 다해 상대해 주지!', after:'놀라워... 성도의 새로운 전설이 탄생하겠어!', team:[[181,56],[212,57],[248,58]] },
-          { id:'r2_t13', cls:'shorts', name:'반바지 꼬마 찬우', x:10, y:14, dir:'right', ai:'spin', sight:3, reward:1050, dialog:'북쪽 도로 순찰 중! 눈 마주쳤으니 배틀!', after:'반바지가 펄럭일 정도로 강한 바람이었어!', team:[[181,42],[169,43]] },
+          { id:'r2_t12', cls:'ace', name:'엘리트 트레이너 지훈', x:34, y:14, dir:'left', ai:'patrol', axis:'y', min:12, max:16, sight:4, reward:2200, dialog:'성도 리그의 문턱은 높다! 전력을 다해 상대해 주지!', after:'놀라워... 성도의 새로운 전설이 탄생하겠어!', team:[[181,56],[212,57],[248,58]] },
+          { id:'r2_t13', cls:'shorts', name:'반바지 꼬마 찬우', x:11, y:15, dir:'right', ai:'spin', sight:3, reward:1050, dialog:'북쪽 도로 순찰 중! 눈 마주쳤으니 배틀!', after:'반바지가 펄럭일 정도로 강한 바람이었어!', team:[[181,42],[169,43]] },
           { id:'r2_t14', cls:'ace', name:'엘리트 트레이너 유나', x:28, y:6, dir:'down', ai:'spin', sight:4, reward:2500, dialog:'챔피언 목호님과 만나기 전 마지막 테스트야!', after:'멋진 승부였어! 목호님이 기다리고 계셔!', team:[[196,58],[248,59],[149,60]] }
         ]
       },
       3: {
         id: 3, name: '호연지방', short: '호연', town: '미로마을', nextId: null,
-        desc: '대자연과 메가진화의 성지 호연! 최고 난이도 8개 체육관과 챔피언 성호를 꺾고 그랜드 챔피언이 되세요!',
+        evilOrg: '🛡️ 플라스마단', evilDesc: '천공의 전설 레쿠쟈를 각성시켜 왕국을 세우려는 수수께끼 기사단 (BW)',
+        desc: '대자연과 이상의 땅 호연! 플라스마단의 N과 게치스를 넘어 그랜드 챔피언이 되세요!',
         theme: { g1:'#34d399', g2:'#10b981', gDark:'#047857', road:'#fef08a', roadEdge:'#d97706', tree1:'#064e3b', tree2:'#059669', treeHi:'#6ee7b7', grassBg:'#0f766e', grassBlade:'#2dd4bf', grassHi:'#99f6e4', water:'#0284c7', waterDeep:'#0c4a6e' },
         wildLow: [[252,55],[255,55],[258,55],[280,58],[310,60],[334,60]],
         wildHigh: [[282,66],[306,68],[350,68],[373,70],[376,72],[445,72]],
         legend: { id:'boss_r3', name:'천공의 용 레쿠쟈', dex:384, lv:82, icon:'🐉', color:'#34d399', dialog:'하늘이 갈라지며 초록빛 섬광이 내려온다! 호연의 전설 레쿠쟈 강림!' },
+        storyEvents: [
+          { id:'r3_s1', ch:1, cls:'rival', name:'라이벌 민혁', x:16, y:18, dir:'left', minBadges:0, reward:2800, bonusItem:'ultraball', bonusQty:3,
+            title:'1장 • 호연지방 라이벌 최종 테스트', obj:'미로마을 동쪽 출구(16, 18)에서 라이벌 민혁과 최종 점검 배틀!',
+            dialog:'드디어 마지막 지방 호연이야! 여기서 이기는 사람이 진정한 그랜드 챔피언 후보라고!',
+            after:'대단해! 이 앞에는 하얀 기사복을 입은 플라스마단과 N이라는 인물이 기다리고 있어!', team:[[448,56],[149,57]] },
+          { id:'r3_s2', ch:2, cls:'plasma', name:'플라스마단 조무래기', x:18, y:14, dir:'down', minBadges:1, reward:3800, bonusItem:'superPotion', bonusQty:4,
+            title:'2장 • 플라스마단의 해방 선언', obj:'호연 배지 1개 획득 후 교차로(18, 14)의 플라스마단 격퇴!',
+            dialog:'우리는 플라스마단! 왕 N님의 이상을 위해 모든 포켓몬을 해방시키겠다!',
+            after:'왕 N님과 칠현인 게치스님이 전설의 제단으로 향하셨다!', team:[[908,62],[914,63]] },
+          { id:'r3_s3', ch:3, cls:'plasma_exec', name:'칠현인 게치스', x:12, y:12, dir:'right', minBadges:4, reward:5500, bonusItem:'ultraball', bonusQty:4,
+            title:'3장 • 칠현인 게치스의 야망', obj:'배지 4개 이상 획득 후 숲 입구(12, 12)의 칠현인 게치스 저지!',
+            dialog:'크하하하! 플라스마단은 그저 내가 세계를 지배하기 위한 도구일 뿐! 내 사삼드래와 메타그로스 앞에 무릎 꿇어라!',
+            after:'말도 안 돼... 내 완벽한 계획이 한 트레이너에게 무너지다니!', team:[[248,70],[376,71],[658,72]] },
+          { id:'r3_s4', ch:4, cls:'plasma_boss', name:'플라스마단 왕 N', x:6, y:4, dir:'down', minBadges:6, reward:9000, bonusItem:'ultraball', bonusQty:5,
+            title:'4장 • 왕 N과의 운명 결전 & 레쿠쟈 해방', obj:'배지 6개 이상 획득 후 전설의 제단 앞(6, 4) 왕 N과 승부!',
+            dialog:'네 포켓몬의 목소리가 들려... 너를 진심으로 믿고 있구나! 내 이상과 너의 진실, 어느 쪽이 강한지 겨루자!',
+            after:'...멋진 승부였어. 너의 진실이 내 이상을 넘어섰어. 천공의 용 레쿠쟈를 만나보아라!', team:[[282,77],[373,78],[445,79]] }
+        ],
         gyms: [
-          { id:'r3_g1', num:1, name:'관장 원규', badge:'스톤배지', x:17, y:17, icon:'💎', color:'#78716c', reward:4500, dialog:'우등생의 정석 배틀을 보여드리죠! 호연 1번째 스톤배지입니다!', team:[[76,60],[306,62]] },
-          { id:'r3_g2', num:2, name:'관장 철구', badge:'너클배지', x:22, y:17, icon:'🌊', color:'#dc2626', reward:5000, dialog:'호연의 거친 파도 같은 격투기를 받아라! 2번째 너클배지다!', team:[[297,63],[257,65]] },
-          { id:'r3_g3', num:3, name:'관장 암페어', badge:'다이나모배지', x:27, y:17, icon:'🔋', color:'#eab308', reward:5500, dialog:'와하하! 감전될 준비 됐나! 3번째 다이나모배지 승부다!', team:[[310,66],[181,68]] },
-          { id:'r3_g4', num:4, name:'관장 민지', badge:'히트배지', x:31, y:17, icon:'🌋', color:'#f97316', reward:6000, dialog:'용암보다 뜨거운 열정으로 불태워주겠어! 4번째 히트배지야!', team:[[324,69],[157,70]] },
-          { id:'r3_g5', num:5, name:'관장 종길', badge:'밸런스배지', x:17, y:11, icon:'⚖️', color:'#94a3b8', reward:6500, dialog:'전력을 다해 부딪혀 와라! 5번째 밸런스배지를 건 진검승부다!', team:[[143,71],[289,73]] },
-          { id:'r3_g6', num:6, name:'관장 은송', badge:'페더배지', x:22, y:11, icon:'🕊️', color:'#38bdf8', reward:7000, dialog:'우아하게 하늘을 가르는 날개를 보세요! 6번째 페더배지입니다!', team:[[334,74],[373,75]] },
-          { id:'r3_g7', num:7, name:'관장 풍&란', badge:'마인드배지', x:27, y:11, icon:'🌙', color:'#ec4899', reward:7500, dialog:'우리 둘의 마음이 하나가 될 때! 7번째 마인드배지 승부야!', team:[[338,76],[282,78]] },
-          { id:'r3_g8', num:8, name:'관장 아단', badge:'레인배지', x:31, y:11, icon:'☔', color:'#0ea5e9', reward:8500, dialog:'물의 예술을 감상하시죠! 호연 마지막 8번째 레인배지 승부입니다!', team:[[260,79],[350,80],[658,81]] }
+          { id:'r3_g1', num:1, name:'관장 원규', badge:'스톤배지', doorX:20, doorY:16, typeTheme:'rock', icon:'💎', color:'#78716c', reward:4500,
+            apprentice:{ name:'우등생 바위', dialog:'이론과 실전을 겸비한 원규님께 가기 전 나를 이겨봐!', team:[[76,58]] },
+            dialog:'우등생의 정석 배틀을 보여드리죠! 호연 1번째 스톤배지입니다!', team:[[76,60],[306,62]] },
+          { id:'r3_g2', num:2, name:'관장 철구', badge:'너클배지', doorX:24, doorY:16, typeTheme:'fighting', icon:'🌊', color:'#dc2626', reward:5000,
+            apprentice:{ name:'격투가 파도주먹', dialog:'거친 파도 위에서 단련한 발차기를 받아라!', team:[[297,61]] },
+            dialog:'호연의 거친 파도 같은 격투기를 받아라! 2번째 너클배지다!', team:[[297,63],[257,65]] },
+          { id:'r3_g3', num:3, name:'관장 암페어', badge:'다이나모배지', doorX:28, doorY:16, typeTheme:'electric', icon:'🔋', color:'#eab308', reward:5500,
+            apprentice:{ name:'기타리스트 스파크', dialog:'와하하! 감전 주의! 내 전기 포켓몬부터 상대해!', team:[[310,64]] },
+            dialog:'와하하! 감전될 준비 됐나! 3번째 다이나모배지 승부다!', team:[[310,66],[181,68]] },
+          { id:'r3_g4', num:4, name:'관장 민지', badge:'히트배지', doorX:32, doorY:16, typeTheme:'fire', icon:'🌋', color:'#f97316', reward:6000,
+            apprentice:{ name:'캠핑보이 불꽃', dialog:'뜨거운 온천 열기 속에서 단련한 파티야!', team:[[324,67]] },
+            dialog:'용암보다 뜨거운 열정으로 불태워주겠어! 4번째 히트배지야!', team:[[324,69],[157,70]] },
+          { id:'r3_g5', num:5, name:'관장 종길', badge:'밸런스배지', doorX:20, doorY:10, typeTheme:'normal', icon:'⚖️', color:'#94a3b8', reward:6500,
+            apprentice:{ name:'엘리트 균형', dialog:'공격과 방어의 완벽한 밸런스를 보여드리죠!', team:[[143,69]] },
+            dialog:'전력을 다해 부딪혀 와라! 5번째 밸런스배지를 건 진검승부다!', team:[[143,71],[289,73]] },
+          { id:'r3_g6', num:6, name:'관장 은송', badge:'페더배지', doorX:24, doorY:10, typeTheme:'flying', icon:'🕊️', color:'#38bdf8', reward:7000,
+            apprentice:{ name:'파일럿 창공', dialog:'구름 위를 나는 은송님의 비행을 막을 수 있을까!', team:[[334,72]] },
+            dialog:'우아하게 하늘을 가르는 날개를 보세요! 6번째 페더배지입니다!', team:[[334,74],[373,75]] },
+          { id:'r3_g7', num:7, name:'관장 풍&란', badge:'마인드배지', doorX:28, doorY:10, typeTheme:'psychic', icon:'🌙', color:'#ec4899', reward:7500,
+            apprentice:{ name:'사이킥 쌍둥이', dialog:'우리 둘의 텔레파시는 완벽히 동기화되어 있어!', team:[[338,74]] },
+            dialog:'우리 둘의 마음이 하나가 될 때! 7번째 마인드배지 승부야!', team:[[338,76],[282,78]] },
+          { id:'r3_g8', num:8, name:'관장 아단', badge:'레인배지', doorX:32, doorY:10, typeTheme:'water', icon:'☔', color:'#0ea5e9', reward:8500,
+            apprentice:{ name:'아가씨 물방울', dialog:'아단 스승님의 예술적인 물 배틀 앞에 무릎 꿇을 거예요!', team:[[350,77]] },
+            dialog:'물의 예술을 감상하시죠! 호연 마지막 8번째 레인배지 승부입니다!', team:[[260,79],[350,80],[658,81]] }
         ],
         league: {
           id:'r3_league', name:'호연 챔피언 성호', title:'호연 챔피언 리그', reward:25000,
@@ -1097,19 +1224,19 @@
           team: [[306,82],[282,83],[350,83],[373,84],[254,84],[376,86]]
         },
         trainers: [
-          { id:'r3_t1', cls:'shorts', name:'반바지 꼬마 태양', x:14, y:18, dir:'down', ai:'spin', sight:3, reward:2000, dialog:'호연의 햇살 아래선 반바지가 최고지! 덤벼봐!', after:'호연의 햇살보다 네가 더 눈부셔!', team:[[254,58],[310,60]] },
-          { id:'r3_t2', cls:'bug', name:'곤충채집소년 등화숲', x:12, y:20, dir:'right', ai:'patrol', axis:'x', min:12, max:16, sight:3, reward:2200, dialog:'등화숲에서 단련한 최강 벌레 군단이다!', after:'으악, 벌레 포켓몬이 다 당했어!', team:[[212,61],[214,62]] },
-          { id:'r3_t3', cls:'lass', name:'짧은치마 리나', x:18, y:15, dir:'left', ai:'spin', sight:4, reward:2400, dialog:'콘테스트만큼 화려한 배틀을 보여줄게!', after:'너무 멋져서 넋을 잃고 말았어!', team:[[282,63],[350,64]] },
-          { id:'r3_t4', cls:'fisher', name:'낚시꾼 빈티나', x:20, y:10, dir:'down', ai:'spin', sight:4, reward:2600, dialog:'119번 도로 폭포에서 진화시킨 밀로틱을 봐라!', after:'아름다운 승부였구먼!', team:[[350,66],[130,67]] },
-          { id:'r3_t5', cls:'picnic', name:'피크닉걸 하늘', x:21, y:18, dir:'up', ai:'patrol', axis:'x', min:20, max:24, sight:3, reward:2800, dialog:'호연의 푸른 하늘 아래서 신나게 배틀해요!', after:'정말 강한 트레이너시네요!', team:[[334,68],[257,69]] },
+          { id:'r3_t1', cls:'shorts', name:'반바지 꼬마 태양', x:19, y:19, dir:'up', ai:'spin', sight:3, reward:2000, dialog:'호연의 햇살 아래선 반바지가 최고지! 덤벼봐!', after:'호연의 햇살보다 네가 더 눈부셔!', team:[[254,58],[310,60]] },
+          { id:'r3_t2', cls:'bug', name:'곤충채집소년 등화숲', x:14, y:20, dir:'right', ai:'patrol', axis:'x', min:13, max:17, sight:3, reward:2200, dialog:'등화숲에서 단련한 최강 벌레 군단이다!', after:'으악, 벌레 포켓몬이 다 당했어!', team:[[212,61],[214,62]] },
+          { id:'r3_t3', cls:'lass', name:'짧은치마 리나', x:22, y:17, dir:'down', ai:'spin', sight:3, reward:2400, dialog:'콘테스트만큼 화려한 배틀을 보여줄게!', after:'너무 멋져서 넋을 잃고 말았어!', team:[[282,63],[350,64]] },
+          { id:'r3_t4', cls:'fisher', name:'낚시꾼 빈티나', x:17, y:10, dir:'left', ai:'spin', sight:4, reward:2600, dialog:'119번 도로 폭포에서 진화시킨 밀로틱을 봐라!', after:'아름다운 승부였구먼!', team:[[350,66],[130,67]] },
+          { id:'r3_t5', cls:'picnic', name:'피크닉걸 하늘', x:23, y:19, dir:'up', ai:'patrol', axis:'x', min:21, max:25, sight:3, reward:2800, dialog:'호연의 푸른 하늘 아래서 신나게 배틀해요!', after:'정말 강한 트레이너시네요!', team:[[334,68],[257,69]] },
           { id:'r3_t6', cls:'camper', name:'캠핑보이 건우', x:26, y:14, dir:'left', ai:'patrol', axis:'y', min:13, max:17, sight:4, reward:3000, dialog:'굴뚝산 화산재도 이겨낸 캠핑보이다!', after:'화산 폭발보다 강렬한 공격이었어!', team:[[324,70],[260,71]] },
-          { id:'r3_t7', cls:'hiker', name:'등산가 굴뚝산', x:29, y:18, dir:'left', ai:'spin', sight:4, reward:3200, dialog:'바위와 강철의 무게를 버텨낼 수 있겠나!', after:'산이 무너지는 줄 알았구먼!', team:[[306,72],[338,73]] },
-          { id:'r3_t8', cls:'blackbelt', name:'공수도왕 무로', x:19, y:12, dir:'down', ai:'patrol', axis:'x', min:18, max:21, sight:4, reward:3400, dialog:'파도를 가르는 정권 지르기! 받아라!', after:'진정한 무도가의 마음을 보았다!', team:[[297,74],[257,75]] },
-          { id:'r3_t9', cls:'psychic', name:'사이킥 이끼', x:24, y:12, dir:'down', ai:'spin', sight:4, reward:3600, dialog:'우주센터의 별빛이 네 패배를 비추고 있어...', after:'별빛이 네 승리를 축복하고 있구나...', team:[[282,76],[376,77]] },
-          { id:'r3_t10', cls:'swimmer', name:'수영팬 루네', x:24, y:6, dir:'down', ai:'patrol', axis:'x', min:22, max:26, sight:4, reward:3800, dialog:'깊은 바닷속 다이빙으로 단련한 파티야!', after:'심해까지 가라앉은 기분이야!', team:[[260,78],[350,79]] },
+          { id:'r3_t7', cls:'hiker', name:'등산가 굴뚝산', x:30, y:18, dir:'left', ai:'spin', sight:4, reward:3200, dialog:'바위와 강철의 무게를 버텨낼 수 있겠나!', after:'산이 무너지는 줄 알았구먼!', team:[[306,72],[338,73]] },
+          { id:'r3_t8', cls:'blackbelt', name:'공수도왕 무로', x:22, y:12, dir:'down', ai:'patrol', axis:'x', min:20, max:24, sight:4, reward:3400, dialog:'파도를 가르는 정권 지르기! 받아라!', after:'진정한 무도가의 마음을 보았다!', team:[[297,74],[257,75]] },
+          { id:'r3_t9', cls:'psychic', name:'사이킥 이끼', x:26, y:11, dir:'down', ai:'spin', sight:4, reward:3600, dialog:'우주센터의 별빛이 네 패배를 비추고 있어...', after:'별빛이 네 승리를 축복하고 있구나...', team:[[282,76],[376,77]] },
+          { id:'r3_t10', cls:'swimmer', name:'수영팬 루네', x:23, y:6, dir:'down', ai:'patrol', axis:'x', min:21, max:25, sight:4, reward:3800, dialog:'깊은 바닷속 다이빙으로 단련한 파티야!', after:'심해까지 가라앉은 기분이야!', team:[[260,78],[350,79]] },
           { id:'r3_t11', cls:'dragon', name:'드래곤조련사 유성', x:14, y:6, dir:'down', ai:'patrol', axis:'x', min:11, max:16, sight:4, reward:4200, dialog:'하늘기둥의 전설을 지키는 드래곤 마스터다!', after:'레쿠쟈도 너를 인정할 것이다!', team:[[334,79],[373,80]] },
-          { id:'r3_t12', cls:'ace', name:'엘리트 트레이너 카이', x:32, y:14, dir:'left', ai:'patrol', axis:'y', min:12, max:16, sight:4, reward:4500, dialog:'호연 챔피언 리그로 가는 길은 아무에게나 열리지 않는다!', after:'대단해... 그랜드 챔피언의 자질이 보여!', team:[[254,80],[257,81],[260,81]] },
-          { id:'r3_t13', cls:'shorts', name:'반바지 꼬마 혁진', x:10, y:14, dir:'right', ai:'spin', sight:3, reward:2300, dialog:'호연에서도 반바지 꼬마의 자존심을 보여주지!', after:'역대 최강의 트레이너다!', team:[[289,65],[310,66]] },
+          { id:'r3_t12', cls:'ace', name:'엘리트 트레이너 카이', x:34, y:14, dir:'left', ai:'patrol', axis:'y', min:12, max:16, sight:4, reward:4500, dialog:'호연 챔피언 리그로 가는 길은 아무에게나 열리지 않는다!', after:'대단해... 그랜드 챔피언의 자질이 보여!', team:[[254,80],[257,81],[260,81]] },
+          { id:'r3_t13', cls:'shorts', name:'반바지 꼬마 혁진', x:11, y:15, dir:'right', ai:'spin', sight:3, reward:2300, dialog:'호연에서도 반바지 꼬마의 자존심을 보여주지!', after:'역대 최강의 트레이너다!', team:[[289,65],[310,66]] },
           { id:'r3_t14', cls:'ace', name:'엘리트 트레이너 아린', x:28, y:6, dir:'down', ai:'spin', sight:4, reward:5000, dialog:'챔피언 성호님 앞 마지막 관문이다! 전력을 다해!', after:'완벽해! 호연 챔피언 리그의 문을 열어!', team:[[282,82],[373,83],[376,84]] }
         ]
       }
@@ -1123,7 +1250,6 @@
     let currentUserId = null;
     let playerData = null;
 
-    // 결정론적 난수 (온라인 배틀 동기화용)
     let _rngState = 1234567;
     function seedRng(s) { _rngState = (Number(s) || 1234567) % 2147483647; if (_rngState <= 0) _rngState += 2147483646; }
     function bRand() {
@@ -1234,6 +1360,7 @@
     function ensureRegionData(p) {
       if (!p.gender) p.gender = 'boy';
       if (!p.location) p.location = 'overworld';
+      if (!p.currentGymId) p.currentGymId = null;
       if (!p.currentRegion) p.currentRegion = 1;
       if (!Array.isArray(p.unlockedRegions) || !p.unlockedRegions.length) p.unlockedRegions = [1];
       if (!p.regionBadges) p.regionBadges = { 1: [], 2: [], 3: [] };
@@ -1248,9 +1375,9 @@
 
     function createDefaultPlayerData(userId, nickname, gender = 'boy') {
       return {
-        userId, nickname, gender, location: 'overworld', money: 2000, badges: [], defeatedNpcs: [], starterChosen: false,
+        userId, nickname, gender, location: 'lab', currentGymId: null, money: 2000, badges: [], defeatedNpcs: [], starterChosen: false,
         currentRegion: 1, unlockedRegions: [1], regionBadges: { 1: [], 2: [], 3: [] }, regionLeagueCleared: { 1: false, 2: false, 3: false },
-        x: 5, y: 18, dir: 'down', party: [], box: [], caughtDex: [], friends: [],
+        x: 6, y: 5, dir: 'up', party: [], box: [], caughtDex: [], friends: [],
         bag: { pokeball: 10, greatball: 2, ultraball: 0, potion: 5, superPotion: 1 },
         keyItems: { megaRing: false, dynamaxBand: false, shinyCharm: false }
       };
@@ -1443,6 +1570,9 @@
           const partner = createPokemonInstance(dex, 5, 'roll', starterGenders[dex]);
           playerData.party = [partner];
           playerData.starterChosen = true;
+          // 본가처럼 오박사 연구소 안에서 시작!
+          playerData.location = 'lab';
+          playerData.x = 6; playerData.y = 5; playerData.dir = 'up';
           if (!playerData.caughtDex.includes(dex)) playerData.caughtDex.push(dex);
           saveCurrentPlayer();
 
@@ -1457,7 +1587,7 @@
           renderWorldQuickParty();
           startWorldLoop();
           syncWorldBgm();
-          showWorldDialog('오박사', `${partner.shiny ? '오잉?! 색이 다른 ✨' : ''}${sp.name}(${partner.gender})와(과) 함께 멋진 모험을 떠나거라!`);
+          showWorldDialog('오박사', `${partner.shiny ? '오잉?! 색이 다른 ✨' : ''}${sp.name}(${partner.gender})를 파트너로 골랐구나! 아래쪽 빨간 매트를 밟고 마을 밖으로 나가 라이벌 민혁을 만나보거라!`);
         };
         grid.appendChild(card);
       });
@@ -1466,16 +1596,14 @@
     /* =========================================================================
        5. PeerJS 실시간 트레이너 코드 자동 발급 & P2P 친구 네트워크
        ========================================================================= */
-    const PEER_PREFIX = 'pkm-adv-pro-v9-';
+    const PEER_PREFIX = 'pkm-adv-pro-v10-';
     const net = {
       peer: null, conns: {}, friendOnline: {}, incomingInvite: null,
       activeBattleConn: null, role: null, oppName: '', oppParty: [],
       turnSeed: 1, turnActions: {}, resolvedTurn: 0, pingTimer: null
     };
 
-    function normalizeCode(raw) {
-      return String(raw || '').replace(/[^A-Za-z0-9-]/g, '').toUpperCase();
-    }
+    function normalizeCode(raw) { return String(raw || '').replace(/[^A-Za-z0-9-]/g, '').toUpperCase(); }
 
     function makeRandomCodeString() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -1497,22 +1625,13 @@
         const p = new Peer(PEER_PREFIX + code, { debug: 0 });
         const timer = setTimeout(() => {
           if (settled) return;
-          settled = true;
-          try { p.destroy(); } catch {}
-          resolve('timeout');
+          settled = true; try { p.destroy(); } catch {} resolve('timeout');
         }, 3500);
 
-        p.on('open', () => {
-          if (settled) return;
-          settled = true;
-          clearTimeout(timer);
-          resolve(p);
-        });
+        p.on('open', () => { if (settled) return; settled = true; clearTimeout(timer); resolve(p); });
         p.on('error', (err) => {
           if (settled) return;
-          settled = true;
-          clearTimeout(timer);
-          try { p.destroy(); } catch {}
+          settled = true; clearTimeout(timer); try { p.destroy(); } catch {}
           if (err?.type === 'unavailable-id') resolve('taken');
           else resolve('offline');
         });
@@ -1552,9 +1671,8 @@
         net.pingTimer = setInterval(pingAllFriends, 12000);
       };
 
-      if (preClaimedPeer && !preClaimedPeer.destroyed) {
-        bindEvents(preClaimedPeer);
-      } else {
+      if (preClaimedPeer && !preClaimedPeer.destroyed) bindEvents(preClaimedPeer);
+      else {
         const p = new Peer(PEER_PREFIX + currentUserId, { debug: 0 });
         p.on('open', () => bindEvents(p));
         p.on('error', () => {
@@ -1596,8 +1714,8 @@
       if (!playerData?.friends?.length || !net.peer || net.peer.destroyed) return;
       playerData.friends.forEach(f => {
         const c = net.conns[f.id];
-        if (c && c.open) { net.friendOnline[f.id] = true; }
-        else { connectToFriend(f.id); }
+        if (c && c.open) net.friendOnline[f.id] = true;
+        else connectToFriend(f.id);
       });
       updateFriendOnlineDot();
     }
@@ -1613,8 +1731,8 @@
         if (Array.isArray(data.knownIds)) recordKnownGlobalIds(data.knownIds);
         recordKnownGlobalIds([data.userId]);
         const existing = playerData.friends.find(f => f.id === data.userId);
-        if (existing) { existing.nickname = data.nickname; }
-        else if (data.type === 'friend_add') { playerData.friends.push({ id: data.userId, nickname: data.nickname }); }
+        if (existing) existing.nickname = data.nickname;
+        else if (data.type === 'friend_add') playerData.friends.push({ id: data.userId, nickname: data.nickname });
         saveCurrentPlayer();
         net.friendOnline[data.userId] = true;
         updateFriendOnlineDot();
@@ -1640,74 +1758,117 @@
     }
 
     /* =========================================================================
-       6. 2.5D 본가 리마스터 오픈 월드 & 실내 맵 (HGSS/ORAS 스타일 깊이 정렬·수면반사·입체건축)
+       6. 2.5D 닌텐도 DS 스타일 월드맵 & 실내 맵 (연구소 · 센터 · 상점 · 8체육관 · 리그)
        ========================================================================= */
-    const TILE = 44, MAP_W = 36, MAP_H = 24;
+    const TILE = 44, MAP_W = 38, MAP_H = 26;
     const WORLD_MAP = [];
     for (let y = 0; y < MAP_H; y++) {
       const row = [];
       for (let x = 0; x < MAP_W; x++) {
-        let t = 0; // 0: 잔디, 1: 흙길, 2: 나무, 3: 야생풀숲, 4: 물, 5: 건물벽, 6: 센터지붕, 7: 상점지붕, 8: 리그지붕, 9: 꽃밭, 10: 전설제단, 11: 울타리
+        // 0: 잔디, 1: 흙길, 2: 나무, 3: 야생풀숲, 4: 호수/바다, 5: 건물벽, 6: 센터지붕, 7: 상점지붕,
+        // 8: 리그지붕, 9: 꽃밭, 10: 전설제단, 11: 울타리, 12: 나무부두(선착장), 13: 중앙분수대, 14: 연구소지붕, 15: 체육관지붕
+        let t = 0;
         if (x === 0 || y === 0 || x === MAP_W - 1 || y === MAP_H - 1) t = 2;
-        if ((x === 1 && y < 14) || (x === 34 && y > 6) || (y === 22 && (x < 10 || x > 26))) t = 2;
+        if ((x === 1 && y < 14) || (x === 36 && y > 6) || (y === 24 && (x < 4 || x > 10))) t = 2;
 
-        // 도로망 (마을 → 체육관 1~4 로드 → 체육관 5~8 로드 → 북동쪽 챔피언 리그)
-        if ((y === 18 && x >= 2 && x <= 32) || (y === 12 && x >= 10 && x <= 32) || (y === 6 && x >= 10 && x <= 32)) t = 1;
-        if ((x === 10 && y >= 6 && y <= 20) || (x === 18 && y >= 6 && y <= 18) || (x === 26 && y >= 6 && y <= 18) || (x === 32 && y >= 6 && y <= 18)) t = 1;
-        if (x === 5 && y >= 17 && y <= 18) t = 1;
-        if (x === 13 && y >= 17 && y <= 18) t = 1;
-        if (x === 30 && y >= 5 && y <= 6) t = 1;
+        // 남쪽 항구 바다 & 나무 선착장 부두 (x=4..10, y=21..25)
+        if (x >= 4 && x <= 10 && y >= 21 && y <= 25) t = 4;
+        if (x >= 6 && x <= 7 && y >= 20 && y <= 23) t = 12;
 
-        // 포켓몬 센터 (4..7, 14..16), 문: (5, 16)
-        if (x >= 4 && x <= 7 && y === 14) t = 6;
-        if (x >= 4 && x <= 7 && y >= 15 && y <= 16) t = 5;
-        if (x === 5 && y === 16) t = 1;
+        // 주요 도로망
+        if ((y === 18 && x >= 3 && x <= 34) || (y === 12 && x >= 11 && x <= 34) || (y === 6 && x >= 11 && x <= 34)) t = 1;
+        if ((x === 11 && y >= 6 && y <= 20) || (x === 18 && y >= 6 && y <= 18) || (x === 26 && y >= 6 && y <= 18) || (x === 34 && y >= 6 && y <= 18)) t = 1;
+        if (x === 6 && y >= 17 && y <= 19) t = 1;
+        if (x === 7 && y >= 17 && y <= 19) t = 1;
 
-        // 프렌들리숍 (12..15, 14..16), 문: (13, 16)
-        if (x >= 12 && x <= 15 && y === 14) t = 7;
-        if (x >= 12 && x <= 15 && y >= 15 && y <= 16) t = 5;
-        if (x === 13 && y === 16) t = 1;
+        // 1) 오박사 연구소 (x=3..5, y=14..16), 자동문: (4, 16)
+        if (x >= 3 && x <= 5 && y === 14) t = 14;
+        if (x >= 3 && x <= 5 && y >= 15 && y <= 16) t = 5;
+        if (x === 4 && (y === 16 || y === 17)) t = 1;
 
-        // 챔피언 리그 전당 (28..33, 2..4), 문: (30, 4)
-        if (x >= 28 && x <= 33 && y === 2) t = 8;
-        if (x >= 28 && x <= 33 && y >= 3 && y <= 4) t = 5;
-        if (x === 30 && y === 4) t = 1;
+        // 2) 포켓몬 센터 (x=8..10, y=14..16), 자동문: (9, 16)
+        if (x >= 8 && x <= 10 && y === 14) t = 6;
+        if (x >= 8 && x <= 10 && y >= 15 && y <= 16) t = 5;
+        if (x === 9 && (y === 16 || y === 17)) t = 1;
+
+        // 3) 프렌들리숍 (x=13..15, y=14..16), 자동문: (14, 16)
+        if (x >= 13 && x <= 15 && y === 14) t = 7;
+        if (x >= 13 && x <= 15 && y >= 15 && y <= 16) t = 5;
+        if (x === 14 && (y === 16 || y === 17)) t = 1;
+
+        // 4) 남쪽 4개 체육관 건물 (y=14..16, 문: x=20, 24, 28, 32)
+        [20, 24, 28, 32].forEach(gx => {
+          if (x >= gx - 1 && x <= gx + 1 && y === 14) t = 15;
+          if (x >= gx - 1 && x <= gx + 1 && y >= 15 && y <= 16) t = 5;
+          if (x === gx && (y === 16 || y === 17)) t = 1;
+        });
+
+        // 5) 북쪽 4개 체육관 건물 (y=8..10, 문: x=20, 24, 28, 32)
+        [20, 24, 28, 32].forEach(gx => {
+          if (x >= gx - 1 && x <= gx + 1 && y === 8) t = 15;
+          if (x >= gx - 1 && x <= gx + 1 && y >= 9 && y <= 10) t = 5;
+          if (x === gx && (y === 10 || y === 11)) t = 1;
+        });
+
+        // 6) 챔피언 리그 전당 (x=29..34, y=2..4), 자동문: (31, 4)
+        if (x >= 29 && x <= 34 && y === 2) t = 8;
+        if (x >= 29 && x <= 34 && y >= 3 && y <= 4) t = 5;
+        if (x === 31 && (y === 4 || y === 5)) t = 1;
 
         // 야생 풀숲
-        if (x >= 12 && x <= 16 && y >= 19 && y <= 21) t = 3;
-        if (x >= 19 && x <= 25 && y >= 19 && y <= 21) t = 3;
-        if (x >= 19 && x <= 25 && y >= 13 && y <= 15) t = 3;
-        if (x >= 3 && x <= 8 && y >= 5 && y <= 11) t = 3;
-        if (x >= 12 && x <= 16 && y >= 7 && y <= 10) t = 3;
+        if (x >= 13 && x <= 17 && y >= 19 && y <= 21) t = 3;
+        if (x >= 20 && x <= 25 && y >= 19 && y <= 21) t = 3;
+        if (x >= 27 && x <= 33 && y >= 19 && y <= 21) t = 3;
+        if (x >= 3 && x <= 9 && y >= 6 && y <= 11) t = 3;
+        if (x >= 19 && x <= 25 && y >= 3 && y <= 5) t = 3;
 
-        // 호수 & 전설의 제단
-        if (x >= 20 && x <= 24 && y >= 7 && y <= 9) t = 4;
-        if (x >= 4 && x <= 6 && y >= 2 && y <= 3) t = 10;
+        // 은빛 호수 & 전설의 제단
+        if (x >= 13 && x <= 16 && y >= 7 && y <= 10) t = 4;
+        if (x >= 5 && x <= 7 && y >= 2 && y <= 3) t = 10;
+        if (x === 6 && y >= 4 && y <= 5) t = 1;
 
-        // 마을 꽃밭 & 울타리 장식
-        if (t === 0 && ((x >= 2 && x <= 3 && y >= 19 && y <= 20) || (x >= 7 && x <= 9 && y >= 19 && y <= 20) || (x >= 8 && x <= 9 && y === 15))) t = 9;
-        if (t === 0 && y === 13 && ((x >= 2 && x <= 8) || (x >= 12 && x <= 16))) t = 11;
+        // 마을 중앙 분수대, 꽃밭 & 울타리
+        if (x === 7 && y === 15) t = 13;
+        if (t === 0 && ((x >= 2 && x <= 3 && y >= 19 && y <= 20) || (x >= 11 && x <= 12 && y >= 19 && y <= 20))) t = 9;
+        if (t === 0 && y === 13 && ((x >= 2 && x <= 9) || (x >= 13 && x <= 16))) t = 11;
         row.push(t);
       }
       WORLD_MAP.push(row);
     }
 
-    // 마을 가로등 & 안내 표지판 좌표
     const WORLD_PROPS = [
-      { type: 'lamp', x: 3, y: 16 },
-      { type: 'lamp', x: 11, y: 16 },
+      { type: 'lamp', x: 2, y: 16 },
+      { type: 'lamp', x: 12, y: 16 },
       { type: 'lamp', x: 17, y: 19 },
       { type: 'lamp', x: 25, y: 11 },
-      { type: 'sign', x: 6, y: 17, label: '포켓몬 센터' },
-      { type: 'sign', x: 14, y: 17, label: '프렌들리숍' },
-      { type: 'sign', x: 29, y: 5, label: '챔피언 리그' },
-      { type: 'bench', x: 9, y: 17 }
+      { type: 'sign', x: 5, y: 17, label: '오박사 포켓몬 연구소' },
+      { type: 'sign', x: 10, y: 17, label: '포켓몬 센터' },
+      { type: 'sign', x: 15, y: 17, label: '프렌들리숍' },
+      { type: 'sign', x: 30, y: 5, label: '챔피언 리그 전당' },
+      { type: 'bench', x: 8, y: 19 }
     ];
 
     const INDOOR_MAPS = {
+      lab: {
+        w: 14, h: 11, name: '🧪 오박사 포켓몬 연구소', hint: '오박사님이나 연구원과 대화하세요 • 아래 출구로 퇴장',
+        exitTo: { x: 4, y: 17, dir: 'down' },
+        grid: [
+          [20,20,20,20,20,20,20,20,20,20,20,20,20,20],
+          [20,24,24,21,21,21,21,21,21,21,26,26,26,20],
+          [20,21,21,21,21,21,21,21,21,21,21,21,21,20],
+          [20,21,21,21,21,21,21,21,21,21,21,21,21,20],
+          [20,21,21,21,21,21,21,21,26,26,26,21,21,20],
+          [20,26,26,21,21,21,21,21,21,21,21,21,21,20],
+          [20,21,21,21,21,27,27,21,21,21,21,21,21,20],
+          [20,26,26,21,21,27,27,21,21,26,26,21,21,20],
+          [20,21,21,21,21,27,27,21,21,21,21,21,21,20],
+          [20,21,21,21,21,23,23,21,21,21,21,21,21,20],
+          [20,20,20,20,20,23,23,20,20,20,20,20,20,20]
+        ]
+      },
       center: {
         w: 14, h: 11, name: '💖 포켓몬 센터 1층', hint: '간호순에게 회복하거나 오른쪽 💻 PC 단말기를 이용하세요',
-        exitTo: { x: 5, y: 17, dir: 'down' },
+        exitTo: { x: 9, y: 17, dir: 'down' },
         grid: [
           [20,20,20,20,20,20,20,20,20,20,20,20,20,20],
           [20,25,21,21,21,21,21,21,21,21,21,24,24,20],
@@ -1724,7 +1885,7 @@
       },
       shop: {
         w: 14, h: 11, name: '🛒 프렌들리숍', hint: '카운터의 상점 점원에게 말을 걸어 도구를 구매하세요',
-        exitTo: { x: 13, y: 17, dir: 'down' },
+        exitTo: { x: 14, y: 17, dir: 'down' },
         grid: [
           [20,20,20,20,20,20,20,20,20,20,20,20,20,20],
           [20,21,21,21,21,21,26,26,21,26,26,21,21,20],
@@ -1739,9 +1900,27 @@
           [20,20,20,20,20,23,23,20,20,20,20,20,20,20]
         ]
       },
+      gym: {
+        w: 12, h: 12, name: '🏅 체육관 아레나', hint: '관장에게 말을 걸어 배지에 도전하세요!',
+        exitTo: { x: 20, y: 17, dir: 'down' },
+        grid: [
+          [20,20,20,20,20,20,20,20,20,20,20,20],
+          [20,28,21,21,21,27,27,21,21,21,28,20],
+          [20,21,21,21,21,27,27,21,21,21,21,20],
+          [20,28,21,21,21,27,27,21,21,21,28,20],
+          [20,21,21,21,21,27,27,21,21,21,21,20],
+          [20,28,21,21,21,27,27,21,21,21,28,20],
+          [20,21,21,21,21,27,27,21,21,21,21,20],
+          [20,28,21,21,21,27,27,21,21,21,28,20],
+          [20,21,21,21,21,27,27,21,21,21,21,20],
+          [20,21,21,21,21,27,27,21,21,21,21,20],
+          [20,21,21,21,21,23,23,21,21,21,21,20],
+          [20,20,20,20,20,23,23,20,20,20,20,20]
+        ]
+      },
       league_hall: {
         w: 14, h: 12, name: '🏆 챔피언 리그 전당', hint: '지방 배지 8개를 모았다면 챔피언에게 도전하세요!',
-        exitTo: { x: 30, y: 5, dir: 'down' },
+        exitTo: { x: 31, y: 5, dir: 'down' },
         grid: [
           [20,20,20,20,20,20,20,20,20,20,20,20,20,20],
           [20,28,21,21,21,27,27,21,21,21,28,21,21,20],
@@ -1767,66 +1946,100 @@
       LEGEND_IMGS[d] = im;
     });
 
+    const TIME_MODES = [
+      { id: 'auto', label: '🔄 자동 시간', tint: null },
+      { id: 'day', label: '☀️ 낮', tint: null },
+      { id: 'sunset', label: '🌇 노을', tint: 'rgba(249, 115, 22, 0.22)' },
+      { id: 'night', label: '🌙 밤', tint: 'rgba(9, 14, 38, 0.56)' }
+    ];
+    const WEATHER_MODES = [
+      { id: 'clear', label: '🍃 맑음' },
+      { id: 'rain', label: '🌧️ 비' },
+      { id: 'snow', label: '❄️ 눈' }
+    ];
+
     const worldAnim = {
-      vx: 5, vy: 18, fromX: 5, fromY: 18, toX: 5, toY: 18,
+      vx: 6, vy: 5, fromX: 6, fromY: 5, toX: 6, toY: 5,
       moving: false, progress: 0, walkFrame: 0, tick: 0,
+      timeIdx: 0, weatherIdx: 0,
       encounterLock: false, exclaimTimer: 0, grassRustle: 0, healGlow: 0,
       leafParticles: [], dustParticles: [],
+      rainDrops: Array.from({ length: 65 }, (_, i) => ({ x: (i * 47) % 960, y: (i * 31) % 490, len: 12 + (i % 7), spd: 9 + (i % 4) })),
+      snowFlakes: Array.from({ length: 45 }, (_, i) => ({ x: (i * 59) % 960, y: (i * 43) % 490, r: 2 + (i % 3), spd: 1.2 + (i % 3) * 0.4, phase: i })),
       ambientMotes: Array.from({ length: 24 }, (_, i) => ({
-        x: (i * 73) % (MAP_W * TILE),
-        y: (i * 137) % (MAP_H * TILE),
-        phase: i * 0.7,
-        isButterfly: i % 3 === 0,
-        color: i % 2 === 0 ? '#fef08a' : '#bae6fd'
+        x: (i * 73) % (MAP_W * TILE), y: (i * 137) % (MAP_H * TILE),
+        phase: i * 0.7, isButterfly: i % 3 === 0, color: i % 2 === 0 ? '#fef08a' : '#bae6fd'
       })),
       npcRuntime: {},
       spottedTrainer: null
     };
 
+    function getEffectiveTimeState() {
+      const m = TIME_MODES[worldAnim.timeIdx] || TIME_MODES[0];
+      if (m.id !== 'auto') return m;
+      const cycle = Math.floor(worldAnim.tick / 2200) % 3;
+      return cycle === 0 ? TIME_MODES[1] : (cycle === 1 ? TIME_MODES[2] : TIME_MODES[3]);
+    }
+
     function spawnGrassLeaves(tx, ty) {
       for (let i = 0; i < 7; i++) {
         worldAnim.leafParticles.push({
-          x: tx * TILE + TILE / 2 + (Math.random() - 0.5) * 20,
-          y: ty * TILE + TILE * 0.6,
-          vx: (Math.random() - 0.5) * 2.4,
-          vy: -1.8 - Math.random() * 1.6,
-          life: 26 + Math.floor(Math.random() * 10),
-          rot: Math.random() * Math.PI
+          x: tx * TILE + TILE / 2 + (Math.random() - 0.5) * 20, y: ty * TILE + TILE * 0.6,
+          vx: (Math.random() - 0.5) * 2.4, vy: -1.8 - Math.random() * 1.6,
+          life: 26 + Math.floor(Math.random() * 10), rot: Math.random() * Math.PI
         });
       }
     }
 
     function spawnRunDust(tx, ty) {
       if (worldAnim.tick % 4 !== 0) return;
-      worldAnim.dustParticles.push({
-        x: tx * TILE + TILE / 2 + (Math.random() - 0.5) * 10,
-        y: ty * TILE + TILE * 0.85,
-        r: 4 + Math.random() * 3,
-        life: 16
-      });
+      worldAnim.dustParticles.push({ x: tx * TILE + TILE / 2 + (Math.random() - 0.5) * 10, y: ty * TILE + TILE * 0.85, r: 4 + Math.random() * 3, life: 16 });
     }
 
     function syncPlayerVisualPos() {
       if (!playerData) return;
-      worldAnim.vx = playerData.x;
-      worldAnim.vy = playerData.y;
-      worldAnim.fromX = playerData.x;
-      worldAnim.fromY = playerData.y;
-      worldAnim.toX = playerData.x;
-      worldAnim.toY = playerData.y;
-      worldAnim.moving = false;
-      worldAnim.progress = 0;
-      worldAnim.encounterLock = false;
-      worldAnim.exclaimTimer = 0;
-      worldAnim.spottedTrainer = null;
+      worldAnim.vx = playerData.x; worldAnim.vy = playerData.y;
+      worldAnim.fromX = playerData.x; worldAnim.fromY = playerData.y;
+      worldAnim.toX = playerData.x; worldAnim.toY = playerData.y;
+      worldAnim.moving = false; worldAnim.progress = 0;
+      worldAnim.encounterLock = false; worldAnim.exclaimTimer = 0; worldAnim.spottedTrainer = null;
     }
 
     function getCurrentRegion() { return REGIONS[playerData?.currentRegion || 1] || REGIONS[1]; }
+
+    function getCurrentStoryStep(reg = getCurrentRegion()) {
+      const defeated = playerData?.defeatedNpcs || [];
+      for (const ev of reg.storyEvents) {
+        if (!defeated.includes(ev.id)) return ev;
+      }
+      return {
+        id: 'done', ch: 5,
+        title: `5장 • ${reg.league.title} 제패`,
+        obj: playerData?.regionLeagueCleared?.[reg.id] ? '이 지방의 모든 스토리와 챔피언 리그를 정복했습니다!' : `배지 8개를 모아 북동쪽 [${reg.league.title}]에 도전하세요!`
+      };
+    }
+
+    function updateStoryBannerUI() {
+      const step = getCurrentStoryStep();
+      const b1 = document.getElementById('hdr-story-badge');
+      const b2 = document.getElementById('world-story-title');
+      const b3 = document.getElementById('world-story-obj');
+      if (b1) b1.textContent = `${step.ch}장 스토리`;
+      if (b2) b2.textContent = `📜 ${step.title}`;
+      if (b3) b3.textContent = step.obj;
+    }
 
     function getActiveNpcs() {
       const reg = getCurrentRegion();
       const loc = playerData?.location || 'overworld';
 
+      if (loc === 'lab') {
+        return [
+          { id: 'oak_in', cls: 'oak', name: '오박사', x: 6, y: 3, dir: 'down', role: 'info', dialog: `호오, ${playerData?.nickname}! 현재 [${reg.name}]에는 [${reg.evilOrg}]이 암약하고 있단다. 8개의 체육관 배지를 모으면서 그들의 음모를 저지해 주렴!` },
+          { id: 'lab_aide1', cls: 'clerk', name: '연구원 수진', x: 3, y: 6, dir: 'right', role: 'info', dialog: '도감에 포켓몬을 등록할 때마다 연구 데이터가 쌓여요! 야생 풀숲에서 다양한 포켓몬을 잡아보세요!' },
+          { id: 'lab_aide2', cls: 'clerk', name: '연구원 태호', x: 9, y: 5, dir: 'left', role: 'info', dialog: '포켓몬마다 25가지 성격 중 하나를 타고나며, 공격·방어·특수공격·특수방어·스피드 능력치가 달라집니다!' }
+        ];
+      }
       if (loc === 'center') {
         return [
           { id: 'nurse_in', cls: 'nurse', name: '간호순', x: 5, y: 2, dir: 'down', role: 'heal', dialog: `${reg.name} 포켓몬 센터에 오신 걸 환영합니다! 지친 포켓몬들을 완벽히 회복시켜 드릴게요!` },
@@ -1841,6 +2054,20 @@
           { id: 'shop_guest', cls: 'shorts', name: '쇼핑 중인 꼬마', x: 10, y: 6, dir: 'left', role: 'info', dialog: '상점에서 메가링이랑 다이맥스밴드를 사면 배틀 중에 메가진화랑 거다이맥스를 쓸 수 있대!' }
         ];
       }
+      if (loc === 'gym') {
+        const gymObj = reg.gyms.find(g => g.id === playerData?.currentGymId) || reg.gyms[0];
+        const npcs = [
+          { ...gymObj, cls: 'gym', x: 5, y: 2, dir: 'down', role: 'gym' }
+        ];
+        if (gymObj.apprentice) {
+          npcs.push({
+            id: `${gymObj.id}_app`, cls: 'ace', name: gymObj.apprentice.name, x: 4, y: 6, dir: 'right',
+            role: 'trainer', reward: Math.floor(gymObj.reward * 0.4), dialog: gymObj.apprentice.dialog,
+            after: '훌륭한 실력이야! 안쪽의 관장님께 도전해 봐!', team: gymObj.apprentice.team
+          });
+        }
+        return npcs;
+      }
       if (loc === 'league_hall') {
         return [
           { id: reg.league.id, cls: 'champion', name: reg.league.name, x: 6, y: 2, dir: 'down', role: 'league', reward: reg.league.reward, dialog: reg.league.dialog, team: reg.league.team, title: reg.league.title },
@@ -1849,21 +2076,23 @@
         ];
       }
 
+      // 오버월드 NPC (건물 앞을 절대 막지 않고 항구 부두·마을 광장·도로·제단 앞에 자연스럽게 배치!)
       const townNpcs = [
-        { id: 'captain', cls: 'captain', name: '항구 선장', x: 3, y: 17, dir: 'down', role: 'travel', dialog: '다른 지방으로 항해할 준비가 되었나? 해금된 지방으로 언제든 데려다 주지!' },
-        { id: 'oak', cls: 'oak', name: '오박사', x: 8, y: 17, dir: 'down', role: 'info', dialog: `현재 [${reg.name}]을 모험 중이구나! 빨간 지붕 포켓몬 센터와 파란 지붕 프렌들리숍은 자동문으로 들어가 이용할 수 있단다!` },
-        { id: 'villager_girl', cls: 'picnic', name: '꽃밭 아가씨', x: 3, y: 20, dir: 'right', role: 'info', dialog: '야생에서는 1/4096의 아주 희귀한 확률로 색이 다른 ✨이로치 포켓몬이 나타난대요! 상점의 빛나는부적이 있으면 확률이 3배가 돼요!' },
-        { id: 'villager_fat', cls: 'hiker', name: '마을 아저씨', x: 8, y: 19, dir: 'left', role: 'info', dialog: '호호! 상대를 약점 타입 기술로 공격하면 효과가 굉장해서 2배 대미지를 줄 수 있다네!' },
-        { id: 'villager_aide', cls: 'oak', name: '연구원 조수', x: 11, y: 17, dir: 'down', role: 'info', dialog: '동쪽 도로로 나가면 많은 트레이너들과 8개의 체육관 관장이 기다리고 있습니다. 시선이 마주치면 바로 승부가 걸리니 조심하세요!' },
-        { id: 'villager_runner', cls: 'shorts', name: '러닝슈즈 마니아', x: 15, y: 17, dir: 'down', role: 'info', dialog: '키보드 Shift 키를 누른 채로 걸어 봐! 러닝슈즈가 발동해서 엄청 빠르게 달릴 수 있어!' },
-        { id: 'route_guide1', cls: 'camper', name: '도로 안내원', x: 24, y: 17, dir: 'down', role: 'info', dialog: '이 주변 풀숲에서 야생 포켓몬을 많이 잡아 파티 6마리를 채우면 체육관 공략이 훨씬 수월해져!' },
-        { id: 'route_guide2', cls: 'lass', name: '휴식처 아가씨', x: 20, y: 11, dir: 'down', role: 'info', dialog: '5~8번 체육관 관장들은 레벨이 꽤 높아! 포켓몬이 레벨업을 하면 자동으로 진화하기도 한단다!' },
-        { id: 'lake_angler', cls: 'fisher', name: '호수 낚시 명인', x: 21, y: 10, dir: 'up', role: 'info', dialog: '이 호수 북쪽 숲에는 레벨이 높은 희귀 포켓몬들이 출몰한다네!' },
-        { id: 'forest_explorer', cls: 'hiker', name: '유적 탐험가', x: 7, y: 4, dir: 'down', role: 'info', dialog: '이 북서쪽 제단 깊은 곳에는 지방을 수호하는 전설의 포켓몬이 잠들어 있다네...' },
-        { id: reg.legend.id, cls: 'legend', name: reg.legend.name, x: 5, y: 2, dir: 'down', color: reg.legend.color, icon: reg.legend.icon, role: 'wild_boss', dex: reg.legend.dex, lv: reg.legend.lv, dialog: reg.legend.dialog }
+        { id: 'captain', cls: 'captain', name: '항구 선장', x: 7, y: 23, dir: 'up', role: 'travel', dialog: '다른 지방으로 항해할 준비가 되었나? 해금된 지방으로 언제든 데려다 주지!' },
+        { id: 'villager_girl', cls: 'picnic', name: '꽃밭 아가씨', x: 2, y: 20, dir: 'right', role: 'info', dialog: '야생에서는 1/4096의 아주 희귀한 확률로 색이 다른 ✨이로치 포켓몬이 나타난대요! 상점의 빛나는부적이 있으면 확률이 3배가 돼요!' },
+        { id: 'villager_fat', cls: 'hiker', name: '분수대 아저씨', x: 8, y: 18, dir: 'down', role: 'info', dialog: '호호! 상대를 약점 타입 기술로 공격하면 효과가 굉장해서 2배 대미지를 줄 수 있다네!' },
+        { id: 'villager_runner', cls: 'shorts', name: '러닝슈즈 마니아', x: 12, y: 20, dir: 'up', role: 'info', dialog: '키보드 Shift 키를 누른 채로 걸어 봐! 러닝슈즈가 발동해서 엄청 빠르게 달릴 수 있어!' },
+        { id: 'route_guide1', cls: 'camper', name: '도로 안내원', x: 26, y: 17, dir: 'down', role: 'info', dialog: '체육관 건물 정면 자동문으로 들어가면 체육관 아레나에서 관장과 시합할 수 있어!' },
+        { id: 'route_guide2', cls: 'lass', name: '휴식처 아가씨', x: 22, y: 11, dir: 'down', role: 'info', dialog: '5~8번 체육관 관장들은 레벨이 꽤 높아! 포켓몬이 레벨업을 하면 자동으로 진화하기도 한단다!' },
+        { id: 'lake_angler', cls: 'fisher', name: '은빛호수 낚시꾼', x: 15, y: 11, dir: 'up', role: 'info', dialog: '이 호수 북쪽 숲에는 레벨이 높은 희귀 포켓몬들이 출몰한다네!' },
+        { id: 'forest_explorer', cls: 'hiker', name: '유적 탐험가', x: 8, y: 5, dir: 'down', role: 'info', dialog: '이 북서쪽 제단 깊은 곳에는 지방을 수호하는 전설의 포켓몬이 잠들어 있다네...' },
+        { id: reg.legend.id, cls: 'legend', name: reg.legend.name, x: 6, y: 2, dir: 'down', color: reg.legend.color, icon: reg.legend.icon, role: 'wild_boss', dex: reg.legend.dex, lv: reg.legend.lv, dialog: reg.legend.dialog }
       ];
 
-      const gyms = reg.gyms.map(g => ({ ...g, cls: 'gym', dir: 'down', role: 'gym' }));
+      // 아직 격파하지 않은 메인 스토리 & 악의 조직 NPC 배치
+      const storyNpcs = (reg.storyEvents || [])
+        .filter(ev => !(playerData?.defeatedNpcs || []).includes(ev.id))
+        .map(ev => ({ ...ev, role: 'story' }));
 
       const fieldTrainers = (reg.trainers || []).map(tr => {
         if (!worldAnim.npcRuntime[tr.id]) {
@@ -1878,20 +2107,24 @@
         return { ...tr, role: 'trainer', x: rt.x, y: rt.y, vx: rt.vx, vy: rt.vy, dir: rt.dir, walkFrame: rt.walkFrame, exclaim: rt.exclaim };
       });
 
-      return [...townNpcs, ...gyms, ...fieldTrainers];
+      return [...townNpcs, ...storyNpcs, ...fieldTrainers];
     }
 
     function getZoneInfo(x, y) {
       const reg = getCurrentRegion();
       const loc = playerData?.location || 'overworld';
+      if (loc === 'gym') {
+        const g = reg.gyms.find(item => item.id === playerData?.currentGymId) || reg.gyms[0];
+        return { name: `[${reg.short}] 🏅 ${g.num}번 체육관 (${g.badge})`, bgm: 'town', hint: `${g.name}에게 도전해 ${g.badge}를 획득하세요!`, wildPool: reg.wildLow };
+      }
       if (loc !== 'overworld') {
         const m = INDOOR_MAPS[loc];
         return { name: `[${reg.short}] ${m.name}`, bgm: 'town', hint: m.hint, wildPool: reg.wildLow };
       }
-      if (x <= 16 && y >= 13) return { name: `🏡 [${reg.short}] ${reg.town}`, bgm: 'town', hint: '자동문으로 센터·상점 입장 • 동쪽 체육관 로드', wildPool: reg.wildLow };
-      if (x <= 17 && y < 13) return { name: `🌲 [${reg.short}] 전설의 숲`, bgm: 'route', hint: '강력한 후반 야생 포켓몬 & 전설의 제단!', wildPool: reg.wildHigh };
-      if (x >= 26 && y <= 7) return { name: `🏆 [${reg.short}] ${reg.league.title}`, bgm: 'route', hint: '배지 8개 달성 후 챔피언 리그 전당 입장!', wildPool: reg.wildHigh };
-      return { name: `🏅 [${reg.short}] 체육관 로드 (1~8관장)`, bgm: 'route', hint: '트레이너 시선 주의(!) • 1~8번 체육관 도전!', wildPool: y < 15 ? reg.wildHigh : reg.wildLow };
+      if (x <= 16 && y >= 13) return { name: `🏡 [${reg.short}] ${reg.town}`, bgm: 'town', hint: '자동문으로 연구소·센터·상점 입장 • 남쪽 항구 선착장', wildPool: reg.wildLow };
+      if (x <= 17 && y < 13) return { name: `🌲 [${reg.short}] 전설의 숲 & 은빛호수`, bgm: 'route', hint: '후반 야생 포켓몬 & 북서쪽 전설의 제단!', wildPool: reg.wildHigh };
+      if (x >= 27 && y <= 7) return { name: `🏆 [${reg.short}] ${reg.league.title}`, bgm: 'route', hint: '배지 8개 달성 후 챔피언 리그 전당 입장!', wildPool: reg.wildHigh };
+      return { name: `🏅 [${reg.short}] 체육관 로드 (1~8번 도장)`, bgm: 'route', hint: '트레이너 시선 주의(!) • 체육관 건물 자동문 입장!', wildPool: y < 14 ? reg.wildHigh : reg.wildLow };
     }
 
     function syncWorldBgm() { if (!playerData || battle.active) return; BGMPlayer.play(getZoneInfo(playerData.x, playerData.y).bgm); }
@@ -2007,7 +2240,7 @@
             const sy = rt.y + vec[1] * step;
             if (sx < 0 || sy < 0 || sx >= MAP_W || sy >= MAP_H) break;
             const tile = WORLD_MAP[sy][sx];
-            if ([2, 4, 5, 6, 7, 8, 11].includes(tile)) break;
+            if ([2, 4, 5, 6, 7, 8, 11, 13, 14, 15].includes(tile)) break;
             if (playerData.x === sx && playerData.y === sy) {
               worldAnim.encounterLock = true;
               rt.exclaim = 34;
@@ -2031,6 +2264,12 @@
           if (worldAnim.grassRustle > 0) worldAnim.grassRustle--;
           if (worldAnim.exclaimTimer > 0) worldAnim.exclaimTimer--;
           if (worldAnim.healGlow > 0) worldAnim.healGlow--;
+
+          if (worldAnim.timeIdx === 0 && worldAnim.tick % 60 === 0) {
+            const eff = getEffectiveTimeState();
+            const btn = document.getElementById('btn-cycle-time');
+            if (btn) btn.textContent = `🔄 ${eff.label.split(' ')[1]}`;
+          }
 
           updateFieldTrainersAI();
 
@@ -2063,11 +2302,15 @@
       worldLoopId = requestAnimationFrame(loop);
     }
 
-    function enterIndoorLocation(locKey, spawnX, spawnY) {
+    function enterIndoorLocation(locKey, spawnX, spawnY, gymObj = null) {
       playerData.location = locKey;
       playerData.x = spawnX;
       playerData.y = spawnY;
       playerData.dir = 'up';
+      if (locKey === 'gym' && gymObj) {
+        playerData.currentGymId = gymObj.id;
+        INDOOR_MAPS.gym.exitTo = { x: gymObj.doorX, y: gymObj.doorY + 1, dir: 'down' };
+      }
       syncPlayerVisualPos();
       SoundFX.click();
       const z = getZoneInfo(playerData.x, playerData.y);
@@ -2115,7 +2358,7 @@
 
       if (nx < 0 || ny < 0 || nx >= MAP_W || ny >= MAP_H) return;
       const tile = WORLD_MAP[ny][nx];
-      if ([2, 4, 5, 6, 7, 8, 11].includes(tile)) return;
+      if ([2, 4, 5, 6, 7, 8, 11, 13, 14, 15].includes(tile)) return;
       if (WORLD_PROPS.some(p => p.x === nx && p.y === ny)) return;
       if (getActiveNpcs().some(n => n.x === nx && n.y === ny)) return;
 
@@ -2158,9 +2401,18 @@
         return;
       }
 
-      if (nx === 5 && ny === 16) { enterIndoorLocation('center', 6, 8); return; }
-      if (nx === 13 && ny === 16) { enterIndoorLocation('shop', 6, 8); return; }
-      if (nx === 30 && ny === 4) { enterIndoorLocation('league_hall', 6, 9); return; }
+      // 건물 자동문 입장 체크
+      if (nx === 4 && ny === 16) { enterIndoorLocation('lab', 6, 8); return; }
+      if (nx === 9 && ny === 16) { enterIndoorLocation('center', 6, 8); return; }
+      if (nx === 14 && ny === 16) { enterIndoorLocation('shop', 6, 8); return; }
+      if (nx === 31 && ny === 4) { enterIndoorLocation('league_hall', 6, 9); return; }
+
+      const reg = getCurrentRegion();
+      const enteredGym = reg.gyms.find(g => g.doorX === nx && g.doorY === ny);
+      if (enteredGym) {
+        enterIndoorLocation('gym', 5, 9, enteredGym);
+        return;
+      }
 
       const z = getZoneInfo(nx, ny);
       document.getElementById('world-zone-name').textContent = z.name;
@@ -2190,7 +2442,6 @@
       const d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[playerData.dir];
       const tx = playerData.x + d[0], ty = playerData.y + d[1];
 
-      // 야외 표지판 확인
       if (loc === 'overworld') {
         const sign = WORLD_PROPS.find(p => p.type === 'sign' && p.x === tx && p.y === ty);
         if (sign) {
@@ -2225,6 +2476,17 @@
         openRegionsModal();
       } else if (npc.role === 'info') {
         showWorldDialog(npc.name, npc.dialog);
+      } else if (npc.role === 'story') {
+        const reg = getCurrentRegion();
+        const bCount = (playerData.regionBadges[reg.id] || []).length;
+        if (bCount < (npc.minBadges || 0)) {
+          showWorldDialog(npc.name, `${npc.dialog}\n\n⛔ (스토리 조건: ${reg.short} 배지 ${npc.minBadges}개 이상 필요 — 현재 ${bCount}개 보유)`);
+          return;
+        }
+        showWorldDialog(`${npc.name} [${npc.title.split('•')[0].trim()}]`, npc.dialog, [
+          { label: '⚔️ 맞서 싸운다!', cls: 'bg-rose-600 text-white', fn: () => { closeWorldDialog(); triggerBattleTransition(() => startNpcBattle(npc)); } },
+          { label: '준비하고 온다', cls: 'bg-slate-700 text-white', fn: closeWorldDialog }
+        ]);
       } else if (npc.role === 'trainer') {
         const won = (playerData.defeatedNpcs || []).includes(npc.id);
         if (won) {
@@ -2236,8 +2498,14 @@
           ]);
         }
       } else if (npc.role === 'wild_boss') {
+        const reg = getCurrentRegion();
+        const bossEv = reg.storyEvents?.[3];
+        if (bossEv && !(playerData.defeatedNpcs || []).includes(bossEv.id)) {
+          showWorldDialog('⚠️ 봉인된 제단', `먼저 제단 입구(6, 4)를 막고 있는 [${bossEv.name}]을(를) 쓰러뜨려 제단의 봉인을 해제해야 합니다!`);
+          return;
+        }
         showWorldDialog(npc.name, npc.dialog, [
-          { label: '⚔️ 도전한다!', cls: 'bg-rose-600 text-white', fn: () => { closeWorldDialog(); triggerBattleTransition(() => startWildBattle(npc.dex, npc.lv)); } },
+          { label: '⚔️ 전설에 도전!', cls: 'bg-rose-600 text-white', fn: () => { closeWorldDialog(); triggerBattleTransition(() => startWildBattle(npc.dex, npc.lv)); } },
           { label: '물러선다', cls: 'bg-slate-700 text-white', fn: closeWorldDialog }
         ]);
       } else if (npc.role === 'gym') {
@@ -2273,17 +2541,15 @@
       document.getElementById('world-dialog').classList.remove('hidden');
     }
 
-    function closeWorldDialog() {
-      document.getElementById('world-dialog').classList.add('hidden');
-    }
+    function closeWorldDialog() { document.getElementById('world-dialog').classList.add('hidden'); }
 
     function travelToRegion(rid) {
       if (!playerData || !REGIONS[rid] || !playerData.unlockedRegions.includes(rid)) return;
       playerData.currentRegion = rid;
       playerData.location = 'overworld';
-      playerData.x = 5;
-      playerData.y = 18;
-      playerData.dir = 'down';
+      playerData.x = 7;
+      playerData.y = 22;
+      playerData.dir = 'up';
       worldAnim.npcRuntime = {};
       syncPlayerVisualPos();
       saveCurrentPlayer();
@@ -2293,10 +2559,10 @@
       document.getElementById('world-zone-hint').textContent = z.hint;
       syncWorldBgm();
       SoundFX.catchSuccess();
-      showWorldDialog('항구 선장', `🚢 [${REGIONS[rid].name}] ${REGIONS[rid].town}에 도착했습니다! 8개의 체육관 배지에 도전해 보세요!`);
+      showWorldDialog('항구 선장', `🚢 [${REGIONS[rid].name}] ${REGIONS[rid].town} 선착장에 도착했습니다! 이곳에서는 [${REGIONS[rid].evilOrg}]의 움직임이 포착되고 있습니다!`);
     }
 
-    /* ----- 2.5D HGSS/ORAS 스타일 타일 캐시, 수면 반사, 입체 건축물 & 고디테일 캐릭터 스프라이트 ----- */
+    /* ----- 2.5D DS 스타일 타일 캐시, 입체 건물(연구소/센터/상점/8체육관/리그), 선착장 & 캐릭터 ----- */
     const tileCache = {};
     function getCachedTile(key, drawFn) {
       if (tileCache[key]) return tileCache[key];
@@ -2314,13 +2580,11 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, TILE, TILE);
 
-      // 햇살 하이라이트 패치
       ctx.fillStyle = 'rgba(255, 255, 255, 0.13)';
       ctx.beginPath();
       ctx.ellipse(variant ? 14 : 30, variant ? 16 : 28, 11, 7, 0.3, 0, Math.PI * 2);
       ctx.fill();
 
-      // 잔디 결 & 클로버 도트
       ctx.fillStyle = th.gDark;
       ctx.globalAlpha = 0.25;
       ctx.fillRect(7, 10, 2, 4); ctx.fillRect(10, 12, 2, 3);
@@ -2332,13 +2596,10 @@
       ctx.globalAlpha = 1;
     }
 
-    // 2.5D Y-정렬용 입체 나무 그리기 (캐노피가 위쪽 타일을 덮어 깊이감 표현)
     function drawLayeredTree(ctx, px, py, th) {
-      // 바닥 그림자
       ctx.fillStyle = 'rgba(6, 24, 14, 0.36)';
       ctx.beginPath(); ctx.ellipse(px + TILE * 0.5, py + TILE * 0.88, TILE * 0.44, TILE * 0.18, 0, 0, Math.PI * 2); ctx.fill();
 
-      // 나무 줄기 & 뿌리 입체 음영
       ctx.fillStyle = '#451a03';
       ctx.beginPath();
       ctx.moveTo(px + TILE * 0.36, py + TILE * 0.86);
@@ -2350,7 +2611,6 @@
       ctx.fillStyle = '#78350f';
       ctx.fillRect(px + TILE * 0.42, py + TILE * 0.50, TILE * 0.08, TILE * 0.34);
 
-      // 3단 풍성한 나뭇잎 수관 (캐릭터 머리 위로 자연스럽게 겹치도록 위로 확장)
       const cx = px + TILE * 0.5;
       const tiers = [
         { y: py + TILE * 0.42, rx: TILE * 0.48, ry: TILE * 0.30, col: th.tree1 },
@@ -2366,7 +2626,6 @@
         ctx.lineWidth = 1.6;
         ctx.stroke();
 
-        // 햇빛 하이라이트 잎사귀
         if (idx > 0) {
           ctx.fillStyle = 'rgba(255,255,255,0.22)';
           ctx.beginPath();
@@ -2376,43 +2635,28 @@
       });
     }
 
-    // 2.5D 유기적 오토타일 도로 (잔디 경계 곡선 & 돌멩이 질감)
     function drawOrganicRoadTile(ctx, x, y, px, py, th) {
       ctx.fillStyle = th.road;
       ctx.fillRect(px, py, TILE, TILE);
 
-      const topIsRoad = y > 0 && WORLD_MAP[y - 1][x] === 1;
-      const botIsRoad = y < MAP_H - 1 && WORLD_MAP[y + 1][x] === 1;
-      const leftIsRoad = x > 0 && WORLD_MAP[y][x - 1] === 1;
-      const rightIsRoad = x < MAP_W - 1 && WORLD_MAP[y][x + 1] === 1;
+      const isWalkRoad = (tx, ty) => ty >= 0 && ty < MAP_H && tx >= 0 && tx < MAP_W && (WORLD_MAP[ty][tx] === 1 || WORLD_MAP[ty][tx] === 12);
+      const topIsRoad = isWalkRoad(x, y - 1);
+      const botIsRoad = isWalkRoad(x, y + 1);
+      const leftIsRoad = isWalkRoad(x - 1, y);
+      const rightIsRoad = isWalkRoad(x + 1, y);
 
-      // 상단 잔디 오버행 & 입체 경계선
       if (!topIsRoad) {
         ctx.fillStyle = th.gDark;
         ctx.fillRect(px, py, TILE, 5);
         ctx.fillStyle = th.g1;
         for (let gx = 2; gx < TILE; gx += 6) {
-          ctx.beginPath();
-          ctx.moveTo(px + gx, py);
-          ctx.lineTo(px + gx + 3, py + 6);
-          ctx.lineTo(px + gx + 6, py);
-          ctx.fill();
+          ctx.beginPath(); ctx.moveTo(px + gx, py); ctx.lineTo(px + gx + 3, py + 6); ctx.lineTo(px + gx + 6, py); ctx.fill();
         }
       }
-      if (!botIsRoad) {
-        ctx.fillStyle = th.roadEdge;
-        ctx.fillRect(px, py + TILE - 4, TILE, 4);
-      }
-      if (!leftIsRoad) {
-        ctx.fillStyle = th.roadEdge;
-        ctx.fillRect(px, py, 4, TILE);
-      }
-      if (!rightIsRoad) {
-        ctx.fillStyle = th.roadEdge;
-        ctx.fillRect(px + TILE - 4, py, 4, TILE);
-      }
+      if (!botIsRoad) { ctx.fillStyle = th.roadEdge; ctx.fillRect(px, py + TILE - 4, TILE, 4); }
+      if (!leftIsRoad) { ctx.fillStyle = th.roadEdge; ctx.fillRect(px, py, 4, TILE); }
+      if (!rightIsRoad) { ctx.fillStyle = th.roadEdge; ctx.fillRect(px + TILE - 4, py, 4, TILE); }
 
-      // 자갈 & 타일 결 디테일
       const hash = (x * 37 + y * 17) % 11;
       ctx.fillStyle = 'rgba(146, 108, 62, 0.28)';
       ctx.beginPath();
@@ -2421,140 +2665,104 @@
       ctx.fill();
     }
 
-    // 2.5D 야외 프롭 (가로등, 표지판, 벤치)
     function drawWorldProp(ctx, prop) {
       const px = prop.x * TILE, py = prop.y * TILE;
       if (prop.type === 'lamp') {
-        // 바닥 빛무리 (따뜻한 황금빛)
-        const glow = ctx.createRadialGradient(px + TILE / 2, py + TILE * 0.7, 2, px + TILE / 2, py + TILE * 0.7, TILE * 1.1);
-        glow.addColorStop(0, 'rgba(254, 240, 138, 0.34)');
+        const eff = getEffectiveTimeState();
+        const isDark = eff.id === 'night' || eff.id === 'sunset';
+        const glow = ctx.createRadialGradient(px + TILE / 2, py + TILE * 0.7, 2, px + TILE / 2, py + TILE * 0.7, TILE * (isDark ? 1.8 : 1.1));
+        glow.addColorStop(0, isDark ? 'rgba(254, 240, 138, 0.58)' : 'rgba(254, 240, 138, 0.30)');
         glow.addColorStop(1, 'rgba(254, 240, 138, 0)');
         ctx.fillStyle = glow;
-        ctx.beginPath(); ctx.arc(px + TILE / 2, py + TILE * 0.7, TILE * 1.1, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(px + TILE / 2, py + TILE * 0.7, TILE * (isDark ? 1.8 : 1.1), 0, Math.PI * 2); ctx.fill();
 
         ctx.fillStyle = 'rgba(0,0,0,0.35)';
         ctx.beginPath(); ctx.ellipse(px + TILE / 2, py + TILE * 0.88, 8, 3.5, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#1e293b';
-        ctx.fillRect(px + TILE / 2 - 2.5, py - 8, 5, TILE * 0.88 + 8);
-        ctx.fillStyle = '#334155';
-        ctx.beginPath(); ctx.roundRect(px + TILE / 2 - 7, py - 18, 14, 12, 4); ctx.fill();
-        ctx.fillStyle = '#fef08a';
-        ctx.beginPath(); ctx.roundRect(px + TILE / 2 - 5, py - 16, 10, 8, 3); ctx.fill();
+        ctx.fillStyle = '#1e293b'; ctx.fillRect(px + TILE / 2 - 2.5, py - 8, 5, TILE * 0.88 + 8);
+        ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.roundRect(px + TILE / 2 - 7, py - 18, 14, 12, 4); ctx.fill();
+        ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.roundRect(px + TILE / 2 - 5, py - 16, 10, 8, 3); ctx.fill();
       } else if (prop.type === 'sign') {
         ctx.fillStyle = 'rgba(0,0,0,0.32)';
         ctx.beginPath(); ctx.ellipse(px + TILE / 2, py + TILE * 0.86, 11, 4, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#78350f';
-        ctx.fillRect(px + TILE / 2 - 3, py + 18, 6, 20);
-        ctx.fillStyle = '#b45309';
-        ctx.beginPath(); ctx.roundRect(px + 6, py + 6, TILE - 12, 16, 4); ctx.fill();
+        ctx.fillStyle = '#78350f'; ctx.fillRect(px + TILE / 2 - 3, py + 18, 6, 20);
+        ctx.fillStyle = '#b45309'; ctx.beginPath(); ctx.roundRect(px + 6, py + 6, TILE - 12, 16, 4); ctx.fill();
         ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.8; ctx.stroke();
-        ctx.fillStyle = '#fef3c7';
-        ctx.fillRect(px + 10, py + 10, TILE - 20, 2);
-        ctx.fillRect(px + 10, py + 15, TILE - 24, 2);
+        ctx.fillStyle = '#fef3c7'; ctx.fillRect(px + 10, py + 10, TILE - 20, 2); ctx.fillRect(px + 10, py + 15, TILE - 24, 2);
       } else if (prop.type === 'bench') {
         ctx.fillStyle = 'rgba(0,0,0,0.3)';
         ctx.beginPath(); ctx.ellipse(px + TILE / 2, py + TILE * 0.84, 16, 5, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#92400e';
-        ctx.fillRect(px + 5, py + 16, TILE - 10, 12);
-        ctx.fillStyle = '#b45309';
-        ctx.fillRect(px + 5, py + 10, TILE - 10, 5);
-        ctx.fillStyle = '#1e293b';
-        ctx.fillRect(px + 8, py + 28, 4, 8);
-        ctx.fillRect(px + TILE - 12, py + 28, 4, 8);
+        ctx.fillStyle = '#92400e'; ctx.fillRect(px + 5, py + 16, TILE - 10, 12);
+        ctx.fillStyle = '#b45309'; ctx.fillRect(px + 5, py + 10, TILE - 10, 5);
+        ctx.fillStyle = '#1e293b'; ctx.fillRect(px + 8, py + 28, 4, 8); ctx.fillRect(px + TILE - 12, py + 28, 4, 8);
       }
     }
 
-    // 2.5D HGSS/ORAS 스타일 입체 건축물 (실제 문 열림 애니메이션 포함)
-    function drawBuildingOverlay(ctx, x, y, title, roofMain, roofDark, badgeType, doorTileX, doorTileY) {
-      const bw = TILE * 4, bh = TILE * 3;
-      // 부드러운 건축물 그림자
+    // 3x3 입체 건물 (연구소 · 포켓몬 센터 · 프렌들리숍 · 8개 체육관)
+    function drawBuilding3x3(ctx, x, y, title, roofMain, roofDark, badgeType, doorTileX, doorTileY, cleared = false) {
+      const bw = TILE * 3, bh = TILE * 3;
       ctx.fillStyle = 'rgba(2, 6, 23, 0.42)';
-      ctx.beginPath(); ctx.roundRect(x + 8, y + 12, bw, bh - 2, 10); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(x + 7, y + 11, bw, bh - 2, 10); ctx.fill();
 
-      // 외벽 그라데이션 & 석재 받침
       const wallGrad = ctx.createLinearGradient(x, y + TILE, x, y + bh);
       wallGrad.addColorStop(0, '#f8fafc');
       wallGrad.addColorStop(1, '#cbd5e1');
       ctx.fillStyle = wallGrad;
-      ctx.beginPath(); ctx.roundRect(x + 4, y + TILE - 4, bw - 8, TILE * 2 + 4, [0, 0, 8, 8]); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(x + 3, y + TILE - 4, bw - 6, TILE * 2 + 4, [0, 0, 8, 8]); ctx.fill();
       ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.2; ctx.stroke();
 
-      // 하단 화강암 주춧돌
       ctx.fillStyle = '#64748b';
-      ctx.fillRect(x + 5, y + bh - 12, bw - 10, 11);
+      ctx.fillRect(x + 4, y + bh - 11, bw - 8, 10);
 
-      // 3D 입체 지붕 (곡선형 처마 & 금속 리브)
       const roofGrad = ctx.createLinearGradient(x, y, x, y + TILE + 4);
       roofGrad.addColorStop(0, roofMain);
       roofGrad.addColorStop(1, roofDark);
       ctx.fillStyle = roofGrad;
       ctx.beginPath();
-      ctx.moveTo(x - 6, y + TILE + 4);
-      ctx.quadraticCurveTo(x + 6, y + 2, x + 18, y + 2);
-      ctx.lineTo(x + bw - 18, y + 2);
-      ctx.quadraticCurveTo(x + bw - 6, y + 2, x + bw + 6, y + TILE + 4);
+      ctx.moveTo(x - 5, y + TILE + 4);
+      ctx.quadraticCurveTo(x + 5, y + 2, x + 14, y + 2);
+      ctx.lineTo(x + bw - 14, y + 2);
+      ctx.quadraticCurveTo(x + bw - 5, y + 2, x + bw + 5, y + TILE + 4);
       ctx.closePath();
       ctx.fill();
       ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.2; ctx.stroke();
 
-      // 지붕 광택 하이라이트 라인
-      ctx.strokeStyle = 'rgba(255,255,255,0.35)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(x + 18, y + 7);
-      ctx.lineTo(x + bw - 18, y + 7);
-      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x + 14, y + 7); ctx.lineTo(x + bw - 14, y + 7); ctx.stroke();
 
-      // 따뜻한 실내 불빛이 비치는 격자 창문
-      [x + 16, x + bw - 42].forEach(wx => {
-        const wy = y + TILE + 12;
-        const wGrad = ctx.createLinearGradient(wx, wy, wx, wy + 22);
+      // 좌우 창문
+      [x + 11, x + bw - 31].forEach(wx => {
+        const wy = y + TILE + 11;
+        const wGrad = ctx.createLinearGradient(wx, wy, wx, wy + 20);
         wGrad.addColorStop(0, '#7dd3fc');
         wGrad.addColorStop(1, '#fef08a');
         ctx.fillStyle = wGrad;
-        ctx.beginPath(); ctx.roundRect(wx, wy, 26, 22, 4); ctx.fill();
-        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2; ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(wx + 13, wy); ctx.lineTo(wx + 13, wy + 22);
-        ctx.moveTo(wx, wy + 11); ctx.lineTo(wx + 26, wy + 11);
-        ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(wx, wy, 20, 20, 4); ctx.fill();
+        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.8; ctx.stroke();
       });
 
-      // 자동 슬라이딩 유리문 (플레이어 접근 시 문이 양옆으로 열림!)
+      // 중앙 자동 슬라이딩 유리문
       const doorX = x + TILE + 6, doorY = y + TILE * 2 + 6;
       const doorW = 32, doorH = 36;
       const distToDoor = playerData ? Math.hypot(worldAnim.vx - doorTileX, worldAnim.vy - doorTileY) : 99;
       const openRatio = Math.max(0, Math.min(1, (2.2 - distToDoor) / 1.3));
 
-      // 문 안쪽 따뜻한 실내 배경
       ctx.fillStyle = '#fef3c7';
       ctx.fillRect(doorX, doorY, doorW, doorH);
-
-      // 양쪽 유리 문짝
       const leafW = (doorW / 2) * (1 - openRatio * 0.78);
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.85)';
+      ctx.fillStyle = badgeType === 'gym' ? 'rgba(250, 204, 21, 0.85)' : 'rgba(56, 189, 248, 0.85)';
       ctx.fillRect(doorX, doorY, leafW, doorH);
       ctx.fillRect(doorX + doorW - leafW, doorY, leafW, doorH);
-      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
-      ctx.strokeRect(doorX, doorY, doorW, doorH);
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.strokeRect(doorX, doorY, doorW, doorH);
 
-      // 간판 & 엠블럼
+      // 간판
       ctx.fillStyle = '#0f172a';
-      ctx.beginPath(); ctx.roundRect(x + 22, y + 12, bw - 44, 18, 6); ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 1; ctx.stroke();
-      ctx.font = 'bold 11px "Jua"'; ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
-      ctx.fillText(title, x + bw / 2 + 5, y + 25);
+      ctx.beginPath(); ctx.roundRect(x + 10, y + 12, bw - 20, 18, 6); ctx.fill();
+      ctx.strokeStyle = cleared ? '#34d399' : 'rgba(255,255,255,0.28)'; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.font = 'bold 10px "Jua"'; ctx.fillStyle = cleared ? '#6ee7b7' : '#ffffff'; ctx.textAlign = 'center';
+      ctx.fillText(cleared ? `✔ ${title}` : title, x + bw / 2, y + 25);
       ctx.textAlign = 'left';
-
-      if (badgeType === 'center') {
-        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(x + 34, y + 21, 5.5, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x + 34, y + 21, 2.2, 0, Math.PI * 2); ctx.fill();
-      } else if (badgeType === 'shop') {
-        ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(x + 34, y + 21, 5.5, 0, Math.PI * 2); ctx.fill();
-      }
     }
 
-    // 2.5D HGSS/BDSP 스타일 고디테일 캐릭터 스프라이트 (외곽선·입체음영·눈 하이라이트)
     function drawTrainerSprite(ctx, px, py, opts) {
       const { cls = 'boy', dir = 'down', frame = 0, name = '', badgeColor = null, badgeNum = null, defeated = false } = opts;
       const cx = px + TILE * 0.5;
@@ -2562,38 +2770,46 @@
       const bob = (frame % 2 === 1) ? -2.5 : 0;
       const legOff = frame === 1 ? -3 : (frame === 3 ? 3 : 0);
 
-      // 입체 타원 그림자
       ctx.fillStyle = 'rgba(2, 6, 23, 0.38)';
       ctx.beginPath(); ctx.ellipse(cx, baseY, 12, 5, 0, 0, Math.PI * 2); ctx.fill();
 
       const palettes = {
-        boy:      { hat:'#ef4444', brim:'#dc2626', hair:'#0f172a', shirt:'#2563eb', trim:'#f8fafc', pants:'#1e3a8a' },
-        girl:     { hat:'#f8fafc', brim:'#e2e8f0', hair:'#78350f', shirt:'#f43f5e', trim:'#ffffff', pants:'#fb7185' },
-        nurse:    { hat:'#ffffff', brim:'#f472b6', hair:'#f9a8d4', shirt:'#fbcfe8', trim:'#ffffff', pants:'#f472b6' },
-        clerk:    { hat:'#0284c7', brim:'#0369a1', hair:'#1e293b', shirt:'#0ea5e9', trim:'#f8fafc', pants:'#1e293b' },
-        captain:  { hat:'#ffffff', brim:'#0f172a', hair:'#cbd5e1', shirt:'#1e3a8a', trim:'#facc15', pants:'#0f172a' },
-        oak:      { hat:null,      brim:null,      hair:'#94a3b8', shirt:'#f8fafc', trim:'#991b1b', pants:'#78716c' },
-        shorts:   { hat:'#38bdf8', brim:'#0284c7', hair:'#1e293b', shirt:'#f8fafc', trim:'#0ea5e9', pants:'#1d4ed8' },
-        fisher:   { hat:'#fde047', brim:'#eab308', hair:'#451a03', shirt:'#15803d', trim:'#fef08a', pants:'#713f12' },
-        bug:      { hat:'#fef08a', brim:'#ca8a04', hair:'#365314', shirt:'#65a30d', trim:'#ecfccb', pants:'#3f6212' },
-        lass:     { hat:null,      brim:null,      hair:'#b45309', shirt:'#f472b6', trim:'#ffffff', pants:'#ec4899' },
-        hiker:    { hat:'#92400e', brim:'#78350f', hair:'#451a03', shirt:'#d97706', trim:'#fef3c7', pants:'#44403c' },
-        camper:   { hat:'#16a34a', brim:'#15803d', hair:'#1e293b', shirt:'#22c55e', trim:'#facc15', pants:'#14532d' },
-        picnic:   { hat:'#fb7185', brim:'#f43f5e', hair:'#78350f', shirt:'#fde047', trim:'#ffffff', pants:'#fb923c' },
-        blackbelt:{ hat:null,      brim:null,      hair:'#0f172a', shirt:'#f8fafc', trim:'#0f172a', pants:'#e2e8f0' },
-        psychic:  { hat:null,      brim:null,      hair:'#7e22ce', shirt:'#9333ea', trim:'#f0abfc', pants:'#581c87' },
-        dragon:   { hat:null,      brim:null,      hair:'#1e1b4b', shirt:'#b91c1c', trim:'#facc15', pants:'#1e293b' },
-        swimmer:  { hat:'#38bdf8', brim:'#0284c7', hair:'#0f172a', shirt:'#fed7aa', trim:'#0284c7', pants:'#0284c7' },
-        ace:      { hat:null,      brim:null,      hair:'#dc2626', shirt:'#1e293b', trim:'#ef4444', pants:'#0f172a' },
-        champion: { hat:'#dc2626', brim:'#991b1b', hair:'#0f172a', shirt:'#b91c1c', trim:'#facc15', pants:'#0f172a' },
-        gym:      { hat:badgeColor || '#475569', brim:'#1e293b', hair:'#1e293b', shirt:badgeColor || '#64748b', trim:'#ffffff', pants:'#1e293b' }
+        boy:          { hat:'#ef4444', brim:'#dc2626', hair:'#0f172a', shirt:'#2563eb', trim:'#f8fafc', pants:'#1e3a8a' },
+        girl:         { hat:'#f8fafc', brim:'#e2e8f0', hair:'#78350f', shirt:'#f43f5e', trim:'#ffffff', pants:'#fb7185' },
+        rival:        { hat:null,      brim:null,      hair:'#ea580c', shirt:'#10b981', trim:'#fef08a', pants:'#1e293b' },
+        rocket:       { hat:'#1e293b', brim:'#0f172a', hair:'#0f172a', shirt:'#1e293b', trim:'#ef4444', pants:'#0f172a' },
+        rocket_exec:  { hat:null,      brim:null,      hair:'#dc2626', shirt:'#f8fafc', trim:'#ef4444', pants:'#1e293b' },
+        rocket_boss:  { hat:null,      brim:null,      hair:'#1e293b', shirt:'#f97316', trim:'#0f172a', pants:'#1e293b' },
+        galactic:     { hat:null,      brim:null,      hair:'#38bdf8', shirt:'#e2e8f0', trim:'#facc15', pants:'#1e293b' },
+        galactic_exec:{ hat:null,      brim:null,      hair:'#e11d48', shirt:'#f8fafc', trim:'#facc15', pants:'#0f172a' },
+        galactic_boss:{ hat:null,      brim:null,      hair:'#0284c7', shirt:'#0f172a', trim:'#38bdf8', pants:'#0f172a' },
+        plasma:       { hat:'#cbd5e1', brim:'#94a3b8', hair:'#475569', shirt:'#f8fafc', trim:'#3b82f6', pants:'#cbd5e1' },
+        plasma_exec:  { hat:null,      brim:null,      hair:'#16a34a', shirt:'#1e1b4b', trim:'#facc15', pants:'#0f172a' },
+        plasma_boss:  { hat:'#f8fafc', brim:'#334155', hair:'#22c55e', shirt:'#ffffff', trim:'#facc15', pants:'#334155' },
+        nurse:        { hat:'#ffffff', brim:'#f472b6', hair:'#f9a8d4', shirt:'#fbcfe8', trim:'#ffffff', pants:'#f472b6' },
+        clerk:        { hat:'#0284c7', brim:'#0369a1', hair:'#1e293b', shirt:'#0ea5e9', trim:'#f8fafc', pants:'#1e293b' },
+        captain:      { hat:'#ffffff', brim:'#0f172a', hair:'#cbd5e1', shirt:'#1e3a8a', trim:'#facc15', pants:'#0f172a' },
+        oak:          { hat:null,      brim:null,      hair:'#94a3b8', shirt:'#f8fafc', trim:'#991b1b', pants:'#78716c' },
+        shorts:       { hat:'#38bdf8', brim:'#0284c7', hair:'#1e293b', shirt:'#f8fafc', trim:'#0ea5e9', pants:'#1d4ed8' },
+        fisher:       { hat:'#fde047', brim:'#eab308', hair:'#451a03', shirt:'#15803d', trim:'#fef08a', pants:'#713f12' },
+        bug:          { hat:'#fef08a', brim:'#ca8a04', hair:'#365314', shirt:'#65a30d', trim:'#ecfccb', pants:'#3f6212' },
+        lass:         { hat:null,      brim:null,      hair:'#b45309', shirt:'#f472b6', trim:'#ffffff', pants:'#ec4899' },
+        hiker:        { hat:'#92400e', brim:'#78350f', hair:'#451a03', shirt:'#d97706', trim:'#fef3c7', pants:'#44403c' },
+        camper:       { hat:'#16a34a', brim:'#15803d', hair:'#1e293b', shirt:'#22c55e', trim:'#facc15', pants:'#14532d' },
+        picnic:       { hat:'#fb7185', brim:'#f43f5e', hair:'#78350f', shirt:'#fde047', trim:'#ffffff', pants:'#fb923c' },
+        blackbelt:    { hat:null,      brim:null,      hair:'#0f172a', shirt:'#f8fafc', trim:'#0f172a', pants:'#e2e8f0' },
+        psychic:      { hat:null,      brim:null,      hair:'#7e22ce', shirt:'#9333ea', trim:'#f0abfc', pants:'#581c87' },
+        dragon:       { hat:null,      brim:null,      hair:'#1e1b4b', shirt:'#b91c1c', trim:'#facc15', pants:'#1e293b' },
+        swimmer:      { hat:'#38bdf8', brim:'#0284c7', hair:'#0f172a', shirt:'#fed7aa', trim:'#0284c7', pants:'#0284c7' },
+        ace:          { hat:null,      brim:null,      hair:'#dc2626', shirt:'#1e293b', trim:'#ef4444', pants:'#0f172a' },
+        champion:     { hat:'#dc2626', brim:'#991b1b', hair:'#0f172a', shirt:'#b91c1c', trim:'#facc15', pants:'#0f172a' },
+        gym:          { hat:badgeColor || '#475569', brim:'#1e293b', hair:'#1e293b', shirt:badgeColor || '#64748b', trim:'#ffffff', pants:'#1e293b' }
       };
       const pal = palettes[cls] || palettes.shorts;
 
       ctx.lineWidth = 1.4;
       ctx.strokeStyle = '#0f172a';
 
-      // 다리 & 운동화
       ctx.fillStyle = pal.pants;
       ctx.beginPath(); ctx.roundRect(cx - 7, baseY - 12 + bob + legOff * 0.5, 5.5, 9, 2); ctx.fill(); ctx.stroke();
       ctx.beginPath(); ctx.roundRect(cx + 1.5, baseY - 12 + bob - legOff * 0.5, 5.5, 9, 2); ctx.fill(); ctx.stroke();
@@ -2602,20 +2818,16 @@
       ctx.beginPath(); ctx.roundRect(cx - 8, baseY - 4.5 + bob + legOff * 0.5, 7, 4, 1.5); ctx.fill(); ctx.stroke();
       ctx.beginPath(); ctx.roundRect(cx + 1, baseY - 4.5 + bob - legOff * 0.5, 7, 4, 1.5); ctx.fill(); ctx.stroke();
 
-      // 등산가 배낭 / 챔피언·드래곤 망토 / 낚싯대·잠자리채
       if (cls === 'hiker' && dir !== 'down') {
         ctx.fillStyle = '#78350f';
         ctx.beginPath(); ctx.roundRect(cx - 11, baseY - 25 + bob, 22, 13, 4); ctx.fill(); ctx.stroke();
       }
-      if (cls === 'dragon' || cls === 'champion') {
-        ctx.fillStyle = '#991b1b';
+      if (['dragon','champion','rocket_boss','galactic_boss','plasma_exec','plasma_boss'].includes(cls)) {
+        ctx.fillStyle = cls.startsWith('plasma') ? '#1e3a8a' : (cls.startsWith('galactic') ? '#0284c7' : '#991b1b');
         ctx.beginPath();
-        ctx.moveTo(cx - 10, baseY - 22 + bob);
-        ctx.lineTo(cx + 10, baseY - 22 + bob);
-        ctx.lineTo(cx + 13, baseY - 6 + bob);
-        ctx.lineTo(cx - 13, baseY - 6 + bob);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
+        ctx.moveTo(cx - 10, baseY - 22 + bob); ctx.lineTo(cx + 10, baseY - 22 + bob);
+        ctx.lineTo(cx + 13, baseY - 6 + bob); ctx.lineTo(cx - 13, baseY - 6 + bob);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
       }
       if (cls === 'fisher') {
         ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
@@ -2630,45 +2842,33 @@
         ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.4;
       }
 
-      // 상의 몸통
       ctx.fillStyle = pal.shirt;
       ctx.beginPath(); ctx.roundRect(cx - 9, baseY - 23 + bob, 18, 12, 3); ctx.fill(); ctx.stroke();
       ctx.fillStyle = pal.trim;
-      if (cls === 'blackbelt') {
-        ctx.fillRect(cx - 8, baseY - 16 + bob, 16, 3);
-      } else {
-        ctx.fillRect(cx - 2, baseY - 22 + bob, 4, 10);
-      }
+      if (cls === 'blackbelt') ctx.fillRect(cx - 8, baseY - 16 + bob, 16, 3);
+      else ctx.fillRect(cx - 2, baseY - 22 + bob, 4, 10);
 
-      // 치마 디테일
       if (cls === 'girl' || cls === 'lass' || cls === 'picnic') {
         ctx.fillStyle = pal.pants;
         ctx.beginPath();
-        ctx.moveTo(cx - 9, baseY - 13 + bob);
-        ctx.lineTo(cx + 9, baseY - 13 + bob);
-        ctx.lineTo(cx + 11.5, baseY - 8 + bob);
-        ctx.lineTo(cx - 11.5, baseY - 8 + bob);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
+        ctx.moveTo(cx - 9, baseY - 13 + bob); ctx.lineTo(cx + 9, baseY - 13 + bob);
+        ctx.lineTo(cx + 11.5, baseY - 8 + bob); ctx.lineTo(cx - 11.5, baseY - 8 + bob);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
       }
 
-      // 양팔
       ctx.fillStyle = (cls === 'shorts' || cls === 'swimmer' || cls === 'lass') ? '#fed7aa' : pal.shirt;
       ctx.beginPath(); ctx.roundRect(cx - 12.5, baseY - 22 + bob - legOff * 0.4, 4, 9, 2); ctx.fill(); ctx.stroke();
       ctx.beginPath(); ctx.roundRect(cx + 8.5, baseY - 22 + bob + legOff * 0.4, 4, 9, 2); ctx.fill(); ctx.stroke();
 
-      // 뒷머리 / 트윈테일
-      if (cls === 'girl' || cls === 'lass' || cls === 'picnic') {
+      if (cls === 'girl' || cls === 'lass' || cls === 'picnic' || cls === 'plasma_boss') {
         ctx.fillStyle = pal.hair;
         ctx.beginPath(); ctx.roundRect(cx - 12.5, baseY - 32 + bob - legOff * 0.2, 4.5, 11, 2); ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.roundRect(cx + 8, baseY - 32 + bob + legOff * 0.2, 4.5, 11, 2); ctx.fill(); ctx.stroke();
       }
 
-      // 입체 머리
       ctx.fillStyle = '#fed7aa';
       ctx.beginPath(); ctx.roundRect(cx - 9.5, baseY - 35 + bob, 19, 13, 5); ctx.fill(); ctx.stroke();
 
-      // 모자 또는 헤어스타일
       if (pal.hat) {
         ctx.fillStyle = pal.hat;
         ctx.beginPath(); ctx.roundRect(cx - 10.5, baseY - 40 + bob, 21, 7.5, [6, 6, 2, 2]); ctx.fill(); ctx.stroke();
@@ -2676,21 +2876,13 @@
         if (dir === 'down') { ctx.beginPath(); ctx.roundRect(cx - 11.5, baseY - 35 + bob, 23, 3, 1.5); ctx.fill(); ctx.stroke(); }
         else if (dir === 'left') { ctx.beginPath(); ctx.roundRect(cx - 14.5, baseY - 35 + bob, 17, 3, 1.5); ctx.fill(); ctx.stroke(); }
         else if (dir === 'right') { ctx.beginPath(); ctx.roundRect(cx - 2.5, baseY - 35 + bob, 17, 3, 1.5); ctx.fill(); ctx.stroke(); }
-        if (cls === 'boy' || cls === 'champion') {
-          ctx.fillStyle = '#ffffff'; ctx.fillRect(cx - 3, baseY - 39 + bob, 6, 3);
-        }
-        if (cls === 'nurse') {
-          ctx.fillStyle = '#f43f5e'; ctx.fillRect(cx - 1, baseY - 39 + bob, 2, 4.5); ctx.fillRect(cx - 2.2, baseY - 37.8 + bob, 4.5, 2);
-        }
+        if (cls === 'boy' || cls === 'champion') { ctx.fillStyle = '#ffffff'; ctx.fillRect(cx - 3, baseY - 39 + bob, 6, 3); }
+        if (cls === 'nurse') { ctx.fillStyle = '#f43f5e'; ctx.fillRect(cx - 1, baseY - 39 + bob, 2, 4.5); ctx.fillRect(cx - 2.2, baseY - 37.8 + bob, 4.5, 2); }
       } else {
         ctx.fillStyle = pal.hair;
         ctx.beginPath(); ctx.roundRect(cx - 10.5, baseY - 39 + bob, 21, 6.5, [6, 6, 1, 1]); ctx.fill(); ctx.stroke();
-        if (cls === 'lass' || cls === 'picnic') {
-          ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(cx, baseY - 39 + bob, 3, 0, Math.PI * 2); ctx.fill();
-        }
       }
 
-      // 반짝이는 애니메이션 눈동자
       if (dir === 'up') {
         ctx.fillStyle = pal.hair;
         ctx.beginPath(); ctx.roundRect(cx - 9.5, baseY - 35 + bob, 19, 12, 4); ctx.fill(); ctx.stroke();
@@ -2702,7 +2894,6 @@
         if (dir === 'down') {
           drawAnimeEye(cx - 5.8, baseY - 29.5 + bob);
           drawAnimeEye(cx + 2.8, baseY - 29.5 + bob);
-          // 볼 홍조
           ctx.fillStyle = 'rgba(244, 63, 94, 0.35)';
           ctx.fillRect(cx - 7.5, baseY - 25.5 + bob, 2.5, 1.5);
           ctx.fillRect(cx + 5, baseY - 25.5 + bob, 2.5, 1.5);
@@ -2713,15 +2904,17 @@
         }
       }
 
-      // 이름표
       if (name) {
         const label = badgeNum ? `${badgeNum}.${name.replace('관장 ', '')}` : name;
         ctx.font = 'bold 10px "Noto Sans KR"';
         const tw = ctx.measureText(label).width;
         const bx = cx - (tw + 12) / 2, by = baseY - 56;
-        ctx.fillStyle = (cls === 'boy' || cls === 'girl') ? 'rgba(2, 132, 199, 0.94)' : (defeated ? 'rgba(15, 118, 110, 0.92)' : 'rgba(15, 23, 42, 0.9)');
+        const isStory = ['rival','rocket','rocket_exec','rocket_boss','galactic','galactic_exec','galactic_boss','plasma','plasma_exec','plasma_boss'].includes(cls);
+        ctx.fillStyle = (cls === 'boy' || cls === 'girl') ? 'rgba(2, 132, 199, 0.94)'
+          : isStory ? 'rgba(185, 28, 28, 0.94)'
+          : (defeated ? 'rgba(15, 118, 110, 0.92)' : 'rgba(15, 23, 42, 0.9)');
         ctx.beginPath(); ctx.roundRect(bx, by, tw + 12, 15, 5); ctx.fill();
-        ctx.strokeStyle = (cls === 'boy' || cls === 'girl') ? '#7dd3fc' : 'rgba(255,255,255,0.22)';
+        ctx.strokeStyle = isStory ? '#fca5a5' : ((cls === 'boy' || cls === 'girl') ? '#7dd3fc' : 'rgba(255,255,255,0.22)');
         ctx.lineWidth = 1; ctx.stroke();
         ctx.fillStyle = defeated ? '#99f6e4' : '#ffffff';
         ctx.textAlign = 'center';
@@ -2742,6 +2935,9 @@
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+      const reg = getCurrentRegion();
+      const activeGym = loc === 'gym' ? (reg.gyms.find(g => g.id === playerData?.currentGymId) || reg.gyms[0]) : null;
+
       ctx.save();
       ctx.translate(offsetX, offsetY);
 
@@ -2753,14 +2949,16 @@
 
           if (t === 20) {
             const wGrad = ctx.createLinearGradient(px, py, px, py + TILE);
-            wGrad.addColorStop(0, loc === 'center' ? '#fb7185' : (loc === 'shop' ? '#38bdf8' : '#f59e0b'));
-            wGrad.addColorStop(1, loc === 'center' ? '#e11d48' : (loc === 'shop' ? '#0284c7' : '#b45309'));
-            ctx.fillStyle = wGrad;
-            ctx.fillRect(px, py, TILE, TILE);
-            ctx.fillStyle = 'rgba(15,23,42,0.4)';
-            ctx.fillRect(px, py + TILE - 9, TILE, 9);
+            const cTop = loc === 'center' ? '#fb7185' : (loc === 'shop' ? '#38bdf8' : (loc === 'lab' ? '#34d399' : (activeGym ? activeGym.color : '#f59e0b')));
+            const cBot = loc === 'center' ? '#e11d48' : (loc === 'shop' ? '#0284c7' : (loc === 'lab' ? '#059669' : '#1e293b'));
+            wGrad.addColorStop(0, cTop); wGrad.addColorStop(1, cBot);
+            ctx.fillStyle = wGrad; ctx.fillRect(px, py, TILE, TILE);
+            ctx.fillStyle = 'rgba(15,23,42,0.4)'; ctx.fillRect(px, py + TILE - 9, TILE, 9);
           } else {
-            ctx.fillStyle = loc === 'center' ? (alt ? '#fff1f2' : '#ffe4e6') : (loc === 'shop' ? (alt ? '#f0f9ff' : '#e0f2fe') : (alt ? '#fefce8' : '#fef3c7'));
+            ctx.fillStyle = loc === 'center' ? (alt ? '#fff1f2' : '#ffe4e6')
+              : (loc === 'shop' ? (alt ? '#f0f9ff' : '#e0f2fe')
+              : (loc === 'lab' ? (alt ? '#ecfdf5' : '#d1fae5')
+              : (loc === 'gym' ? (alt ? '#f1f5f9' : '#e2e8f0') : (alt ? '#fefce8' : '#fef3c7'))));
             ctx.fillRect(px, py, TILE, TILE);
             ctx.strokeStyle = 'rgba(15,23,42,0.06)'; ctx.strokeRect(px, py, TILE, TILE);
           }
@@ -2768,12 +2966,10 @@
           if (t === 22) {
             ctx.fillStyle = loc === 'center' ? '#be123c' : '#0369a1';
             ctx.fillRect(px, py + 7, TILE, TILE - 11);
-            ctx.fillStyle = '#f8fafc';
-            ctx.fillRect(px, py + 3, TILE, 7);
+            ctx.fillStyle = '#f8fafc'; ctx.fillRect(px, py + 3, TILE, 7);
             ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.5; ctx.strokeRect(px, py + 3, TILE, 7);
           } else if (t === 23) {
-            ctx.fillStyle = '#dc2626';
-            ctx.beginPath(); ctx.roundRect(px + 2, py + 4, TILE - 4, TILE - 8, 4); ctx.fill();
+            ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.roundRect(px + 2, py + 4, TILE - 4, TILE - 8, 4); ctx.fill();
             ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2; ctx.stroke();
           } else if (t === 24) {
             ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.roundRect(px + 6, py + 4, TILE - 12, TILE - 6, 4); ctx.fill();
@@ -2784,19 +2980,18 @@
             ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.roundRect(px + 4, py + 4, TILE - 8, TILE - 6, 5); ctx.fill();
             ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.5; ctx.stroke();
             ctx.fillStyle = worldAnim.healGlow > 0 ? '#facc15' : '#ef4444';
-            for (let b = 0; b < 3; b++) {
-              ctx.beginPath(); ctx.arc(px + 14 + b * 8, py + 17, 2.8, 0, Math.PI * 2); ctx.fill();
-            }
+            for (let b = 0; b < 3; b++) { ctx.beginPath(); ctx.arc(px + 14 + b * 8, py + 17, 2.8, 0, Math.PI * 2); ctx.fill(); }
           } else if (t === 26) {
             ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.roundRect(px + 3, py + 4, TILE - 6, TILE - 6, 4); ctx.fill();
             ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(px + 12, py + 12, 3.5, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(px + 22, py + 12, 3.5, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(px + 32, py + 12, 3.5, 0, Math.PI * 2); ctx.fill();
           } else if (t === 27) {
-            ctx.fillStyle = '#dc2626'; ctx.fillRect(px, py, TILE, TILE);
+            ctx.fillStyle = loc === 'gym' ? (activeGym?.color || '#3b82f6') : '#dc2626'; ctx.fillRect(px, py, TILE, TILE);
             ctx.fillStyle = '#facc15'; ctx.fillRect(px, py, 3.5, TILE); ctx.fillRect(px + TILE - 3.5, py, 3.5, TILE);
           } else if (t === 28) {
-            ctx.fillStyle = '#d97706'; ctx.beginPath(); ctx.roundRect(px + 8, py + 2, TILE - 16, TILE - 2, 3); ctx.fill();
+            ctx.fillStyle = activeGym ? activeGym.color : '#d97706';
+            ctx.beginPath(); ctx.roundRect(px + 8, py + 2, TILE - 16, TILE - 2, 3); ctx.fill();
             ctx.fillStyle = '#fde047'; ctx.fillRect(px + 12, py + 2, 6, TILE - 2);
           }
         }
@@ -2813,11 +3008,15 @@
         ctx.restore();
       }
 
-      // 실내 캐릭터 Y-정렬 렌더링
       const indoorChars = [];
       getActiveNpcs().forEach(n => {
         if (n.cls === 'pc') return;
-        indoorChars.push({ sortY: n.y * TILE, draw: () => drawTrainerSprite(ctx, n.x * TILE, n.y * TILE, { cls: n.cls, dir: n.dir || 'down', name: n.name }) });
+        const cleared = (n.role === 'gym' && (playerData?.regionBadges?.[reg.id] || []).includes(n.badge))
+                     || (n.role === 'trainer' && (playerData?.defeatedNpcs || []).includes(n.id));
+        indoorChars.push({
+          sortY: n.y * TILE,
+          draw: () => drawTrainerSprite(ctx, n.x * TILE, n.y * TILE, { cls: n.cls, dir: n.dir || 'down', name: n.name, badgeColor: n.color, badgeNum: n.num, defeated: cleared })
+        });
       });
       indoorChars.push({
         sortY: worldAnim.vy * TILE,
@@ -2828,7 +3027,6 @@
       });
       indoorChars.sort((a, b) => a.sortY - b.sortY).forEach(item => item.draw());
 
-      // 실내 창가 햇살 빔 효과
       const beam = ctx.createLinearGradient(0, 0, mapPxW * 0.5, mapPxH * 0.7);
       beam.addColorStop(0, 'rgba(254, 249, 195, 0.22)');
       beam.addColorStop(1, 'rgba(254, 249, 195, 0)');
@@ -2859,7 +3057,7 @@
       const startRow = Math.max(0, Math.floor(camY / TILE) - 1);
       const endRow = Math.min(MAP_H - 1, Math.ceil((camY + canvas.height) / TILE) + 1);
 
-      // 1단계: 바닥 지형 레이어 (잔디, 유기적 흙길, 해안선 물결 호수, 꽃밭, 울타리)
+      // 1단계: 바닥 지형 레이어
       for (let y = startRow; y <= endRow; y++) {
         for (let x = startCol; x <= endCol; x++) {
           const t = WORLD_MAP[y][x], px = x * TILE, py = y * TILE;
@@ -2867,47 +3065,43 @@
 
           if (t === 1) {
             drawOrganicRoadTile(ctx, x, y, px, py, th);
-          } else {
-            const grassImg = getCachedTile(`rich_grass_${reg.id}_${variant}`, (c) => drawRichGrassTile(c, th, variant));
-            ctx.drawImage(grassImg, px, py);
-          }
-
-          if (t === 4) {
-            // 2.5D 호수 & 해안선 물거품
+          } else if (t === 4 || t === 12) {
             const wGrad = ctx.createLinearGradient(px, py, px, py + TILE);
             wGrad.addColorStop(0, th.waterDeep);
             wGrad.addColorStop(1, th.water);
             ctx.fillStyle = wGrad;
             ctx.fillRect(px, py, TILE, TILE);
 
-            // 해안선 흰색 물결 테두리
             const foam = Math.sin(worldAnim.tick * 0.09 + x + y) * 1.5;
             ctx.fillStyle = 'rgba(224, 242, 254, 0.65)';
-            if (y > 0 && WORLD_MAP[y - 1][x] !== 4) ctx.fillRect(px, py, TILE, 3 + foam * 0.5);
-            if (y < MAP_H - 1 && WORLD_MAP[y + 1][x] !== 4) ctx.fillRect(px, py + TILE - 3, TILE, 3);
-            if (x > 0 && WORLD_MAP[y][x - 1] !== 4) ctx.fillRect(px, py, 3, TILE);
-            if (x < MAP_W - 1 && WORLD_MAP[y][x + 1] !== 4) ctx.fillRect(px + TILE - 3, py, 3, TILE);
+            if (y > 0 && WORLD_MAP[y - 1][x] !== 4 && WORLD_MAP[y - 1][x] !== 12) ctx.fillRect(px, py, TILE, 3 + foam * 0.5);
+            if (y < MAP_H - 1 && WORLD_MAP[y + 1][x] !== 4 && WORLD_MAP[y + 1][x] !== 12) ctx.fillRect(px, py + TILE - 3, TILE, 3);
+            if (x > 0 && WORLD_MAP[y][x - 1] !== 4 && WORLD_MAP[y][x - 1] !== 12) ctx.fillRect(px, py, 3, TILE);
+            if (x < MAP_W - 1 && WORLD_MAP[y][x + 1] !== 4 && WORLD_MAP[y][x + 1] !== 12) ctx.fillRect(px + TILE - 3, py, 3, TILE);
 
-            // 반짝이는 수면 윤슬
             const waveX = Math.sin(worldAnim.tick * 0.08 + y * 1.3) * 5;
             ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
             ctx.fillRect(px + 9 + waveX, py + 13, 13, 2.5);
             ctx.fillRect(px + 18 - waveX, py + 28, 10, 2);
 
-            // 호수 위 수면 반사 (바로 위 타일에 플레이어나 NPC가 서 있을 경우!)
-            if (y > 0 && WORLD_MAP[y - 1][x] !== 4) {
-              const distP = Math.hypot(worldAnim.vx - x, worldAnim.vy - (y - 1));
-              if (distP < 1.1) {
-                ctx.save();
-                ctx.globalAlpha = 0.26 * (1 - distP * 0.6);
-                ctx.fillStyle = '#0f172a';
-                ctx.beginPath();
-                ctx.ellipse(px + TILE / 2 + waveX * 0.4, py + 14, 11, 16, 0, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.restore();
+            if (t === 12) {
+              // 나무 선착장 부두 널빤지
+              ctx.fillStyle = '#92400e';
+              ctx.fillRect(px + 2, py, TILE - 4, TILE);
+              ctx.fillStyle = '#b45309';
+              for (let pyOff = 4; pyOff < TILE; pyOff += 11) {
+                ctx.fillRect(px + 4, py + pyOff, TILE - 8, 8);
               }
+              ctx.fillStyle = '#451a03';
+              ctx.fillRect(px + 2, py, 4, TILE);
+              ctx.fillRect(px + TILE - 6, py, 4, TILE);
             }
-          } else if (t === 9) {
+          } else {
+            const grassImg = getCachedTile(`rich_grass_${reg.id}_${variant}`, (c) => drawRichGrassTile(c, th, variant));
+            ctx.drawImage(grassImg, px, py);
+          }
+
+          if (t === 9) {
             const petal = (Math.floor(worldAnim.tick / 18) + x + y) % 2 === 0;
             const c1 = petal ? '#f43f5e' : '#facc15';
             const c2 = petal ? '#facc15' : '#38bdf8';
@@ -2928,22 +3122,36 @@
             ctx.fillRect(px + 5, py + 12, 6, 24); ctx.fillRect(px + TILE - 11, py + 12, 6, 24);
             ctx.fillStyle = '#d97706';
             ctx.fillRect(px, py + 16, TILE, 5); ctx.fillRect(px, py + 26, TILE, 5);
+          } else if (t === 13) {
+            // 마을 중앙 돌 분수대 & 물줄기 애니메이션
+            ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.arc(px + TILE / 2, py + TILE / 2 + 2, 19, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#475569'; ctx.lineWidth = 2; ctx.stroke();
+            ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(px + TILE / 2, py + TILE / 2 + 2, 14, 0, Math.PI * 2); ctx.fill();
+            const spout = Math.sin(worldAnim.tick * 0.25) * 2.5;
+            ctx.fillStyle = '#e0f2fe';
+            ctx.beginPath(); ctx.arc(px + TILE / 2, py + TILE / 2 - 2 + spout, 5, 0, Math.PI * 2); ctx.fill();
           }
         }
       }
 
-      // 2단계: Y-정렬(깊이 정렬) 리스트 구성 — 나무, 야생풀숲, 건물, 체육관, 프롭, NPC, 플레이어가 서로 앞뒤로 자연스럽게 겹침!
+      // 남쪽 항구에 정박한 범선/여객선 그래픽
+      const shipBob = Math.sin(worldAnim.tick * 0.06) * 2.5;
+      const sx = 8 * TILE + 8, sy = 22 * TILE + 6 + shipBob;
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath(); ctx.moveTo(sx, sy + 18); ctx.lineTo(sx + 78, sy + 18); ctx.lineTo(sx + 66, sy + 36); ctx.lineTo(sx + 10, sy + 36); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#0284c7'; ctx.fillRect(sx + 10, sy + 22, 56, 5);
+      ctx.fillStyle = '#e2e8f0'; ctx.fillRect(sx + 20, sy + 4, 34, 14);
+      ctx.fillStyle = '#ef4444'; ctx.fillRect(sx + 34, sy - 6, 6, 10);
+
+      // 2단계: Y-정렬(깊이 정렬) 리스트
       const renderables = [];
 
-      // 나무 & 야생 풀숲
       for (let y = startRow; y <= endRow; y++) {
         for (let x = startCol; x <= endCol; x++) {
           const t = WORLD_MAP[y][x], px = x * TILE, py = y * TILE;
           if (t === 2) {
-            renderables.push({
-              sortY: y * TILE + TILE * 0.85,
-              draw: () => drawLayeredTree(ctx, px, py, th)
-            });
+            renderables.push({ sortY: y * TILE + TILE * 0.85, draw: () => drawLayeredTree(ctx, px, py, th) });
           } else if (t === 3) {
             renderables.push({
               sortY: y * TILE + TILE * 0.65,
@@ -2954,34 +3162,45 @@
                 ctx.beginPath(); ctx.roundRect(px + 3, py + 8, TILE - 6, TILE - 11, 7); ctx.fill();
                 ctx.fillStyle = th.grassBlade;
                 for (let gx = 7; gx <= 31; gx += 8) {
-                  ctx.beginPath();
-                  ctx.moveTo(px + gx, py + TILE - 6);
-                  ctx.lineTo(px + gx + 3 + sway, py + 10);
-                  ctx.lineTo(px + gx + 7, py + TILE - 6);
-                  ctx.fill();
+                  ctx.beginPath(); ctx.moveTo(px + gx, py + TILE - 6); ctx.lineTo(px + gx + 3 + sway, py + 10); ctx.lineTo(px + gx + 7, py + TILE - 6); ctx.fill();
                 }
                 ctx.fillStyle = th.grassHi;
-                ctx.fillRect(px + 11 + sway * 0.6, py + 15, 2, 5);
-                ctx.fillRect(px + 27 + sway * 0.6, py + 18, 2, 5);
+                ctx.fillRect(px + 11 + sway * 0.6, py + 15, 2, 5); ctx.fillRect(px + 27 + sway * 0.6, py + 18, 2, 5);
               }
             });
           }
         }
       }
 
-      // 건물 3종 (포켓몬 센터, 프렌들리숍, 챔피언 리그 전당)
+      // 마을 3대 건물 (연구소, 포켓몬 센터, 프렌들리숍)
       renderables.push({
         sortY: 16 * TILE + TILE * 0.7,
-        draw: () => drawBuildingOverlay(ctx, 4 * TILE, 14 * TILE, '포켓몬 센터', '#ef4444', '#b91c1c', 'center', 5, 16)
+        draw: () => drawBuilding3x3(ctx, 3 * TILE, 14 * TILE, '오박사 연구소', '#10b981', '#047857', 'lab', 4, 16)
       });
       renderables.push({
         sortY: 16 * TILE + TILE * 0.7,
-        draw: () => drawBuildingOverlay(ctx, 12 * TILE, 14 * TILE, '프렌들리숍', '#0284c7', '#0369a1', 'shop', 13, 16)
+        draw: () => drawBuilding3x3(ctx, 8 * TILE, 14 * TILE, '포켓몬 센터', '#ef4444', '#b91c1c', 'center', 9, 16)
       });
+      renderables.push({
+        sortY: 16 * TILE + TILE * 0.7,
+        draw: () => drawBuilding3x3(ctx, 13 * TILE, 14 * TILE, '프렌들리숍', '#0284c7', '#0369a1', 'shop', 14, 16)
+      });
+
+      // 8개 체육관 건물
+      reg.gyms.forEach(g => {
+        const bx = (g.doorX - 1) * TILE, by = (g.doorY - 2) * TILE;
+        const cleared = (playerData?.regionBadges?.[reg.id] || []).includes(g.badge);
+        renderables.push({
+          sortY: g.doorY * TILE + TILE * 0.7,
+          draw: () => drawBuilding3x3(ctx, bx, by, `${g.num}관장 체육관`, g.color, '#334155', 'gym', g.doorX, g.doorY, cleared)
+        });
+      });
+
+      // 챔피언 리그 전당
       renderables.push({
         sortY: 4 * TILE + TILE * 0.7,
         draw: () => {
-          const lx = 28 * TILE, ly = 2 * TILE;
+          const lx = 29 * TILE, ly = 2 * TILE;
           ctx.fillStyle = 'rgba(2, 6, 23, 0.45)';
           ctx.beginPath(); ctx.roundRect(lx + 8, ly + 10, TILE * 6, TILE * 3 - 2, 10); ctx.fill();
           ctx.fillStyle = '#fef3c7'; ctx.fillRect(lx + 4, ly + TILE - 4, TILE * 6 - 8, TILE * 2 + 4);
@@ -2995,44 +3214,23 @@
           ctx.moveTo(lx - 6, ly + TILE + 3); ctx.lineTo(lx + 20, ly + 2);
           ctx.lineTo(lx + TILE * 6 - 20, ly + 2); ctx.lineTo(lx + TILE * 6 + 6, ly + TILE + 3);
           ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#b45309'; ctx.fillRect(30 * TILE + 6, 4 * TILE + 6, 32, 36);
-          ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2; ctx.strokeRect(30 * TILE + 6, 4 * TILE + 6, 32, 36);
-          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.roundRect(29 * TILE + 10, 2 * TILE + 9, TILE * 4 - 20, 20, 6); ctx.fill();
+          ctx.fillStyle = '#b45309'; ctx.fillRect(31 * TILE + 6, 4 * TILE + 6, 32, 36);
+          ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2; ctx.strokeRect(31 * TILE + 6, 4 * TILE + 6, 32, 36);
+          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.roundRect(30 * TILE + 10, 2 * TILE + 9, TILE * 4 - 20, 20, 6); ctx.fill();
           ctx.font = 'bold 12px "Jua"'; ctx.fillStyle = '#facc15'; ctx.textAlign = 'center';
-          ctx.fillText(`🏆 ${reg.league.title}`, 31 * TILE, 2 * TILE + 23); ctx.textAlign = 'left';
+          ctx.fillText(`🏆 ${reg.league.title}`, 32 * TILE, 2 * TILE + 23); ctx.textAlign = 'left';
         }
       });
 
-      // 야외 프롭 (가로등, 표지판, 벤치)
       WORLD_PROPS.forEach(prop => {
-        renderables.push({
-          sortY: prop.y * TILE + TILE * 0.85,
-          draw: () => drawWorldProp(ctx, prop)
-        });
+        renderables.push({ sortY: prop.y * TILE + TILE * 0.85, draw: () => drawWorldProp(ctx, prop) });
       });
 
-      // 24개 체육관 도장 아치
-      reg.gyms.forEach(g => {
-        const gx = g.x * TILE, gy = g.y * TILE;
-        const cleared = (playerData?.regionBadges?.[reg.id] || []).includes(g.badge);
-        renderables.push({
-          sortY: gy + TILE * 0.4,
-          draw: () => {
-            ctx.fillStyle = cleared ? '#10b981' : '#334155';
-            ctx.fillRect(gx + 3, gy - 7, 7, 28); ctx.fillRect(gx + TILE - 10, gy - 7, 7, 28);
-            ctx.fillStyle = g.color;
-            ctx.beginPath(); ctx.roundRect(gx + 1, gy - 12, TILE - 2, 9, 4); ctx.fill();
-            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.6; ctx.stroke();
-          }
-        });
-      });
-
-      // NPC & 움직이는 필드 트레이너 (미격파 트레이너 전방 시야 힌트 포함)
+      // NPC & 스토리 악의 조직 & 필드 트레이너
       getActiveNpcs().forEach(n => {
         const nx = (n.vx !== undefined ? n.vx : n.x) * TILE;
         const ny = (n.vy !== undefined ? n.vy : n.y) * TILE;
-        const isCleared = (n.role === 'gym' && (playerData?.regionBadges?.[reg.id] || []).includes(n.badge))
-                       || (n.role === 'trainer' && (playerData?.defeatedNpcs || []).includes(n.id));
+        const isCleared = (n.role === 'trainer' && (playerData?.defeatedNpcs || []).includes(n.id));
 
         renderables.push({
           sortY: ny + TILE * 0.85,
@@ -3042,11 +3240,8 @@
               ctx.fillStyle = 'rgba(192,132,252,0.38)';
               ctx.beginPath(); ctx.ellipse(nx + TILE / 2, ny + TILE * 0.85, 18, 7, 0, 0, Math.PI * 2); ctx.fill();
               const img = LEGEND_IMGS[n.dex];
-              if (img && img.complete && img.naturalWidth > 0) {
-                ctx.drawImage(img, nx - 6, ny - 10 + hover, TILE + 12, TILE + 12);
-              } else {
-                ctx.font = '26px sans-serif'; ctx.fillText(n.icon, nx + 8, ny + 30 + hover);
-              }
+              if (img && img.complete && img.naturalWidth > 0) ctx.drawImage(img, nx - 6, ny - 10 + hover, TILE + 12, TILE + 12);
+              else { ctx.font = '26px sans-serif'; ctx.fillText(n.icon, nx + 8, ny + 30 + hover); }
               ctx.font = 'bold 10px "Noto Sans KR"';
               const tw = ctx.measureText(n.name).width;
               ctx.fillStyle = 'rgba(88, 28, 135, 0.94)';
@@ -3056,22 +3251,29 @@
               return;
             }
 
-            // 아직 승부하지 않은 트레이너의 전방 시선 범위 은은하게 표시
             if (n.role === 'trainer' && !isCleared) {
               const vec = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[n.dir || 'down'];
               ctx.fillStyle = 'rgba(250, 204, 21, 0.13)';
               for (let s = 1; s <= (n.sight || 3); s++) {
                 const sx = Math.round(n.x) + vec[0] * s, sy = Math.round(n.y) + vec[1] * s;
                 if (sx < 0 || sy < 0 || sx >= MAP_W || sy >= MAP_H) break;
-                if ([2, 4, 5, 6, 7, 8, 11].includes(WORLD_MAP[sy][sx])) break;
+                if ([2, 4, 5, 6, 7, 8, 11, 13, 14, 15].includes(WORLD_MAP[sy][sx])) break;
                 ctx.beginPath(); ctx.roundRect(sx * TILE + 6, sy * TILE + 6, TILE - 12, TILE - 12, 6); ctx.fill();
               }
             }
 
             drawTrainerSprite(ctx, nx, ny, {
               cls: n.cls || 'shorts', dir: n.dir || 'down', frame: n.walkFrame || 0,
-              name: n.name, badgeColor: n.color, badgeNum: n.num, defeated: isCleared
+              name: n.name, defeated: isCleared
             });
+
+            if (n.role === 'story') {
+              const bounce = Math.sin(worldAnim.tick * 0.14) * 3;
+              ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.8;
+              ctx.beginPath(); ctx.roundRect(nx + TILE / 2 - 14, ny - 44 + bounce, 28, 16, 6); ctx.fill(); ctx.stroke();
+              ctx.font = 'bold 9px "Jua"'; ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
+              ctx.fillText(`${n.ch}장!`, nx + TILE / 2, ny - 33 + bounce); ctx.textAlign = 'left';
+            }
 
             if (n.exclaim > 0) {
               const popY = ny - 42;
@@ -3084,7 +3286,6 @@
         });
       });
 
-      // 주인공 캐릭터
       const pX = worldAnim.vx * TILE, pY = worldAnim.vy * TILE;
       renderables.push({
         sortY: pY + TILE * 0.85,
@@ -3102,11 +3303,9 @@
         }
       });
 
-      // 깊이 정렬 실행 후 일괄 렌더링
       renderables.sort((a, b) => a.sortY - b.sortY);
       renderables.forEach(r => r.draw());
 
-      // 풀숲 나뭇잎 & 달리기 먼지 파티클
       for (let i = worldAnim.leafParticles.length - 1; i >= 0; i--) {
         const lf = worldAnim.leafParticles[i];
         lf.x += lf.vx; lf.y += lf.vy; lf.vy += 0.14; lf.life--;
@@ -3122,40 +3321,58 @@
         if (dp.life <= 0) worldAnim.dustParticles.splice(i, 1);
       }
 
-      // 날아다니는 나비 & 빛나는 꽃가루 입자
       worldAnim.ambientMotes.forEach(m => {
         const mx = (m.x + worldAnim.tick * 0.45) % (MAP_W * TILE);
         const my = m.y + Math.sin(worldAnim.tick * 0.05 + m.phase) * 14;
         if (m.isButterfly) {
           const wing = Math.abs(Math.sin(worldAnim.tick * 0.25 + m.phase)) * 4 + 1;
           ctx.fillStyle = m.color;
-          ctx.beginPath();
-          ctx.ellipse(mx - 2, my, wing, 3, -0.3, 0, Math.PI * 2);
-          ctx.ellipse(mx + 2, my, wing, 3, 0.3, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.ellipse(mx - 2, my, wing, 3, -0.3, 0, Math.PI * 2); ctx.ellipse(mx + 2, my, wing, 3, 0.3, 0, Math.PI * 2); ctx.fill();
         } else {
           ctx.fillStyle = 'rgba(254, 249, 195, 0.65)';
           ctx.beginPath(); ctx.arc(mx, my, 2, 0, Math.PI * 2); ctx.fill();
         }
       });
 
-      // 하늘 구름 그림자
-      const cloudX = ((worldAnim.tick * 0.38) % (MAP_W * TILE + 360)) - 180;
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.12)';
-      ctx.beginPath(); ctx.ellipse(cloudX, 260, 140, 46, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(cloudX + 480, 620, 160, 52, 0, 0, Math.PI * 2); ctx.fill();
-
       ctx.restore();
 
-      // 3단계: 햇살 대기 조명 & 시네마틱 비네팅 오버레이
-      const sunGrad = ctx.createRadialGradient(80, 60, 20, 180, 120, canvas.width * 0.75);
-      sunGrad.addColorStop(0, 'rgba(254, 249, 195, 0.18)');
-      sunGrad.addColorStop(1, 'rgba(254, 249, 195, 0)');
-      ctx.fillStyle = sunGrad;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      // 3단계: DS 시간대(낮/노을/밤) & 날씨(비/눈) 대기 셰이더
+      const effTime = getEffectiveTimeState();
+      if (effTime.tint) {
+        ctx.fillStyle = effTime.tint;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        if (effTime.id === 'night') {
+          const screenPx = (worldAnim.vx + 0.5) * TILE - camX;
+          const screenPy = (worldAnim.vy + 0.5) * TILE - camY;
+          const lantern = ctx.createRadialGradient(screenPx, screenPy, 15, screenPx, screenPy, 145);
+          lantern.addColorStop(0, 'rgba(254, 240, 138, 0.26)');
+          lantern.addColorStop(1, 'rgba(254, 240, 138, 0)');
+          ctx.fillStyle = lantern;
+          ctx.beginPath(); ctx.arc(screenPx, screenPy, 145, 0, Math.PI * 2); ctx.fill();
+        }
+      }
 
-      // 우측 하단 본가 타운맵 스타일 실시간 미니맵
-      const mmScale = 3.6, mmW = MAP_W * mmScale, mmH = MAP_H * mmScale;
+      const weather = WEATHER_MODES[worldAnim.weatherIdx] || WEATHER_MODES[0];
+      if (weather.id === 'rain') {
+        ctx.strokeStyle = 'rgba(186, 230, 253, 0.55)'; ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        worldAnim.rainDrops.forEach(r => {
+          r.x = (r.x - 3 + canvas.width) % canvas.width;
+          r.y = (r.y + r.spd) % canvas.height;
+          ctx.moveTo(r.x, r.y); ctx.lineTo(r.x - 4, r.y + r.len);
+        });
+        ctx.stroke();
+      } else if (weather.id === 'snow') {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        worldAnim.snowFlakes.forEach(s => {
+          s.y = (s.y + s.spd) % canvas.height;
+          const sx = (s.x + Math.sin(worldAnim.tick * 0.03 + s.phase) * 18 + canvas.width) % canvas.width;
+          ctx.beginPath(); ctx.arc(sx, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+        });
+      }
+
+      // 우측 하단 타운맵 미니맵
+      const mmScale = 3.4, mmW = MAP_W * mmScale, mmH = MAP_H * mmScale;
       const mmX = canvas.width - mmW - 14, mmY = canvas.height - mmH - 14;
       ctx.fillStyle = 'rgba(15, 23, 42, 0.90)';
       ctx.beginPath(); ctx.roundRect(mmX - 6, mmY - 6, mmW + 12, mmH + 12, 10); ctx.fill();
@@ -3164,27 +3381,27 @@
       for (let y = 0; y < MAP_H; y++) {
         for (let x = 0; x < MAP_W; x++) {
           const t = WORLD_MAP[y][x];
-          ctx.fillStyle = t === 1 ? '#fde68a' : (t === 3 ? '#059669' : (t === 4 ? '#0284c7' : (t === 2 ? '#14532d' : '#22c55e')));
+          ctx.fillStyle = (t === 1 || t === 12) ? '#fde68a' : (t === 3 ? '#059669' : (t === 4 ? '#0284c7' : (t === 2 ? '#14532d' : '#22c55e')));
           ctx.fillRect(mmX + x * mmScale, mmY + y * mmScale, mmScale, mmScale);
         }
       }
-      ctx.fillStyle = '#ef4444'; ctx.fillRect(mmX + 4 * mmScale, mmY + 14 * mmScale, 4 * mmScale, 3 * mmScale);
-      ctx.fillStyle = '#38bdf8'; ctx.fillRect(mmX + 12 * mmScale, mmY + 14 * mmScale, 4 * mmScale, 3 * mmScale);
-      ctx.fillStyle = '#f59e0b'; ctx.fillRect(mmX + 28 * mmScale, mmY + 2 * mmScale, 6 * mmScale, 3 * mmScale);
+      ctx.fillStyle = '#10b981'; ctx.fillRect(mmX + 3 * mmScale, mmY + 14 * mmScale, 3 * mmScale, 3 * mmScale);
+      ctx.fillStyle = '#ef4444'; ctx.fillRect(mmX + 8 * mmScale, mmY + 14 * mmScale, 3 * mmScale, 3 * mmScale);
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(mmX + 13 * mmScale, mmY + 14 * mmScale, 3 * mmScale, 3 * mmScale);
+      ctx.fillStyle = '#f59e0b'; ctx.fillRect(mmX + 29 * mmScale, mmY + 2 * mmScale, 6 * mmScale, 3 * mmScale);
       reg.gyms.forEach(g => {
         const cleared = (playerData?.regionBadges?.[reg.id] || []).includes(g.badge);
         ctx.fillStyle = cleared ? '#34d399' : '#facc15';
-        ctx.fillRect(mmX + g.x * mmScale - 1, mmY + g.y * mmScale - 1, mmScale + 2, mmScale + 2);
+        ctx.fillRect(mmX + g.doorX * mmScale - 1, mmY + g.doorY * mmScale - 1, mmScale + 2, mmScale + 2);
       });
-      ctx.fillStyle = '#e879f9'; ctx.fillRect(mmX + 5 * mmScale - 1, mmY + 2 * mmScale - 1, mmScale + 2, mmScale + 2);
       if (Math.floor(worldAnim.tick / 12) % 2 === 0) {
         ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.arc(mmX + (worldAnim.vx + 0.5) * mmScale, mmY + (worldAnim.vy + 0.5) * mmScale, 3.4, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(mmX + (worldAnim.vx + 0.5) * mmScale, mmY + (worldAnim.vy + 0.5) * mmScale, 3.2, 0, Math.PI * 2); ctx.fill();
       }
     }
 
     /* =========================================================================
-       7. 파티 회복 / 상점 / 3개 지방 월드맵 / 도감 / 빠른 파티 HUD
+       7. 파티 회복 / 상점 / 스토리 수첩 / 3개 지방 월드맵 / 도감 / 빠른 파티 HUD
        ========================================================================= */
     function healPartyFull() {
       if (!playerData) return;
@@ -3208,6 +3425,7 @@
       document.getElementById('header-user-sub').textContent = `${gIcon} ${playerData.nickname} (#${playerData.userId}) • ${reg.name} 배지 ${bCount}/8`;
       document.getElementById('hdr-money').textContent = `₽ ${playerData.money.toLocaleString()}`;
       document.getElementById('hdr-region-badge').textContent = `${reg.short} 🏅 ${bCount}/8`;
+      updateStoryBannerUI();
     }
 
     function renderWorldQuickParty() {
@@ -3222,6 +3440,41 @@
           <div class="w-7 h-1 bg-slate-800 rounded-full overflow-hidden"><div class="h-full ${pct > 50 ? 'bg-emerald-400' : pct > 20 ? 'bg-amber-400' : 'bg-rose-500'}" style="width:${pct}%"></div></div>`;
         box.appendChild(div);
       });
+    }
+
+    function openStoryModal() {
+      if (!playerData) return;
+      const reg = getCurrentRegion();
+      const defeated = playerData.defeatedNpcs || [];
+      document.getElementById('story-modal-sub').textContent = `[${reg.name}] 등장 악의 조직: ${reg.evilOrg} — ${reg.evilDesc}`;
+      const body = document.getElementById('story-modal-body'); body.innerHTML = '';
+
+      reg.storyEvents.forEach(ev => {
+        const done = defeated.includes(ev.id);
+        const card = document.createElement('div');
+        card.className = `rounded-2xl p-3.5 border ${done ? 'bg-emerald-950/30 border-emerald-500/40' : 'bg-slate-950 border-rose-500/40'}`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-game text-sm ${done ? 'text-emerald-300' : 'text-rose-300'}">${done ? '✅' : '🔥'} ${ev.title}</span>
+            <span class="text-[10px] font-black px-2 py-0.5 rounded ${done ? 'bg-emerald-500/20 text-emerald-200' : 'bg-rose-500/20 text-rose-200'}">${done ? '완료' : `필요 배지 ${ev.minBadges}개`}</span>
+          </div>
+          <p class="text-xs text-slate-300 mt-1">${ev.obj}</p>
+          <div class="text-[10px] text-amber-300 font-bold mt-1">보상: ₽${ev.reward.toLocaleString()} + 도구 ${ev.bonusQty}개</div>`;
+        body.appendChild(card);
+      });
+
+      const leagueDone = !!playerData.regionLeagueCleared?.[reg.id];
+      const ch5 = document.createElement('div');
+      ch5.className = `rounded-2xl p-3.5 border ${leagueDone ? 'bg-amber-950/30 border-amber-400/60' : 'bg-slate-950 border-slate-700'}`;
+      ch5.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-game text-sm text-amber-300">${leagueDone ? '👑' : '🏆'} 5장 • ${reg.league.title} 최종 제패</span>
+          <span class="text-[10px] font-black px-2 py-0.5 rounded bg-amber-500/20 text-amber-200">${leagueDone ? '챔피언 등극!' : '필요 배지 8개'}</span>
+        </div>
+        <p class="text-xs text-slate-300 mt-1">체육관 8개를 모두 정복하고 북동쪽 챔피언 리그 전당에서 ${reg.league.name}에게 승리하세요!</p>`;
+      body.appendChild(ch5);
+
+      document.getElementById('modal-story').classList.remove('hidden');
     }
 
     const SHOP_CATALOG = [
@@ -3279,6 +3532,7 @@
             <div>
               <div class="flex items-center gap-2">
                 <span class="font-game text-lg text-white">${rid}번 지방 • ${reg.name}</span>
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-rose-500/20 border border-rose-400/40 text-rose-200">${reg.evilOrg}</span>
                 ${isCurrent ? '<span class="text-[10px] font-black px-2 py-0.5 rounded bg-sky-400 text-slate-950">현재 위치</span>' : ''}
                 ${leagueCleared ? '<span class="text-[10px] font-black px-2 py-0.5 rounded bg-amber-400 text-slate-950">👑 챔피언 제패</span>' : ''}
               </div>
@@ -3369,7 +3623,7 @@
     }
 
     /* =========================================================================
-       8. 통합 배틀 엔진 (야생 포획 · 트레이너 · 24체육관 · 3챔피언 리그 · 친구 온라인 대전)
+       8. 통합 배틀 엔진
        ========================================================================= */
     const battle = {
       active: false, mode: 'wild', npcData: null, turn: 1, busy: false,
@@ -3473,8 +3727,9 @@
       battle.myIdx = Math.max(0, battle.myTeam.findIndex(m => m.hp > 0)); battle.oppIdx = 0;
       battle.myGimmickUsed = false; battle.oppGimmickUsed = false;
       const isLeague = npc.role === 'league';
-      const label = npc.role === 'gym' ? `🏅 ${npc.num}관장 • ${npc.name}` : (isLeague ? `👑 ${npc.title}` : `⚔️ ${npc.name}`);
-      enterBattleScreen(label, isLeague ? 'champion' : 'trainer');
+      const isStory = npc.role === 'story';
+      const label = npc.role === 'gym' ? `🏅 ${npc.num}관장 • ${npc.name}` : (isLeague ? `👑 ${npc.title}` : (isStory ? `🔥 ${npc.name}` : `⚔️ ${npc.name}`));
+      enterBattleScreen(label, isLeague ? 'champion' : (isStory ? 'evil' : 'trainer'));
       addBattleLog(`${npc.name}(이)가 승부를 걸어왔다!`);
     }
 
@@ -3715,7 +3970,7 @@
 
     function chooseAiAction(opp, my) {
       const sp = SPECIES[opp.dex];
-      if (battle.mode === 'npc' && !battle.oppGimmickUsed && !opp.isMega && !opp.isGmax && (battle.npcData?.role === 'gym' || battle.npcData?.role === 'league') && opp.hp < opp.maxHp * 0.7) {
+      if (battle.mode === 'npc' && !battle.oppGimmickUsed && !opp.isMega && !opp.isGmax && ['gym','league','story'].includes(battle.npcData?.role) && opp.hp < opp.maxHp * 0.7) {
         if (sp.mega && Math.random() < 0.65) return { type: 'mega' };
         if (sp.gmax && Math.random() < 0.65) return { type: 'gmax' };
       }
@@ -3941,6 +4196,7 @@
           renderBattleHUD(); await waitMs(700);
         } else {
           SoundFX.catchSuccess();
+          let postDialog = null;
           if (battle.mode === 'npc' && battle.npcData) {
             const npc = battle.npcData;
             const reg = getCurrentRegion();
@@ -3948,7 +4204,11 @@
             const prize = npc.reward || 500;
             playerData.money += prize;
 
-            if (npc.role === 'gym') {
+            if (npc.role === 'story') {
+              if (npc.bonusItem) playerData.bag[npc.bonusItem] = (playerData.bag[npc.bonusItem] || 0) + (npc.bonusQty || 1);
+              addBattleLog(`📜 [${npc.title}] 클리어! 상금 ₽${prize.toLocaleString()} & 보급품을 획득했다!`);
+              postDialog = [npc.name, npc.after];
+            } else if (npc.role === 'gym') {
               if (!playerData.regionBadges[reg.id].includes(npc.badge)) playerData.regionBadges[reg.id].push(npc.badge);
               if (!playerData.badges.includes(npc.badge)) playerData.badges.push(npc.badge);
               const bCnt = playerData.regionBadges[reg.id].length;
@@ -3959,7 +4219,7 @@
               addBattleLog(`👑 축하합니다!! [${reg.league.title}]을 제패하고 상금 ₽${prize.toLocaleString()}을 획득했습니다!`);
               if (reg.nextId && !playerData.unlockedRegions.includes(reg.nextId)) {
                 playerData.unlockedRegions.push(reg.nextId);
-                addBattleLog(`🚢 새로운 지방 [${REGIONS[reg.nextId].name}] 항로가 개방되었습니다! (상단 [🗺️ 지방/리그] 또는 항구 선장 이용)`);
+                addBattleLog(`🚢 새로운 지방 [${REGIONS[reg.nextId].name}] 항로가 개방되었습니다! (상단 [🗺️ 지방/리그] 또는 남쪽 항구 선장 이용)`);
               }
             } else {
               addBattleLog(`🎉 ${npc.name}에게 승리! 상금 ₽${prize.toLocaleString()}을 획득했다!`);
@@ -3973,6 +4233,7 @@
           }
           await waitMs(1600);
           exitBattleToWorld();
+          if (postDialog) showWorldDialog(postDialog[0], postDialog[1]);
           return;
         }
       }
@@ -4229,6 +4490,22 @@
         if (e.target.files?.[0]) handleImportSaveFile(e.target.files[0], true);
         e.target.value = '';
       };
+
+      // 포켓치 시간대 & 날씨 버튼
+      document.getElementById('btn-cycle-time').onclick = () => {
+        SoundFX.click();
+        worldAnim.timeIdx = (worldAnim.timeIdx + 1) % TIME_MODES.length;
+        document.getElementById('btn-cycle-time').textContent = TIME_MODES[worldAnim.timeIdx].label;
+      };
+      document.getElementById('btn-cycle-weather').onclick = () => {
+        SoundFX.click();
+        worldAnim.weatherIdx = (worldAnim.weatherIdx + 1) % WEATHER_MODES.length;
+        document.getElementById('btn-cycle-weather').textContent = WEATHER_MODES[worldAnim.weatherIdx].label;
+      };
+
+      document.getElementById('btn-open-story').onclick = openStoryModal;
+      document.getElementById('btn-open-story-2').onclick = openStoryModal;
+      document.getElementById('close-story').onclick = () => document.getElementById('modal-story').classList.add('hidden');
 
       document.getElementById('btn-open-regions').onclick = openRegionsModal;
       document.getElementById('btn-open-regions-2').onclick = openRegionsModal;
