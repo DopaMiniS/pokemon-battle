@@ -228,8 +228,6 @@
 .road-note #dialog-speaker{color:#ffe29b}
 .road-note #dialog-text{color:#f0fbff;line-height:1.7;word-break:keep-all}
 .road-note span:last-child{color:#ccdce4}
-#p1-sprite-box .tera-aura{filter:drop-shadow(0 0 7px #64e9fa) drop-shadow(0 0 12px #c996ff);position:relative}
-#p1-sprite-box .tera-aura::after{content:'✧  ◇  ✧';position:absolute;top:0;left:0;right:0;color:white;text-align:center;font-size:22px;text-shadow:0 0 5px #23bdeb}
 #b-menu-moves>div:nth-child(2)>div{flex-wrap:wrap}
 #b-menu-moves button:disabled{opacity:.45}
 #post-hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);pointer-events:none;white-space:nowrap;z-index:10;border-radius:8px;background:#0a1b29eb;color:#ffe2a0;padding:6px 14px;font:bold 13px/1.6 sans-serif;border:1px solid #f0c880}
@@ -249,6 +247,44 @@
 @keyframes evo-light{from{filter:brightness(0) opacity(.6)}to{filter:brightness(1) drop-shadow(0 0 8px #8de5ff)}}
 @media(prefers-reduced-motion:no-preference){.evo-pair>div:last-child{animation:evo-light 5s ease-in-out both}.evo-pair .monster-sheet::before{animation:sheetCycle var(--speed) steps(var(--steps)) infinite}}
 @media(prefers-reduced-motion:reduce){.evo-track{display:none}}
+#legend-portrait:not(:empty){float:right;width:clamp(66px,12vw,112px);aspect-ratio:1;background:radial-gradient(ellipse,#e7fcff,#b3d5e966 58%,transparent 71%)}
+#legend-portrait .monster-sheet{width:100%;height:100%}
+#world-dialog{max-height:calc(100% - 18px);overflow:auto;word-break:keep-all;overflow-wrap:anywhere}
+.stat-ranks:not(:empty){font:bold 11px/1.4 sans-serif;margin:3px 0;color:#104c79;word-break:keep-all}
+.park-battle .player-hud{display:none}
+.park-trainer{height:120px;width:80px;background-size:400% 400%;background-position:0 100%;image-rendering:pixelated}
+
+#modal-tcard>div{max-height:93dvh;overflow:auto;overflow-wrap:anywhere}
+#rename-form input:focus{outline:2px solid #73e6cc}
+#modal-save>div{max-height:92dvh;overflow:auto}
+#save-slots-list>div,#save-slots-list>div>div{flex-wrap:wrap}
+#save-slots-list button{white-space:nowrap}
+#transfer-code{font:600 14px monospace!important;color:#ffd35e!important}
+#adventure-panel:has(#atlas97){width:min(590px,96vw);padding:18px}
+#atlas97 h2{margin:2px 0}
+#atlas97 h3{margin:12px 0 3px;font-weight:800;color:#ffe397;font-size:18px}
+#atlas97 p{font-size:13px;line-height:1.5;margin:4px 0 9px}
+#atlas97 .atlas-index,#atlas97 .atlas-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:6px 0 12px}
+#atlas97 button{font-size:13px;padding:7px 4px;margin:0;line-height:1.3}
+#atlas97 .atlas-actions button{background:#134552;color:#a0fbe9}
+#atlas97 [aria-pressed=true]{background:#ffda83;color:#112137}
+.atlas-row{display:grid;grid-template-columns:1.6fr 1fr 1fr;align-items:center;padding:3px 5px;border-bottom:1px solid #304562;font-size:13px}
+.atlas-row span:first-child{display:flex;align-items:center;gap:5px}
+.atlas-row .mini{height:32px;width:32px}
+.atlas-row strong{color:#71edce}
+.atlas-row b{color:#9bb4d2;font-size:12px}
+#owner .oh,#owner nav{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+#owner .oh strong{font-size:19px;color:#ffdc84}
+#owner nav{margin:12px 0;border-bottom:1px solid #395574;padding-bottom:8px}
+#owner nav button{flex:1;padding:9px 5px;margin:0;font-size:13px;white-space:nowrap}
+#owner nav [aria-pressed=true]{background:#135c5c;color:#aefff1;border-color:#57d7c2}
+#owner .og{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 14px}
+#owner .op{width:72px;height:72px}#owner .op img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+#owner select,#owner input[type=number],#owner .primary{width:100%;margin:6px 0}
+#owner input[type=checkbox]{width:17px;height:17px;vertical-align:middle;accent-color:#32bbab}
+#owner summary{cursor:pointer;padding:12px 0;color:#94d9ff}
+#owner [role=status]{color:#89f4cd;font-weight:700}
+#owner .primary{margin-top:18px}
 
 </style>
 </head>
@@ -288,7 +324,7 @@
         <h1 class="font-impact text-3xl sm:text-5xl text-transparent bg-clip-text bg-gradient-to-b from-amber-200 via-amber-400 to-orange-500 drop-shadow-[0_4px_0_rgba(15,23,42,0.95)] tracking-tight">
           포켓몬스터 모험의 시작
         </h1>
-        <p class="font-game text-sky-200 text-sm sm:text-base mt-1">THE JOURNEY BEGINS  ·  KANTO / JOHTO / HOENN · v0.8.2</p>
+        <p class="font-game text-sky-200 text-sm sm:text-base mt-1">THE JOURNEY BEGINS  ·  KANTO / JOHTO / HOENN · v0.9.9</p>
 
         <!-- 타이틀 마스코트 3마리 -->
         <div class="flex items-center justify-center gap-4 sm:gap-8 my-4">
@@ -338,7 +374,7 @@
         <button type="button" id="btn-title-manage-saves" data-title-idx="2" class="title-menu-btn w-full text-left px-4 py-2.5 rounded-xl bg-slate-800/90 hover:bg-amber-600/30 border-2 border-slate-600 hover:border-amber-400 text-slate-100 font-game text-sm sm:text-base flex items-center justify-between transition">
           <span class="flex items-center gap-2">
             <span class="title-cursor text-amber-300 opacity-0">▶</span>
-            <span>리포트 슬롯 관리 / 리포트 삭제하기</span>
+            <span>리포트 슬롯 관리 / 기기 이전</span>
           </span>
           <span class="text-xs font-sans font-bold text-amber-300">3 SLOTS</span>
         </button>
@@ -429,22 +465,27 @@
             <span id="dialog-speaker" class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-amber-300 font-game text-xs sm:text-sm">안내</span>
             <span class="text-[11px] font-bold text-slate-500">Space / Enter / 클릭으로 계속</span>
           </div>
+          <div id="legend-portrait"></div>
           <p id="dialog-text" class="text-sm sm:text-base font-extrabold text-slate-900 leading-relaxed min-h-[42px]"></p>
           <div id="dialog-choices" class="hidden mt-2.5 flex flex-wrap gap-2"></div>
         </div>
 
         <!-- 본가 스타일 우측 세로 시스템 메뉴 (ESC / X / 메뉴 버튼) -->
-        <div id="world-sysmenu" class="hidden absolute top-3 right-3 z-40 w-56 rmxp-window rounded-2xl p-3 space-y-1.5">
+        <div id="world-sysmenu" style="max-height:calc(100% - 24px);overflow-y:auto;overscroll-behavior:contain" class="hidden absolute top-3 right-3 z-40 w-56 rmxp-window rounded-2xl p-3 space-y-1.5">
           <div class="flex items-center justify-between pb-1.5 border-b border-slate-700">
             <span class="font-game text-sm text-amber-300">☰ 시스템 메뉴</span>
             <button type="button" id="btn-close-sysmenu" class="text-xs font-bold text-slate-400 hover:text-white px-1.5 py-0.5 rounded bg-slate-800">ESC</button>
           </div>
+          <button type="button" data-sys="owner" class="sys-item-btn w-full text-left px-3 py-2 rounded-xl text-sm font-game" id="owner-btn" style="display:none;color:#ffdf84;background:#49391f">♛　관리자 메뉴</button>
           <button type="button" data-sys="pokedex" class="sys-item-btn w-full text-left px-3 py-2 rounded-xl hover:bg-sky-600/30 text-sm font-game text-white flex items-center gap-2"><span>📖</span> 포켓몬 도감</button>
           <button type="button" data-sys="party" class="sys-item-btn w-full text-left px-3 py-2 rounded-xl hover:bg-emerald-600/30 text-sm font-game text-white flex items-center gap-2"><span>🔴</span> 포켓몬 (능력치/성격)</button>
           <button type="button" data-sys="bag" class="sys-item-btn w-full text-left px-3 py-2 rounded-xl hover:bg-amber-600/30 text-sm font-game text-white flex items-center gap-2"><span>🎒</span> 가방</button>
           <button type="button" data-sys="tcard" class="sys-item-btn w-full text-left px-3 py-2 rounded-xl hover:bg-cyan-600/30 text-sm font-game text-white flex items-center gap-2"><span>🪪</span> 트레이너 카드</button>
           <button type="button" data-sys="story" class="sys-item-btn w-full text-left px-3 py-2 rounded-xl hover:bg-rose-600/30 text-sm font-game text-white flex items-center gap-2"><span>📜</span> 메인 스토리 수첩</button>
+          <button type="button" data-sys="atlas" class="sys-item-btn w-full text-left px-3 py-2 rounded-xl hover:bg-emerald-600/30 text-sm font-game text-white">🧭 탐험 지도 · 출현 정보</button>
+          <button type="button" data-sys="safari" class="sys-item-btn w-full text-left px-3 py-2 rounded-xl hover:bg-emerald-600/30 text-sm font-game text-white">🌿 사파리존</button>
           <button type="button" data-sys="regions" class="sys-item-btn w-full text-left px-3 py-2 rounded-xl hover:bg-indigo-600/30 text-sm font-game text-white flex items-center gap-2"><span>🗺️</span> 3개 지방 이동</button>
+          <button type="button" data-sys="friends" class="sys-item-btn w-full text-left px-3 py-2 rounded-xl hover:bg-indigo-600/30 text-sm font-game text-white flex items-center gap-2"><span>⚔️</span> 친구 대전</button>
           <button type="button" data-sys="save" class="sys-item-btn w-full text-left px-3 py-2 rounded-xl hover:bg-teal-600/30 text-sm font-game text-emerald-300 flex items-center gap-2"><span>💾</span> 리포트 (저장/불러오기)</button>
           <button type="button" data-sys="title" class="sys-item-btn w-full text-left px-3 py-2 rounded-xl hover:bg-rose-600/30 text-sm font-game text-rose-300 flex items-center gap-2"><span>🏠</span> 타이틀 화면으로</button>
           <div class="border-t border-slate-800 pt-2 text-[10px] text-slate-400 flex items-center justify-between">
@@ -471,11 +512,6 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-1.5">
-          <button type="button" id="btn-open-pokedex" class="btn-3d px-2.5 py-2 rounded-xl bg-sky-600/90 hover:bg-sky-500 text-white text-xs font-extrabold">📖 도감</button>
-          <button type="button" id="btn-open-party-2" class="btn-3d px-2.5 py-2 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 text-white text-xs font-extrabold">🔴 포켓몬</button>
-          <button type="button" id="btn-open-bag-2" class="btn-3d px-2.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold">🎒 가방</button>
-          <button type="button" id="btn-open-save-2" class="btn-3d px-2.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-extrabold">💾 리포트</button>
-          <button type="button" id="btn-quick-friend-battle" class="btn-3d px-2.5 py-2 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white text-xs font-extrabold">⚔️ 친구 대전</button>
           <button type="button" id="btn-open-sysmenu-2" class="btn-3d px-2.5 py-2 rounded-xl bg-slate-800 border border-amber-400/50 text-amber-300 text-xs font-extrabold">☰ 메뉴(ESC)</button>
         </div>
       </div>
@@ -516,6 +552,7 @@
               <div id="b-opp-hp-bar" class="hp-fill h-full bg-emerald-400 rounded-full" style="width: 100%"></div>
             </div>
           </div>
+          <div class="stat-ranks" id="opp-ranks"></div>
           <div id="b-opp-hp-text" class="text-right text-[10px] font-extrabold text-slate-600 mt-0.5">20 / 20</div>
         </div>
 
@@ -529,15 +566,7 @@
         </div>
 
         <!-- 몬스터볼 포획 투척 애니메이션 -->
-        <div id="pokeball-anim" class="hidden absolute z-30 pointer-events-none" style="left: 24%; top: 64%;">
-          <svg id="pokeball-svg" class="w-9 h-9 drop-shadow-lg" viewBox="0 0 32 32">
-            <circle cx="16" cy="16" r="14" fill="#ef4444" stroke="#0f172a" stroke-width="2.5"/>
-            <path d="M2 16 A14 14 0 0 0 30 16 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="2.5"/>
-            <line x1="2" y1="16" x2="30" y2="16" stroke="#0f172a" stroke-width="3"/>
-            <circle cx="16" cy="16" r="4.5" fill="#f8fafc" stroke="#0f172a" stroke-width="2.5"/>
-          </svg>
-        </div>
-
+        <canvas id="pokeball-anim" hidden aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;z-index:30;pointer-events:none"></canvas>
         <!-- 내 포켓몬 발판 & 스프라이트 (좌하단) -->
         <div class="absolute left-[8%] sm:left-[14%] bottom-[7%] flex flex-col items-center z-10">
           <div id="p1-sprite-anchor" class="relative w-36 h-36 sm:w-48 sm:h-48 flex items-center justify-center -mb-8 z-10">
@@ -548,7 +577,7 @@
         </div>
 
         <!-- 내 포켓몬 HUD (우하단) -->
-        <div class="gba-hud-box absolute bottom-3 right-3 sm:right-5 z-20 rounded-2xl px-3.5 py-2.5 w-[235px] sm:w-[285px]">
+        <div class="player-hud gba-hud-box absolute bottom-3 right-3 sm:right-5 z-20 rounded-2xl px-3.5 py-2.5 w-[235px] sm:w-[285px]">
           <div class="flex items-center justify-between gap-1">
             <span id="b-my-name" class="font-game text-sm sm:text-base text-slate-900 truncate">파이리</span>
             <span id="b-my-lv" class="text-xs font-black text-slate-700 flex-shrink-0">Lv.5</span>
@@ -566,7 +595,8 @@
               <div id="b-my-hp-bar" class="hp-fill h-full bg-emerald-400 rounded-full" style="width: 100%"></div>
             </div>
           </div>
-          <div class="flex items-center justify-between text-[10px] font-extrabold text-slate-600 mt-0.5">
+<div class="stat-ranks" id="my-ranks"></div>
+                    <div class="flex items-center justify-between text-[10px] font-extrabold text-slate-600 mt-0.5">
             <span id="exp-count">EXP</span>
             <span id="b-my-hp-text">20 / 20</span>
           </div>
@@ -612,7 +642,6 @@
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
               <div class="flex items-center gap-1.5">
                 <button id="b-btn-mega" class="btn-3d py-1.5 px-3 rounded-xl bg-gradient-to-r from-fuchsia-600 to-purple-600 text-white text-xs font-extrabold">💎 메가진화</button>
-                <button id="b-btn-tera" class="btn-3d py-1.5 px-3 rounded-xl bg-sky-600 text-white text-xs font-extrabold">◇ 테라스탈</button>
                 <button id="b-btn-gmax" class="btn-3d py-1.5 px-3 rounded-xl bg-gradient-to-r from-rose-600 to-amber-600 text-white text-xs font-extrabold">🔥 거다이맥스</button>
               </div>
               <button id="b-back-moves" class="btn-3d py-1.5 px-3 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold">← 뒤로</button>
@@ -755,6 +784,7 @@
         </div>
         <button type="button" id="close-save" class="btn-3d px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold">✕ 닫기</button>
       </div>
+      <div id="transfer-bar" class="text-sm text-teal-200 mt-2"></div>
       <div id="save-slots-list" class="mt-4 space-y-3"></div>
     </div>
   </div>
@@ -840,6 +870,7 @@
         hit: () => { playTone(160, 0.14, 'sawtooth', 0.12, 0); playTone(95, 0.18, 'square', 0.11, 0.05); },
         superHit: () => { playTone(520, 0.08, 'square', 0.1, 0); playTone(780, 0.12, 'square', 0.11, 0.06); playTone(1040, 0.16, 'triangle', 0.12, 0.12); },
         heal: () => { [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.13, 'triangle', 0.09, i * 0.09)); },
+        ball: f=>playTone(f,.095,'triangle',.1),
         catchSuccess: () => { [587, 740, 880, 1174].forEach((f, i) => playTone(f, 0.16, 'square', 0.09, i * 0.11)); },
         levelUp: () => { [523, 659, 784, 659, 784, 1046].forEach((f, i) => playTone(f, 0.12, 'square', 0.09, i * 0.09)); }
       };
@@ -966,6 +997,10 @@
     };
 
     const TYPE_CHART = {
+      normal: {rock:.5,steel:.5,ghost:0},
+      bug: {grass:2,psychic:2,dark:2,fire:.5,fighting:.5,poison:.5,flying:.5,ghost:.5,steel:.5,fairy:.5},
+      rock: {fire:2,ice:2,flying:2,bug:2,fighting:.5,ground:.5,steel:.5},
+      poison: {grass:2,fairy:2,poison:.5,ground:.5,rock:.5,ghost:.5,steel:0},
       fire:     { grass: 2, ice: 2, bug: 2, steel: 2, fire: 0.5, water: 0.5, rock: 0.5, dragon: 0.5 },
       water:    { fire: 2, ground: 2, rock: 2, water: 0.5, grass: 0.5, dragon: 0.5 },
       grass:    { water: 2, ground: 2, rock: 2, fire: 0.5, grass: 0.5, poison: 0.5, flying: 0.5, bug: 0.5, dragon: 0.5, steel: 0.5 },
@@ -1257,8 +1292,8 @@
     const STORY_CHAPTERS = [
       { id: 1, title: '제1장: 모험의 첫걸음', desc: '오박사 연구소에서 파트너를 받고 라이벌과 첫 배틀을 하자!' },
       { id: 2, title: '제2장: 첫 포획과 동료', desc: '태초마을 북쪽 1번도로로 가서 야생 포켓몬을 잡자!' },
-      { id: 3, title: '제3장: 관동 체육관 제패', desc: '명찰의 비밀을 풀고 배지 8개를 모아 관동 챔피언이 되자!' },
-      { id: 4, title: '제4장: 성도·호연 지방 원정', desc: '성도와 호연에서 각 지방의 사건을 해결하고 챔피언에 도전하자!' },
+      { id: 3, title: '제3장: 이름이 사라진 날', desc: '명찰의 비밀을 풀고 배지 8개를 모아 관동 챔피언이 되자!' },
+      { id: 4, title: '제4장: 세 번 울리는 바다와 두 개의 하늘', desc: '성도에서 가짜 구조 신호의 출처를 밝히고 호연의 두 마을을 구하자!' },
       { id: 5, title: '제5장: 전설의 포켓몬 조우', desc: '각 지방의 전설의 포켓몬(뮤츠·루기아·레쿠쟈)에 도전하자!' }
     ];
 
@@ -1329,7 +1364,7 @@
       document.getElementById('world-dialog').classList.add('hidden');
       Overworld.reset();
       gameState = data;
-      Journey.resume(slotIdx);
+      Journey.resume(slotIdx);Owner.verify();
       [...gameState.party,...gameState.pcBox].forEach(Route.migrate);
       gameState.party.forEach(m => refreshPokemonStats(m, true));
       gameState.pcBox.forEach(m => refreshPokemonStats(m, true));
@@ -1486,7 +1521,7 @@
       const ch = STORY_CHAPTERS[Math.min(gameState.storyStep - 1, STORY_CHAPTERS.length - 1)];
       const won=gameState.titles?.[reg.id],count=gameState.badges[reg.id],elite=gameState.elite?.[reg.id]||0;
       document.getElementById('hud-quest-text').textContent = won ? (reg.id==='hoenn'?'세 지방 챔피언 등극!':'우승 완료 · 지방 이동에서 다음 지방으로 출발하세요.') : count===8 ? (elite===4?'체육관에서 챔피언에게 도전하세요.':'체육관에서 사천왕 '+(elite+1)+'에게 도전하세요.') : reg.name+' · '+(count+1)+'번째 배지에 도전하세요.';
-      Prologue.hud();Quest.hud();Chapters.hud();
+      Prologue.hud();Quest.hud();Chapters.hud();Safari.hud();
     }
 
     function renderWorldLoop() {
@@ -1530,6 +1565,7 @@
     let dialogState = { open: false, onClose: null };
 
     function openFieldDialog(speaker, text, choices = null, onClose = null) {
+      document.getElementById('legend-portrait').replaceChildren();
       dialogState.open = true;
       dialogState.onClose = onClose;
       document.getElementById('dialog-speaker').textContent = speaker;
@@ -1580,7 +1616,7 @@
     function interactWorld(){Overworld.talk()}
     function handleNpcInteraction(npc) {
       if(npc.role==='heal')Care.visit(gameState.playerPos?.map);
-      if(Chapters.handle(npc)||Prologue.facility(npc)||Quest.encounter(npc)||Journey.interact(npc)) return;
+      if(Chapters.handle(npc)||(npc.role==="trail"&&Trails.resident(gameState.playerPos.map))||Balance.challenge(npc)||Prologue.facility(npc)||Quest.encounter(npc)||Journey.interact(npc)) return;
       const reg = REGIONS_DATA[gameState.currentRegion];
       if (npc.role === 'heal') {
         healAllParty();
@@ -1593,8 +1629,9 @@
       } else if (npc.role === 'prof') {
         openFieldDialog('오박사', `현재 ${gameState.trainerName}의 도감 등록 수는 ${gameState.caughtIds.length}종이구나! 각 포켓몬의 6대 능력치와 성격(▲/▼)을 잘 살펴보며 육성하렴!`);
       } else if (npc.role === 'trainer') {
-        openFieldDialog(Journey.npc(npc), `승부다, ${gameState.trainerName}! 네 파트너가 얼마나 강해졌는지 시험해 주지!`, [
-          { label: '⚔️ 트레이너 배틀 시작!', action: () => startTrainerBattle(Journey.npc(npc), Chapters.training(gameState.currentRegion), 600, false) },
+        const squad=Chapters.training(gameState.currentRegion);
+        openFieldDialog(Journey.npc(npc), '함께 훈련할래?　'+Balance.preview(squad), [
+          { label: '⚔️ 트레이너 배틀 시작!', action: () => startTrainerBattle(Journey.npc(npc), squad, squad.at(-1).lv*24, false) },
           { label: '준비하고 올게', action: () => {} }
         ]);
       } else if (npc.role === 'gym') {
@@ -1603,7 +1640,7 @@
           { label: '아직 준비 중입니다', action: () => {} }
         ]);
       } else if (npc.role === 'legend') {
-        openFieldDialog('전설의 수호자', `이 제단 너머에는 ${reg.name}의 전설 [${reg.legendary.name}]이 잠들어 있다. Lv.${reg.legendary.lv} · 한 번만 포획할 수 있고, 놓치면 다시 도전할 수 있다. 도전하겠는가?`, [
+        openFieldDialog('전설의 수호자', `${Quest.returnLine(reg.id)} Lv.${reg.legendary.lv} · 한 번만 포획할 수 있고, 놓치면 다시 도전할 수 있다. 도전하겠는가?`, [
           { label: `🔥 ${reg.legendary.name} 배틀 시작!`, action: () => startLegendaryBattle() },
           { label: '돌아간다', action: () => {} }
         ]);
@@ -1616,13 +1653,14 @@
     let battle = null;
 
     const Care=(()=>{
-      const centers={kanto:158,johto:280,hoenn:902};
+      const centers={kanto:158,johto:280,hoenn:902},pathCenters={kanto:950,johto:953,hoenn:956};
       function visit(map){
         const s=gameState,r=s.currentRegion;
-        if(centers[r]===map)(s.centersVisited??={})[r]=map;
+        if(centers[r]===map||pathCenters[r]===map)(s.centersVisited??={})[r]=map;
       }
       function destination(){
         const s=gameState,r=s.currentRegion;
+        if(pathCenters[r]&&s.centersVisited?.[r]===pathCenters[r])return {map:pathCenters[r],x:7,y:4,dir:'up',name:Trails.labels[pathCenters[r]]};
         if(s.centersVisited?.[r]===centers[r])return {map:centers[r],x:7,y:4,dir:'up',name:({kanto:'상록시티',johto:'무궁시티',hoenn:'미로마을'})[r]+' 포켓몬센터'};
         return {kanto:{map:154,x:6,y:8,dir:'up',name:'태초마을 집'},johto:{map:79,x:9,y:26,dir:'down',name:'연두마을'},hoenn:{map:900,x:19,y:15,dir:'down',name:'미로마을'}}[r];
       }
@@ -1639,9 +1677,10 @@
     })();
 
     function triggerWildEncounter() {
+      if(gameState.safari)return Safari.meet();
       const reg = REGIONS_DATA[gameState.currentRegion];
-      const [id,lv]=Route.wild(gameState.playerPos,gameState.badges[reg.id]);
-      const wildMon=createPokemonInstance(id,lv);
+      const [id,baseLv]=Route.wild(gameState.playerPos,gameState.badges[reg.id]);
+      const lv=Owner.get('level',baseLv),wildMon=createPokemonInstance(id,lv);
       if (gameState.storyStep === 1) gameState.storyStep = 2;
       startBattle({
         mode: 'wild',
@@ -1668,7 +1707,7 @@
     }
 
     function startTrainerBattle(trainerTitle, roster, rewardMoney, isGym = false) {
-      const oppParty = roster.map(r => createPokemonInstance(r.id, r.lv));
+      const oppParty = roster.map(r => Coach.train(createPokemonInstance(r.id,r.lv,r.rivalIndex===undefined?{shiny:false}:Balance.traits(gameState.currentRegion,r.rivalIndex))));
       startBattle({
         mode: 'trainer',
         title: trainerTitle,
@@ -1679,7 +1718,81 @@
       });
     }
 
+    function resetThrow(){
+      document.getElementById('pokeball-anim').hidden=true;
+      const s=document.getElementById('p2-sprite-box').style;
+      for(const k of ['scale','opacity','filter','animationPlayState'])s[k]='';
+    }
+    async function throwBall(key,won,shakes){
+      const layer=document.getElementById('pokeball-anim'),sprite=document.getElementById('p2-sprite-box');
+      if(!layer.animate||!layer.parentElement.clientWidth)return;
+      const c=layer.getContext('2d'),pi=Math.PI,clamp=x=>Math.min(1,Math.max(0,x));
+      const color={safari:'#419958',pokeball:'#f43b43',greatball:'#2686ee',ultraball:'#273044',masterball:'#8b45ce'}[key];
+      const slow=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const end=1360+shakes*530,finish=end+(won?480:415);
+      layer.hidden=false;sprite.style.animationPlayState='paused';
+      let tick=-1;
+      function dot(x,y,r,fill,stroke){
+        c.beginPath();c.arc(x,y,r,0,2*pi);c.fillStyle=fill;c.fill();
+        if(stroke){c.strokeStyle=stroke;c.stroke()}
+      }
+      function star(x,y,r){
+        c.save();c.translate(x,y);c.beginPath();
+        for(let i=0;i<8;i++){const a=pi*i/4,d=i%2?r*.28:r;c.lineTo(d*Math.cos(a),d*Math.sin(a))}
+        c.closePath();c.fillStyle='#ffe86a';c.strokeStyle='#bc7122';c.lineWidth=1;c.stroke();c.fill();c.restore();
+      }
+      function paint(t){
+        const w=layer.clientWidth,h=layer.clientHeight,d=Math.min(2,devicePixelRatio||1);
+        if(layer.width!==Math.round(w*d)||layer.height!==Math.round(h*d)){layer.width=Math.round(w*d);layer.height=Math.round(h*d)}
+        c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);
+        const rect=layer.getBoundingClientRect();
+        function center(sel){const b=document.querySelector(sel).getBoundingClientRect();return [(b.left+b.width/2-rect.left)*w/rect.width,(b.top+b.height/2-rect.top)*h/rect.height]}
+        const [gx,gy]=center('.arena-pad-p2'),[sx,sy]=center('#p1-sprite-anchor'),[,ty]=center('#p2-sprite-anchor');
+        const fly=clamp(t/450),shrink=clamp((t-460)/345),drop=clamp((t-845)/420),u=clamp((t-end)/400);
+        const shake=clamp((t-1360)/(530*Math.max(1,shakes)))*shakes;
+        const wobble=Math.sin(shake*2*pi)*Math.sin(pi*(shake%1))**2;
+        const x=sx+(gx-sx)*fly+wobble*9;
+        const y=sy+(ty-sy)*fly-94*4*fly*(1-fly)+(gy-18-ty)*(drop<.62?(drop/.62)**2:1-.22*Math.sin(pi*(drop-.62)/.38));
+        const open=Math.sin(pi*shrink)+(won?0:Math.sin(pi*u)),scale=1-shrink+(won?0:1-(1-u)**3);
+        sprite.style.scale=String(scale);sprite.style.opacity=String(clamp(scale*4));sprite.style.filter='brightness('+(1+open*6)+')';
+        const beat=t<450?-1:t<1105?0:t<1360?1:2+Math.floor(shake);
+        if(beat!==tick){tick=beat;SoundFX.ball(beat===0?880:beat===1?165:won&&t>=end?1140:420)}
+        if(open>.001){
+          c.save();c.globalAlpha=open*.75;dot(gx,ty,54*open,'#fff4dc');
+          for(let i=0;i<12;i++){const a=i*pi/6+t*.002,l=65*(won||t<end?1-shrink:u);dot(gx+l*Math.cos(a),ty+l*Math.sin(a),3,'#ffe07e')}
+          c.restore();
+        }
+        c.save();c.globalAlpha=fly*(won?1:1-u);c.fillStyle='#17223955';c.beginPath();c.ellipse(x,gy,10+9*drop,4,0,0,2*pi);c.fill();
+        c.translate(x,y);c.rotate(fly*4*pi+wobble*.52);c.lineWidth=2.5;
+        const ink='#151b2d';
+        for(const sign of [-1,1]){
+          c.save();c.translate(0,sign*10*open);c.beginPath();c.arc(0,0,17,0,pi,sign<0);c.closePath();
+          c.fillStyle=sign<0?color:'#f6fbff';c.fill();c.strokeStyle=ink;c.stroke();
+          if(sign<0){
+            if(key==='greatball'||key==='ultraball'){c.fillStyle=key==='greatball'?'#ff4b46':'#ffd443';for(const k of [-1,1])c.fillRect(k*9-2.5,-12,5,10)}
+            if(key==='masterball'){c.font='bold 11px sans-serif';c.fillStyle='white';c.textAlign='center';c.fillText('M',0,-5)}
+            dot(-6,-10,2,'#ffffffaa');
+          }c.restore();
+        }
+        dot(0,10*open,6,won&&t>=end?'#6affbe':Math.abs(wobble)>.25?'#ff865d':'#fff',ink);
+        c.restore();
+        if(won&&t>=end)for(let k=-1;k<=1;k++)star(gx+k*(21+28*u),gy-40-(k?25:49)*u,11*Math.sin(pi*u));
+      }
+      try{
+        const start=performance.now();
+        await new Promise((resolve,reject)=>{
+          function frame(now){
+            try{const t=Math.min(finish,Math.max(0,now-start)*(slow?3:1));paint(t);if(t<finish)requestAnimationFrame(frame);else resolve()}
+            catch(e){reject(e)}
+          }
+          requestAnimationFrame(frame);
+        });
+        if(!won)resetThrow();
+      }catch(e){resetThrow();console.warn('Capture animation',e)}
+    }
+
     function startBattle(cfg) {
+      resetThrow();
       const leadIdx = gameState.party.findIndex(m=>m.hp>0);
       if(leadIdx<0)return;
       battle = {
@@ -1688,7 +1801,7 @@
         oppName: cfg.oppName,
         oppParty: cfg.oppParty,
         oppIdx: 0,
-        myIdx: leadIdx, participants:new Set([leadIdx]),teraUsed:false,
+        myIdx: leadIdx, participants:new Set([leadIdx]),
         turn: 1,
         busy: false,
         rewardMoney: cfg.rewardMoney || 300,
@@ -1698,7 +1811,7 @@
       };
 
       const stage = document.getElementById('battle-stage');
-      const key=cfg.isGym?'bggym':worldAnim.timeIdx===2?'bgfield_night':worldAnim.timeIdx===1?'bgfield_eve':gameState.playerPos.map===104?'bgforest':'bgfield';
+      const key=cfg.mode==='safari'?'bgforest':cfg.isGym?'bggym':worldAnim.timeIdx===2?'bgfield_night':worldAnim.timeIdx===1?'bgfield_eve':gameState.playerPos.map===104?'bgforest':'bgfield';
       stage.style.backgroundImage='url("'+artURL(key)+'")';
       if (worldAnim.timeIdx === 2) stage.classList.add('night-mode');
       else stage.classList.remove('night-mode');
@@ -1756,6 +1869,8 @@
       document.getElementById('b-opp-types').innerHTML = oppSp.types.map(t =>
         `<span class="px-1.5 py-0.2 rounded text-[10px] font-black ${TYPE_META[t].bg}">${TYPE_META[t].label}</span>`
       ).join('');
+      document.getElementById('opp-ranks').textContent=MoveRules.ranks(oppMon);
+      document.getElementById('my-ranks').textContent=MoveRules.ranks(myMon);
       const oppPct = Math.max(0, Math.min(100, (oppMon.hp / oppMon.maxHp) * 100));
       const oppBar = document.getElementById('b-opp-hp-bar');
       oppBar.style.width = `${oppPct}%`;
@@ -1768,8 +1883,8 @@
       // 내 포켓몬 HUD
       document.getElementById('b-my-name').textContent =
         (myMon.gimmick === 'mega' && mySp.mega ? mySp.mega : (myMon.gimmick === 'gmax' && mySp.gmax ? mySp.gmax : Prologue.name(myMon))) +
-        (myMon.gimmick==='tera'?' ◇ 테라':'')+(myMon.shiny ? ' ✨' : '');
-      document.getElementById('b-my-lv').textContent = `Lv.${myMon.level}`;
+        (myMon.shiny ? ' ✨' : '');
+      document.getElementById('b-my-lv').textContent = `Lv.${myMon.level} ${Quest.label(myMon)}`;
       document.getElementById('b-my-types').innerHTML = Route.types(myMon).map(t =>
         `<span class="px-1.5 py-0.2 rounded text-[10px] font-black ${TYPE_META[t].bg}">${TYPE_META[t].label}</span>`
       ).join('');
@@ -1788,16 +1903,14 @@
       // 스프라이트 갱신
       const p1Box = document.getElementById('p1-sprite-box');
       const p2Box = document.getElementById('p2-sprite-box');
-      p1Box.innerHTML = renderPokemonImg(myMon.speciesId, myMon.shiny, `w-full h-full object-contain ${myMon.gimmick === 'mega' ? 'mega-aura' : myMon.gimmick === 'gmax' ? 'gmax-aura' : myMon.gimmick==='tera'?'tera-aura':''}`,true);
+      p1Box.innerHTML = renderPokemonImg(myMon.speciesId, myMon.shiny, `w-full h-full object-contain ${myMon.gimmick === 'mega' ? 'mega-aura' : myMon.gimmick === 'gmax' ? 'gmax-aura' : ''}`,true);
       p2Box.innerHTML = renderPokemonImg(oppMon.speciesId, oppMon.shiny, `w-full h-full object-contain ${oppMon.gimmick === 'mega' ? 'mega-aura' : oppMon.gimmick === 'gmax' ? 'gmax-aura' : ''}`);
 
       // 메가진화 & 거다이맥스 버튼 상태
       const megaBtn = document.getElementById('b-btn-mega');
       const gmaxBtn = document.getElementById('b-btn-gmax');
-      const teraBtn=document.getElementById('b-btn-tera');
-      teraBtn.textContent='◇ 테라스탈 · '+TYPE_META[mySp.types[0]].label;
-      teraBtn.disabled=!!battle.lesson||battle.teraUsed||!!myMon.gimmick;
       megaBtn.disabled = battle.megaUsed || !mySp.mega || myMon.gimmick !== null;
+      Safari.display();
       gmaxBtn.disabled = battle.gmaxUsed || !mySp.gmax || myMon.gimmick !== null;
     }
 
@@ -1810,7 +1923,7 @@
       grid.innerHTML = Lessons.usable(myMon).map((mvSlot, idx) => {
         const mv = MOVES_DB[mvSlot.key];
         const eff = mvSlot.key==='struggle'?1:getTypeEffectiveness(mv.type, oppTypes);
-        const statusTip=battle.mode==='wild'&&!battle.lesson?(mvSlot.key==='iceBeam'?'얼음 10%':['thunderShock','thunderbolt','voltTackle'].includes(mvSlot.key)?'마비 20%':''):'';
+        const statusTip=MoveRules.tip(mv);
         const effLabel = mv.cat==="status"?"":eff > 1 ? '효과 굉장!' : eff === 0 ? '효과 없음' : eff < 1 ? '효과 별로' : '';
         const catBadge = mv.cat==='status'?'변화':mv.cat==='physical'?'물리':'특수';
         return `
@@ -1855,14 +1968,9 @@
       if (!battle || battle.busy) return;
       const myMon = gameState.party[battle.myIdx];
       const mySp = POKEMON_DB[myMon.speciesId];
-      if(myMon.gimmick||battle.lesson||document.getElementById('b-btn-'+type).disabled)return;
+      if(!['mega','gmax'].includes(type)||myMon.gimmick||battle.lesson||document.getElementById('b-btn-'+type).disabled)return;
       battle.busy=true;showBattleMenu('wait');
-      if(type==='tera'){
-        battle.teraUsed=true;myMon.gimmick='tera';updateBattleHud();
-        const t=TYPE_META[mySp.types[0]].label;
-        await triggerCutin('TERASTAL',t+' 테라스탈!', 'from-sky-500 via-indigo-600 to-fuchsia-600');
-        setBattleMessage(mySp.name+' · 방어 타입은 '+t+' 단일, '+t+' 기술의 타입 보너스는 2배!');
-      } else if (type === 'mega' && mySp.mega && !battle.megaUsed) {
+      if (type === 'mega' && mySp.mega && !battle.megaUsed) {
         battle.megaUsed = true;
         myMon.gimmick = 'mega';
         refreshPokemonStats(myMon, true);
@@ -1891,8 +1999,8 @@
 
       const stab=Route.stab(attacker,mv.type);
       const eff = moveKey==='struggle'?1:getTypeEffectiveness(mv.type,Route.types(defender));
-      const crit = Math.random() < (MoveRules.info(attacker).focus?.25:.08) ? 1.5 : 1.0;
-      const rand = 0.88 + Math.random() * 0.14;
+      const crit = !battle?.lesson&&Math.random() < (MoveRules.info(attacker).focus?.25:.0625) ? 2 : 1;
+      const rand = (85+Math.floor(Math.random()*16))/100;
 
       if (eff === 0) return { dmg: 0, eff: 0, crit: false };
 
@@ -1900,7 +2008,7 @@
       if(fixed!==undefined)return {dmg:fixed,eff:1,crit:false};
       const phys=mv.cat==='physical',wall=MoveRules.info(defender)[phys?'wall':'screen'];
       const boost=MoveRules.stat(attacker,phys?2:4)/MoveRules.stat(defender,phys?3:5)*(wall?.5:1)*(phys&&attacker.condition==='burn'?.5:1);
-      const baseDmg = (((2 * attacker.level) / 5 + 2) * (mv.power||50) * (atkStat*boost / Math.max(1, defStat))) / 18 + 3;
+      const baseDmg = Math.floor((Math.floor(2*attacker.level/5)+2)*(mv.power||50)*atkStat*boost/Math.max(1,defStat)/50)+2;
       const finalDmg = Math.max(1, Math.floor(baseDmg * stab * eff * crit * rand));
       return { dmg: finalDmg, eff, crit: crit > 1 };
     }
@@ -1940,6 +2048,7 @@
       const res = calculateMoveDamage(attacker, defender, moveSlot.key);
       if(battle.lesson==='capture'||(battle.lesson==='rival'&&battle.turn===1))
         res.dmg=Math.min(res.dmg,Math.max(0,defender.hp-1));
+      if(mv.code===206)res.dmg=Math.min(res.dmg,Math.max(0,defender.hp-1));
       y.lost=Math.min(defender.hp,res.dmg);
       if (res.eff === 0) {
         spawnFloat(defSide, '효과 없음', '#94a3b8');
@@ -1953,13 +2062,14 @@
 
       defBox.classList.add('anim-hit');
       defender.hp = Math.max(0, defender.hp - res.dmg);
-      if(side==='p1')Quest.secondary(defender,moveSlot.key);
+      const effectText=battle.lesson?'':MoveRules.onHit(attacker,defender,mv,y.lost);
       updateBattleHud();
 
-      spawnFloat(defSide, `-${res.dmg}${res.crit ? ' 급소!' : ''}`, res.eff > 1 ? '#facc15' : '#ffffff');
+      spawnFloat(defSide, `-${y.lost}${res.crit ? ' 급소!' : ''}`, res.eff > 1 ? '#facc15' : '#ffffff');
       await waitMs(480);
       defBox.classList.remove('anim-hit');
 
+      if(effectText){setBattleMessage(effectText);await waitMs(850)}
       if (res.eff > 1) {
         setBattleMessage('효과가 굉장했다!!');
         await waitMs(500);
@@ -1977,15 +2087,11 @@
       const myMon = gameState.party[battle.myIdx];
       const oppMon = battle.oppParty[battle.oppIdx];
       const myMove = Lessons.usable(myMon)[myMoveIdx];
-      const gentle=battle.mode==='wild'&&oppMon.level<=5;
-      const oppAvailMoves = oppMon.moves.filter(m => m.pp > 0&&(!gentle||MOVES_DB[m.key].power<=50));
-      const oppMove = oppAvailMoves.length > 0
-        ? oppAvailMoves[Math.floor(Math.random() * oppAvailMoves.length)]
-        : Route.reply(oppMon);
-
+      const oppMove=Coach.pick(oppMon,myMon);
       // 스피드(spe) 능력치 비교 선공 판정
       const delta=(MOVES_DB[myMove.key].priority||0)-(MOVES_DB[oppMove.key].priority||0);
-      const myFirst = delta?delta>0:MoveRules.speed(myMon)>=MoveRules.speed(oppMon);
+      const speedDiff=MoveRules.speed(myMon)-MoveRules.speed(oppMon);
+      const myFirst=delta?delta>0:speedDiff?speedDiff>0:Math.random()<.5;
 
       if (myFirst) {
         await performSingleAttack('p1', myMon, oppMon, myMove);
@@ -2034,9 +2140,16 @@
           const to=Lessons.levelTarget(m);if(to&&m.hp>0)await Lessons.evolve(m,to);
         }
         // 배틀 최종 승리
+        battle.rewardMoney*=Owner.get('gold',1);
         gameState.money += battle.rewardMoney;
         let extraMsg = '';
+        if(battle.rival){
+          const {r,step}=battle.rival;Balance.won(r,step);
+          battle.outcome=step===9?'우리의 승부는 여기까지야. 이제 챔피언에게 도전해!':step===8?'이제 사천왕을 만나러 가자!':'다음 배지까지 누가 먼저 갈지 기대된다!';
+        }
         if(battle.errand)battle.outcome=Chapters.complete(battle.errand);
+        if(battle.rival)battle.outcome=Balance.goodbye(battle.rival.step)+(battle.errand?'　'+battle.outcome:'');
+        if(battle.rival?.step===0)battle.outcome+='　ESC 메뉴에서 탐험 지도를 열어 봐. '+Trails.hint(gameState.currentRegion,0)+' 수풀에서 훈련하자!';
         if (battle.incident) {
           battle.outcome=Quest.resolve(battle.incident);
           extraMsg=' 사건 해결!';
@@ -2090,15 +2203,18 @@
       if(!battle)return;
       battle.busy=true;
       Scenes.run('return',()=>{
+      resetThrow();
       const previous=battle;gameState.party.forEach(m=>{MoveRules.clear(m);Route.reset(m)});
       battle = null;
       const recovery=previous.blackout&&Care.returnTo(previous.blackout);
       switchScreen('world');
-      if(recovery)openFieldDialog('다시 출발',recovery);
+      if(previous.mode==='safari')Safari.finish();
+      else if(recovery)openFieldDialog('다시 출발',recovery);
       else if(previous?.lesson)Prologue.finished(previous);
-      else if(previous?.outcome)openFieldDialog(previous.errand?'여행 기록':'사건 해결',previous.outcome);
+      else if(previous?.incident&&previous.outcome)Quest.ending(previous.incident,previous.outcome);
+      else if(previous?.outcome)openFieldDialog(previous.rival?gameState.rivalName:previous.errand?'여행 기록':'사건 해결',previous.outcome);
       else if(previous?.incident)openFieldDialog('사건 수첩','다시 준비해서 같은 상대에게 도전할 수 있어.');
-      else if(previous?.isGym&&Quest.due(gameState.currentRegion))openFieldDialog('긴급 연락','새 사건이 접수됐어. 체육관 담당자에게 다시 말을 걸어 줘.');
+      else if(previous?.isGym&&Quest.due(gameState.currentRegion))openFieldDialog('긴급 연락',document.getElementById('hud-quest-text').textContent);
       else if(previous?.leagueRound&&Quest.available(gameState.currentRegion))openFieldDialog('전설의 수호자','제단에서 울음이 들려온다. 스토리 수첩에서 수호자의 위치를 확인해 봐.');
       },battle.blackout?.map??gameState.playerPos.map);
     }
@@ -2165,13 +2281,11 @@
       } else {
         // 몬스터볼 포획 시도
         const catchChance=Quest.chance(oppMon,key,battle.lesson==='capture');
-        const ballEl = document.getElementById('pokeball-anim');
-        ballEl.classList.remove('hidden');
+        const roll=Math.random(),won=roll<catchChance;
+        const shakes=won?3:roll<catchChance**(2/3)?2:roll<catchChance**(1/3)?1:0;
         setBattleMessage(`${gameState.trainerName}은(는) ${({pokeball:'몬스터볼',greatball:'슈퍼볼',ultraball:'하이퍼볼',masterball:'마스터볼'})[key]}을 던졌다!`);
-        await waitMs(850);
-        ballEl.classList.add('hidden');
-
-        if (Math.random() < catchChance) {
+        await throwBall(key,won,shakes);
+        if (won) {
           SoundFX.catchSuccess();
           MoveRules.clear(oppMon);
           oppMon.hp = oppMon.maxHp;
@@ -2194,13 +2308,13 @@
           endBattleToWorld();
           return;
         } else {
-          setBattleMessage('아앗! 조금만 더 하면 잡을 수 있었는데 볼에서 나와버렸다!');
+          setBattleMessage(['앗! 바로 튀어나왔다!', '아쉽다! 볼에서 빠져나왔다!', '조금만 더 하면 잡을 수 있었는데!'][shakes]);
           await waitMs(750);
         }
       }
 
       // 상대 반격 턴
-      const oppMove = Route.reply(oppMon);
+      const oppMove = Coach.pick(oppMon,myMon);
       await performSingleAttack('p2', oppMon, myMon, oppMove);
       await checkBattlePostTurn();
     }
@@ -2227,12 +2341,13 @@
           const nextIdx = Number(btn.dataset.pidx);
           battle.busy = true;
           showBattleMenu('wait');
+          MoveRules.withdraw(gameState.party[battle.myIdx]);
           battle.myIdx = nextIdx; battle.participants.add(nextIdx);
           updateBattleHud();
           setBattleMessage(`가랏! ${POKEMON_DB[gameState.party[nextIdx].speciesId].name}!`);
           await waitMs(700);
           const oppMon = battle.oppParty[battle.oppIdx];
-          await performSingleAttack('p2', oppMon, gameState.party[battle.myIdx], Route.reply(oppMon));
+          await performSingleAttack('p2', oppMon, gameState.party[battle.myIdx], Coach.pick(oppMon,gameState.party[battle.myIdx]));
           await checkBattlePostTurn();
         };
       });
@@ -2517,6 +2632,7 @@
       document.getElementById('bag-money-text').textContent = `${gameState.money.toLocaleString()}원`;
       const ownedEl = document.getElementById('bag-owned-list');
       const ownedItems = [
+        ...['candy','thunder','water','dusk','dawn'].filter(k=>gameState.bag[k]>0).map(key=>({key,name:Owner.items[key]+(key==='candy'?' · 레벨 +1':' · 포켓몬 상세에서 사용'),usable:key==='candy'})),
         { key: 'pokeball', name: '몬스터볼', usable: false },
         { key: 'greatball', name: '슈퍼볼', usable: false },
         { key: 'ultraball', name: '하이퍼볼', usable: false },
@@ -2542,6 +2658,19 @@
         btn.onclick = () => {
           const k = btn.dataset.use;
           if ((gameState.bag[k] || 0) <= 0) return;
+          if(k==='candy'){
+            const panel=document.getElementById('adventure-panel');
+            Journey.view('<h2>이상한사탕</h2><p>레벨을 1 올릴 포켓몬을 선택해 줘.</p>'+gameState.party.map((m,i)=>'<button data-candy="'+i+'" '+(m.level>=100?'disabled':'')+'>'+Prologue.name(m)+' · Lv.'+m.level+'</button>').join('')+'<button id="candy-exit">취소</button>');
+            document.getElementById('candy-exit').onclick=()=>panel.close();
+            panel.querySelectorAll('[data-candy]').forEach(b=>b.onclick=async()=>{
+              const m=gameState.party[+b.dataset.candy];
+              if(!panel.open||!m||m.level>=100||!gameState.bag.candy||battle)return;
+              panel.close();gameState.bag.candy--;m.level++;m.exp=0;m.nextExp=Route.need(m.speciesId,m.level);
+              Lessons.raise(m);refreshPokemonStats(m,true);SoundFX.levelUp();await Lessons.learn(m);
+              const to=Lessons.levelTarget(m);if(to)await Lessons.evolve(m,to);
+              Journey.save();updateWorldHud();openBagModal(shop);
+            });return;
+          }
           const it=ownedItems.find(x=>x.key===k);
           const panel=document.getElementById('adventure-panel');
           Journey.view('<small>'+it.name+'</small><h2>누구에게 사용할까?</h2>'+gameState.party.map((m,i)=>
@@ -2616,6 +2745,10 @@
               <p class="text-slate-400 mt-0.5">PLAY ${formatPlayTime(gameState.playSeconds)}</p>
             </div>
           </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="edit-names" class="btn-3d px-3 py-2 rounded-xl bg-cyan-600 text-white text-sm font-bold">트레이너 · 라이벌 이름 변경</button>
+            <span role="status" id="rename-status" class="text-xs text-emerald-300"></span>
+          </div>
           <div class="grid grid-cols-3 gap-2 text-center">
             <div class="bg-slate-950/70 rounded-xl p-2">
               <p class="text-[10px] text-slate-400">소지금</p>
@@ -2638,6 +2771,7 @@
           </div>
         </div>
       `;
+      document.getElementById('edit-names').onclick=Journey.rename;
       document.getElementById('modal-tcard').classList.remove('hidden');
     }
 
@@ -2645,7 +2779,7 @@
       const s=gameState,stage=s.tutorial?.stage;
       const finished=[false,stage?['route','capture','nickname','done'].includes(stage):s.storyStep>=2,
         stage?stage==='done':s.storyStep>=3,!!s.titles?.kanto,!!s.titles?.hoenn,[150,249,384].every(id=>s.caughtIds.includes(id))];
-      document.getElementById('story-list').innerHTML = Chapters.journal()+Quest.journal()+STORY_CHAPTERS.map(ch => {
+      document.getElementById('story-list').innerHTML = Chapters.journal()+Balance.hint()+Quest.journal()+STORY_CHAPTERS.map(ch => {
         const done = finished[ch.id];
         const current = !done&&finished.slice(1,ch.id).every(Boolean);
         return `
@@ -2664,6 +2798,7 @@
     }
 
     function openRegionsModal() {
+      if(gameState.safari)return Safari.desk();
       document.getElementById('regions-grid').innerHTML = Object.values(REGIONS_DATA).map(reg => {
         const isCurrent = gameState.currentRegion === reg.id; const locked=!Journey.allowed(reg.id);
         return `
@@ -2729,6 +2864,7 @@
             </div>
             <div class="flex items-center gap-1.5">
               ${!fromTitle ? `<button type="button" data-saveslot="${idx}" class="btn-slot-save btn-3d px-2.5 py-1.5 rounded-xl bg-emerald-600 text-xs font-black text-white">💾 덮어쓰기</button>` : ''}
+              <button type="button" data-transfer="${idx}" class="btn-3d px-2.5 py-1.5 rounded-xl bg-indigo-600 text-xs font-black text-white">내보내기</button>
               <button type="button" data-loadslot="${idx}" class="btn-slot-load btn-3d px-2.5 py-1.5 rounded-xl bg-sky-600 text-xs font-black text-white">📂 불러오기</button>
               <button type="button" data-delslot="${idx}" class="btn-slot-del btn-3d px-2.5 py-1.5 rounded-xl bg-rose-600 text-xs font-black text-white">🗑️ 삭제</button>
             </div>
@@ -2736,6 +2872,7 @@
         `;
       }).join('');
 
+      Transfer.menu(fromTitle);
       listEl.querySelectorAll('.btn-slot-save').forEach(btn => {
         btn.onclick = () => {
           const idx = Number(btn.dataset.saveslot);
@@ -2866,13 +3003,9 @@
       });
       document.getElementById('btn-interact-pad').onclick = interactWorld;
 
-      document.getElementById('btn-open-pokedex').onclick = () => { SoundFX.click(); openPokedexModal(); };
       document.getElementById('close-pokedex').onclick = () => document.getElementById('modal-pokedex').classList.add('hidden');
-      document.getElementById('btn-open-party-2').onclick = () => { SoundFX.click(); openPartyModal(); };
       document.getElementById('close-party').onclick = () => document.getElementById('modal-party').classList.add('hidden');
-      document.getElementById('btn-open-bag-2').onclick = () => { SoundFX.click(); openBagModal(); };
       document.getElementById('close-bag').onclick = () => document.getElementById('modal-bag').classList.add('hidden');
-      document.getElementById('btn-open-save-2').onclick = () => { SoundFX.click(); openSaveModal(false); };
       document.getElementById('close-save').onclick = () => document.getElementById('modal-save').classList.add('hidden');
       document.getElementById('btn-open-tcard').onclick = () => { SoundFX.click(); openTrainerCardModal(); };
       document.getElementById('close-tcard').onclick = () => document.getElementById('modal-tcard').classList.add('hidden');
@@ -2880,7 +3013,6 @@
       document.getElementById('close-story').onclick = () => document.getElementById('modal-story').classList.add('hidden');
       document.getElementById('btn-open-regions').onclick = () => { SoundFX.click(); openRegionsModal(); };
       document.getElementById('close-regions').onclick = () => document.getElementById('modal-regions').classList.add('hidden');
-      document.getElementById('btn-quick-friend-battle').onclick = () => { SoundFX.click(); renderFriendsModal(); document.getElementById('modal-friends').classList.remove('hidden'); };
       document.getElementById('close-friends').onclick = () => document.getElementById('modal-friends').classList.add('hidden');
 
       document.getElementById('btn-copy-mycode').onclick = () => {
@@ -2918,7 +3050,7 @@
       // 우측 시스템 일시정지 메뉴 (ESC / X)
       const toggleSysMenu = () => {
         const menu = document.getElementById('world-sysmenu');
-        menu.classList.toggle('hidden');
+        Owner.sync();menu.classList.toggle('hidden');
         SoundFX.click();
       };
       document.getElementById('btn-open-sysmenu-2').onclick = toggleSysMenu;
@@ -2928,12 +3060,15 @@
         btn.onclick = () => {
           document.getElementById('world-sysmenu').classList.add('hidden');
           const act = btn.dataset.sys;
-          if (act === 'pokedex') openPokedexModal();
+          if(act==='owner')Owner.open();else if(act==='atlas')Trails.book();
+          else if(act==='safari')Safari.desk();
+          else if (act === 'pokedex') openPokedexModal();
           else if (act === 'party') openPartyModal();
           else if (act === 'bag') openBagModal();
           else if (act === 'tcard') openTrainerCardModal();
           else if (act === 'story') openStoryModal();
           else if (act === 'regions') openRegionsModal();
+          else if (act === 'friends') {renderFriendsModal();document.getElementById('modal-friends').classList.remove('hidden');}
           else if (act === 'save') openSaveModal(false);
           else if (act === 'title') Scenes.run('menu',()=>switchScreen('title'));
         };
@@ -2942,24 +3077,28 @@
       // 배틀 커맨드 버튼 바인딩
       document.getElementById('b-cmd-fight').onclick = () => {
         if (!battle || battle.busy) return;
+        if(battle.mode==='safari')return Safari.act(0);
         SoundFX.click();
         renderBattleMovesMenu();
         showBattleMenu('moves');
       };
       document.getElementById('b-cmd-bag').onclick = () => {
         if (!battle || battle.busy) return;
+        if(battle.mode==='safari')return Safari.act(1);
         SoundFX.click();
         renderBattleBagMenu();
         showBattleMenu('bag');
       };
       document.getElementById('b-cmd-party').onclick = () => {
         if (!battle || battle.busy) return;
+        if(battle.mode==='safari')return Safari.act(2);
         SoundFX.click();
         renderBattlePartyMenu();
         showBattleMenu('party');
       };
       document.getElementById('b-cmd-run').onclick = () => {
         if (!battle || battle.busy) return;
+        if(battle.mode==='safari')return Safari.act(3);
         SoundFX.click();
         if (battle.mode !== 'wild') {
           setBattleMessage('트레이너와의 승부에서는 도망칠 수 없다!');
@@ -2973,7 +3112,6 @@
       document.getElementById('b-back-bag').onclick = () => { SoundFX.click(); showBattleMenu('main'); };
       document.getElementById('b-back-party').onclick = () => { SoundFX.click(); showBattleMenu('main'); };
       document.getElementById('b-btn-mega').onclick = () => activateGimmick('mega');
-      document.getElementById('b-btn-tera').onclick=()=>activateGimmick('tera');
       document.getElementById('b-btn-gmax').onclick = () => activateGimmick('gmax');
 
       // 키보드 조작 (방향키 / WASD / Space / Enter / Z / ESC / X)
@@ -3187,11 +3325,11 @@ const Lessons=(()=>{
    let html='<section class="case-file"><small>진화 조건 '+(m.sex||'')+'</small>';
    for(const [to,lv,key] of evo[curr]||[]){
      const item=key!=='친밀도'&&!lv,ok=key!=='각성의돌'||m.sex==='♂';
-     const cost=key==='교환'?0:2100;
+     const bagKey=Owner.stone(key),useBag=bagKey&&gameState.bag[bagKey]>0;const cost=useBag||key==='교환'?0:2100;
      let label=lv?'Lv.'+lv:key==='친밀도'?'친밀도 '+m.bond+'/220 이상에서 레벨업':(key==='각성의돌'?'수컷 · ':'')+key;
      if(trade.includes(key)&&key!=='교환')label+=' 지닌 채 교환';
      html+='<p>'+label+' → '+POKEMON_DB[to].name+'</p>';
-     if(item&&ok)html+='<button class="btn-3d bg-slate-800 rounded-xl p-2 text-sky-200" data-evolution="'+to+'">'+(trade.includes(key)?'NPC 교환 후 돌려받기':'진화석 구입 후 사용')+(cost?' · 2,100원':' · 무료')+'</button>';
+     if(item&&ok)html+='<button class="btn-3d bg-slate-800 rounded-xl p-2 text-sky-200" data-evolution="'+to+'">'+(useBag?'가방의 '+key+' 사용':trade.includes(key)?'NPC 교환 후 돌려받기':'진화석 구입 후 사용')+(cost?' · 2,100원':' · 무료')+'</button>';
    }
    if(evo[curr]?.some(([,lv,k])=>lv||k==='친밀도'))html+='<button type="button" id="ever-toggle" aria-pressed="'+!!m.everstone+'">'+(m.everstone?'변함없는돌 빼기':'변함없는돌 지니기')+'</button><br><small>'+(m.everstone?'자동 진화 중지 중 · 빼면 다음 레벨업부터 다시 시도해요.':'무료 · 지니는 동안 레벨업과 친밀도 진화를 막아요.')+'</small>';
    if(!evo[curr])html+='<p>이 버전에서 추가 진화 없음</p>';
@@ -3200,10 +3338,10 @@ const Lessons=(()=>{
  async function use(m,to){
    const rec=evo[m.speciesId]?.find(x=>x[0]===to&&!x[1]&&x[2]!=='친밀도');
    if(!rec||battle||!gameState.party.includes(m)||rec[2]==='각성의돌'&&m.sex!=='♂')return;
-   const cost=rec[2]==='교환'?0:2100;
+   const bagKey=Owner.stone(rec[2]),useBag=bagKey&&gameState.bag[bagKey]>0;const cost=useBag||rec[2]==='교환'?0:2100;
    if(gameState.money<cost)return alert('소지금이 부족해.');
-   if(!confirm(POKEMON_DB[m.speciesId].name+' → '+POKEMON_DB[to].name+' · '+(cost?rec[2]+' 구입 '+cost+'원':'NPC 무료 교환')+'\n진화하면 이전 모습으로 돌아갈 수 없어. 진행할까?'))return;
-   if(!await evolve(m,to))return;gameState.money-=cost;Journey.save();updateWorldHud();renderPartyModal();SoundFX.levelUp();
+   if(!confirm(POKEMON_DB[m.speciesId].name+' → '+POKEMON_DB[to].name+' · '+(useBag?'가방의 '+rec[2]+' 1개 사용':cost?rec[2]+' 구입 '+cost+'원':'NPC 무료 교환')+'\n진화하면 이전 모습으로 돌아갈 수 없어. 진행할까?'))return;
+   if(!await evolve(m,to))return;if(useBag)gameState.bag[bagKey]--;gameState.money-=cost;Journey.save();updateWorldHud();renderPartyModal();SoundFX.levelUp();
  }
  return {known,next,learn,migrate,detail,use,levelTarget,evolve,raise,usable:m=>m.moves.some(x=>x.pp>0)?m.moves:[slot('struggle')]};
 })();
@@ -3216,8 +3354,51 @@ const MoveRules=(()=>{
    const s=info(m).stages;
    return mods.map(([n,d])=>{
      const old=s[n]||0;s[n]=Math.max(-6,Math.min(6,old+d));
-     return labels[n]+(s[n]===old?' 변화 없음':d>0?' 상승':' 하락');
+     return labels[n]+(s[n]===old?' 변화 없음':' '+Math.abs(s[n]-old)+'랭크 '+(d>0?'상승':'하락'));
    }).join(' · ');
+ }
+ // Attacking moves store their stat changes in mods, while self only describes targeting.
+ const own=new Set([229,451,359,276,370,246,437,232,309,488,466,871,315,872]);
+ const odds={145:10,430:10,242:20,51:10,426:30,306:50,247:20,231:30,451:70,61:10,94:10,246:10,412:10,330:30,232:10,414:10,309:20,536:50,534:50,466:10,585:30,710:20,583:10};
+ const ailments={};
+ for(const [kind,rate,ids] of [
+   ['burn',10,[7,52,53,126,172,257,299,394,424,780]],['burn',30,[436]],
+   ['freeze',10,[58,423]],['paralysis',10,[9,84,85,344,422]],['paralysis',30,[34,87,122,209,225,340,395,435]],
+   ['poison',30,[40,305,398,441]],['poison',40,[123]],['poison',10,[440]],
+   ['confusion',10,[60,93,324]],['confusion',20,[352]]
+ ])for(const k of ids)ailments[k]=[kind,rate];
+ const drain=new Set([71,72,141,202]),recoil={36:4,38:3,344:3,394:3,413:3,452:3,457:2,834:3};
+ const names={burn:'화상',paralysis:'마비',poison:'독',freeze:'얼음',confusion:'혼란'};
+ function tip(mv){
+   const k=mv.code,p=odds[k]||100,out=[];
+   if(mv.mods?.length)out.push(((mv.cat==='status'?mv.self:own.has(k))?'자신 ':'상대 ')+mv.mods.map(([n,d])=>labels[n]+(d>0?' +':' ')+d).join(' · ')+(p<100?' '+p+'%':''));
+   if(ailments[k])out.push(names[ailments[k][0]]+' '+ailments[k][1]+'%');
+   if(drain.has(k))out.push('피해의 절반 회복');
+   if(recoil[k])out.push('피해의 1/'+recoil[k]+' 반동');
+   if(k===206)out.push('상대 HP를 최소 1 남김');
+   return out.join(' · ');
+ }
+ function onHit(a,b,mv,lost,rand=Math.random){
+   if(!lost)return '';
+   const k=mv.code,out=[],user=POKEMON_DB[a.speciesId].name,target=POKEMON_DB[b.speciesId].name;
+   if(mv.mods?.length&&(own.has(k)||b.hp>0)&&(!odds[k]||rand()*100<odds[k])){
+     const m=own.has(k)?a:b;
+     out.push((m===a?user:target)+'의 '+change(m,mv.mods));
+   }
+   if(b.hp&&ailments[k]){
+     const [effect,chance]=ailments[k];
+     if(rand()*100<chance){
+       if(effect==='confusion'){if(!info(b).confusion){info(b).confusion=3;out.push(target+' · 혼란!')}}
+       else if(Quest.inflict(b,effect))out.push(target+' · '+names[effect]+'!');
+     }
+   }
+   if(drain.has(k)&&a.hp<a.maxHp){const amount=Math.min(a.maxHp-a.hp,Math.max(1,Math.floor(lost/2)));a.hp+=amount;out.push(user+' HP +'+amount)}
+   if(recoil[k]){const cost=Math.min(a.hp,Math.max(1,Math.round(lost/recoil[k])));a.hp-=cost;out.push(user+' 반동 −'+cost)}
+   if(k===229)delete info(a).seed;
+   return out.join(' · ');
+ }
+ function ranks(m){
+   return Object.entries(info(m).stages).filter(([,v])=>v).map(([n,v])=>labels[n]+(v>0?' +':' ')+v).join(' · ');
  }
  function status(a,b,mv){
    const k=mv.code,x=info(a),y=info(b),types=POKEMON_DB[b.speciesId].types;
@@ -3260,87 +3441,367 @@ const MoveRules=(()=>{
  }
  function speed(m){return m.stats.spe*stat(m,6)*(info(m).wind?2:1)*(m.condition==='paralysis'?.25:1)}
  function clear(m){temp.delete(m);Quest.clear(m)}
- return {info,stat,status,end,fixed,speed,clear};
+ return {info,stat,status,end,fixed,speed,clear,onHit,tip,ranks,withdraw:m=>temp.delete(m)};
+})();
+
+</script>
+<script>
+const Balance=(()=>{
+ const ladder=[0,2,4,6,8,9];
+ const curve=[[7,9],[16,18,20],[28,29,30,32],[38,39,40,41,43],[48,49,50,50,51,53],[55,56,57,58,58,60]];
+ const starters={kanto:[1,4,7,25],johto:[152,155,158],hoenn:[252,255,258]};
+ const recruits={kanto:[16,19,21,23,27,41,54,74,95,100,111,120],johto:[161,163,179,198,203,214,228,246],hoenn:[261,263,276,280,304,318,322]};
+ // Each trainer ID is random. Separate streams keep each region stable across reloads and retries.
+ function draw(r,label){
+   let seed=2166136261;
+   for(const c of gameState.trainerId+'|'+r+'|'+label)seed=Math.imul(seed^c.charCodeAt(0),16777619);
+   return n=>{
+     let x=seed=(seed+0x6d2b79f5)|0;
+     x=Math.imul(x^(x>>>15),x|1);
+     x^=x+Math.imul(x^(x>>>7),x|61);
+     return Math.floor(((x^(x>>>14))>>>0)/4294967296*n);
+   };
+ }
+ function roster(r){
+   const teams=gameState.rivalTeams??={};
+   if(teams[r])return teams[r];
+   const ids=recruits[r].slice(),pick=draw(r,'team'),out=[];
+   out.push(...ids.splice(pick(r==='kanto'?6:3),1));
+   while(out.length<5)out.push(...ids.splice(pick(ids.length),1));
+   return teams[r]=out;
+ }
+ const gyms={
+ kanto:[[74,95],[120,121],[100,25,26],[2,23,3],[42,24,20,94],[121,55,101,94],[5,22,24,6],[75,95,101,111,112]],
+ johto:[[161,163],[161,214],[179,180,162],[198,203,164],[159,214,229,164],[180,203,162,181],[153,198,214,154],[160,181,229,203,247]],
+ hoenn:[[304,263],[261,256],[276,263,277],[280,281,264],[262,277,264,319],[322,305,256,323],[281,277,306,282],[259,319,264,277,260]]};
+ const league={
+ kanto:[[121,55,130,42,18],[95,75,28,112,76],[24,42,101,20,94],[18,22,130,95,149],[18,76,94,130,149,6]],
+ johto:[[164,198,203,162,214],[181,214,229,164,203],[154,160,157,162,181],[229,214,181,203,248],[164,229,181,214,160,248]],
+ hoenn:[[262,319,277,264,323],[323,306,257,262,277],[282,277,254,319,260],[260,306,376,282,257],[319,282,257,306,260,376]]};
+ const villains={
+ kanto:[[19,23,41],[20,24,42,101],[28,94,130,76,112]],
+ johto:[[161,198,228],[164,203,229,162],[229,181,214,198,247]],
+ hoenn:[[261,304,322],[262,277,264,319],[262,306,319,257,323]]};
+ const pool={
+ kanto:[[16,19,21],[16,19,21,23,25,27,41,54,74,100],[54,74,111,41,23,21,16,100],[95,130,94,111,54,74,100,27]],
+ johto:[[161,163,179],[161,163,179,198,228],[203,214,179,228,163,246],[198,203,214,179,228,246]],
+ hoenn:[[261,263,276,280],[261,263,276,280,304,322],[280,304,318,322,261,276],[304,318,322,280,261,276]]};
+ function form(id,lv){
+   let e;
+   while((e=POKEMON_DB[id].evo)&&lv>=e.lv)id=e.to;
+   return id;
+ }
+ function pack(ids,lv,auto=false){
+   return ids.map((id,i)=>({id:auto?form(id,lv[i]):id,lv:lv[i]}));
+ }
+ function team(r,b,n=0){
+   const ids=b===8?league[r][n]:gyms[r][b];
+   const ace=b===8?[54,56,58,60,65][n]:[13,19,24,30,35,41,46,51][b];
+   const diff={2:[2,0],3:[3,2,0],4:[4,3,2,0],5:[5,4,3,2,0],6:[5,4,3,2,1,0]}[ids.length];
+   return pack(ids,diff.map(d=>ace-d));
+ }
+ function incident(r,i){return pack(villains[r][i],[[15,16,18],[32,33,34,36],[43,44,45,46,48]][i])}
+ function partner(r,own){
+   const s=gameState,choices=starters[r];
+   const fixed=r==='kanto'&&s.tutorial?.foe||s.rivalPartners?.[r];
+   if(choices.includes(fixed))return fixed;
+   const ids=choices.filter(id=>id!==(own??(r==='kanto'?s.caughtIds[0]:s.gifts?.[r])));
+   return ids[draw(r,'starter')(ids.length)];
+ }
+ function traits(r,index){
+   const records=gameState.rivalTraits??={};
+   const key=r+'-'+index;
+   return records[key]??={ivs:generateIVs(),natureIdx:Math.floor(Math.random()*NATURES.length),shiny:false};
+ }
+ function commit(r){
+   const id=partner(r);(gameState.rivalPartners??={})[r]=id;return id;
+ }
+ function rival(r,step){
+   const levels=curve[ladder.indexOf(step)];
+   return pack([...roster(r).slice(0,levels.length-1),partner(r)],levels,true).map((m,i)=>({...m,rivalIndex:i===levels.length-1?'partner':i}));
+ }
+ function training(r){
+   const s=gameState,b=s.badges[r]||0,map=s.playerPos.map;
+   const ids=pool[r][b<2?1:b<5?2:3],n=b<2?2:b<5?3:4;
+   const lv=[5,12,17,22,28,33,38,43,49][b];
+   return pack(Array.from({length:n},(_,i)=>ids[(map+i)%ids.length]),Array.from({length:n},(_,i)=>lv+i),true);
+ }
+ function wild(p){return Trails.roll(p)}
+ function badgeStage(){
+   const s=gameState,r=s.currentRegion,b=s.badges[r];
+   if(s.titles?.[r]||s.tutorial&&s.tutorial.stage!=='done'||!s.party.length)return;
+   const round=s.elite?.[r]||0;
+   if(b===8&&round>0&&round<4)return;
+   const step=b===8&&round===4?9:b;
+   if(!ladder.includes(step)||s.rivalWins?.[r+'-'+step]||Quest.due(r)||Chapters.task())return;
+   return step;
+ }
+ function won(r,step){
+   (gameState.rivalWins??={})[r+'-'+step]=true;
+   Journey.save();
+ }
+ function preview(team){
+   const levels=team.map(x=>x.lv);return team.length+'마리 · Lv.'+Math.min(...levels)+'–'+Math.max(...levels);
+ }
+ const places={
+   kanto:{
+     0:[56,36,11,'상록시티 북동쪽 체육관 앞'],2:[10,28,21,'1번도로 중앙 동쪽 길'],4:[157,10,6,'오박사 연구소 안쪽 오른편'],
+     6:[55,24,4,'태초마을 북쪽 출구'],8:[56,22,27,'상록시티 남문 안쪽'],9:[194,10,8,'체육관 안 리그 입구']},
+   johto:{
+     0:[80,67,24,'무궁시티 동쪽 길'],2:[104,43,17,'29번도로 한가운데'],4:[80,58,28,'무궁시티 체육관 담당자 남쪽'],
+     6:[279,8,10,'공박사 연구소 오른편'],8:[79,5,26,'연두마을 서쪽 길'],9:[80,60,26,'무궁시티 리그 담당자 앞']},
+   hoenn:{
+     0:[900,17,14,'미로마을 중앙 박사 옆'],2:[900,7,13,'미로마을 서쪽 센터 근처'],4:[901,10,6,'털보박사 연구소 오른편'],
+     6:[900,29,15,'미로마을 동쪽 길'],8:[900,23,22,'미로마을 남동쪽 길'],9:[904,10,8,'체육관 안 리그 입구']}
+ };
+ function point(r,step){
+   const [map,x,y,place]=places[r][step];
+   return {map,x,y,place,step,role:'rival',key:r+'-'+step};
+ }
+ function meet(){
+   const s=gameState;if(!s?.party?.length||!s.badges)return;
+   const a=Chapters.task(),step=a?.role==='rival'?s.badges[s.currentRegion]:badgeStage();
+   if(step===undefined)return;
+   return point(s.currentRegion,step);
+ }
+ function challenge(npc){
+   if(npc.role!=='gym'&&npc.role!=='rival')return false;
+   const s=gameState,r=s.currentRegion,a=meet();
+   if(!a)return false;
+   if(npc.role==='gym'){openFieldDialog('리그 안내',s.rivalName+'에게서 전갈이 왔어. '+a.place+'에서 기다린대!');return true}
+   if(s.playerPos.map!==a.map)return true;
+   const {step}=a,team=rival(r,step),ace=POKEMON_DB[team.at(-1).id].name;
+   const line={
+     0:'여기서 만났네! 새 파트너와 호흡은 좀 맞아? 첫 배지를 따러 가기 전에 붙어 보자!',
+     2:'찾았다! 지난번에 진 뒤로 매일 아침 같이 뛰었어. 내 '+ace+', 몰라보게 강해졌지? 한판 하자!',
+     4:'지난번에 네가 썼던 작전, 이번엔 안 통할걸? 새 동료까지 데려왔어. 승부하자!',
+     6:'오랜만이야! 예전엔 '+ace+' 하나만 믿었는데 이제 다섯이 서로의 빈틈을 채워 줘. 직접 볼래?',
+     8:'우리 둘 다 배지가 여덟 개네. 리그에 들어가기 전에 여섯 마리 전부 꺼내서 겨뤄 보자!',
+     9:'처음 배틀하던 날 기억나? 나도 '+ace+'도 그때보다 훨씬 강해졌어. 챔피언에게 가기 전에 마지막 승부야!'
+   }[step];
+   openFieldDialog(s.rivalName,line+'　'+preview(team),[
+     {label:'승부하자!',action:()=>{commit(r);startTrainerBattle(s.rivalName,team,team.at(-1).lv*40);battle.rival={r,step}}},
+     {label:'준비하고 올게',action:()=>{}}]);return true;
+ }
+ function goodbye(step){
+   return ({0:'내가 졌네. 먼저 출발할게. 다음에 만날 땐 더 강해져서 올 거야!',2:'이번에도 한발 늦었네. 다음엔 새 작전을 보여 줄게. 그럼 또 보자!',4:'오늘은 여기까지! 다른 친구들도 더 훈련시키고 올게.',6:'역시 쉽지 않네. 다음에 만날 때는 여섯 마리 모두 데려올게!',8:'자, 먼저 들어가. 나도 사천왕을 넘고 너를 따라잡을게!',9:'내가 졌어. 챔피언에게 꼭 이겨! 난 다음 여행을 준비하러 갈게.'})[step];
+ }
+ function goal(){
+   const a=meet();return a?a.place+' · '+gameState.rivalName+' 만나기':'';
+ }
+ function hint(){
+   const r=gameState.currentRegion,b=gameState.badges[r],a=goal();
+   const next=ladder.find(step=>step>=b&&!(step===8&&gameState.elite?.[r])&&!gameState.rivalWins?.[r+'-'+step]);
+   const info=!gameState.titles?.[r]&&next!==undefined?'<p>다음 라이벌전 · '+(next===9?'챔피언 직전':next===0?'첫 배지 전':'배지 '+next+'개')+' · '+point(r,next).place+' · '+preview(rival(r,next))+'</p>':'';
+   return '<section class="case-file"><small>배틀 안내 · 배지 '+b+'/8</small><h3>'+(a||(gameState.titles?.[r]?'챔피언 등극':b===8?'리그':'다음 체육관')+' · '+(gameState.titles?.[r]?'자유 탐험':preview(team(r,b,gameState.elite?.[r]||0))))+'</h3>'+info+'<p>훈련 장소 · '+Trails.hint(r,b)+'</p></section>';
+ }
+ return {point,meet,goodbye,traits,team,incident,rival,training,partner,commit,won,challenge,goal,hint,preview,wild,starters};
+})();
+// Computer-controlled teams use attacks the species can learn by the current level.
+const Coach=(()=>{
+ function train(mon){
+   const all=[...new Set(Curriculum.plans[mon.speciesId].filter(([n])=>n>0&&n<=mon.level).map(x=>x[1]))];
+   const legal=all.filter(k=>MOVES_DB[k].cat!=='status'&&![32,90,68,243,368,117].includes(MOVES_DB[k].code));
+   const quality=k=>{
+     const v=MOVES_DB[k],s=mon.stats;
+     return (v.power||40)*Route.stab(mon,v.type)*v.acc*(v.cat==='physical'?s.atk:s.spa);
+   };
+   legal.sort((a,b)=>quality(b)-quality(a));
+   const picks=[],types=new Set();
+   for(const k of legal)if(!types.has(MOVES_DB[k].type)&&picks.length<3){
+     picks.push(k);types.add(MOVES_DB[k].type);
+   }
+   const extra=all.filter(k=>useful(MOVES_DB[k])).reverse();
+   for(const k of [...extra,...legal,...all])if(!picks.includes(k)&&picks.length<4)picks.push(k);
+   mon.moves=picks.map(key=>({key,pp:MOVES_DB[key].pp,maxPp:MOVES_DB[key].pp}));
+   return mon;
+ }
+ function useful(m){return m.cat==='status'&&(m.mods?.length||[73,77,79,95,86,137,47,261,105,235,355,303,156,115,113,109,48].includes(m.code))}
+ function pick(a,d){
+   const moves=Lessons.usable(a).filter(x=>x.pp>0);
+   if(battle.mode==='wild'){
+     const calm=moves.filter(x=>MOVES_DB[x.key].power<=50);
+     const options=a.level<=5&&calm.length?calm:moves;
+     return options[Math.floor(Math.random()*options.length)];
+   }
+   if(battle.lesson){
+     if(battle.lesson==='rival'&&a.speciesId===1&&d.speciesId===25&&[3,5].includes(battle.turn))
+       return moves.find(x=>x.key==='growl')||moves[0];
+     return moves.find(x=>MOVES_DB[x.key].cat!=='status')||moves[0];
+   }
+   const score=slot=>{
+     const mv=MOVES_DB[slot.key],k=mv.code,types=Route.types(d);
+     if(mv.cat==='status'){
+       if(!useful(mv))return -30;
+       if([105,235,355,303,156].includes(k))return a.hp<a.maxHp*.32&&MoveRules.info(a).last!==slot?108:-15;
+       if(k===73&&(types.includes('grass')||MoveRules.info(d).seed))return -15;
+       if(k===86&&(types.includes('ground')||types.includes('electric')))return -15;
+       if(k===77&&types.some(t=>t==='poison'||t==='steel')||k===261&&types.includes('fire'))return -15;
+       if([77,79,95,86,137,47,261].includes(k)&&d.condition)return -15;
+       if(MoveRules.info(a).last===slot||d.hp<d.maxHp*.35||battle.turn>4)return -5;
+       return (mv.mods?.length?23:44)*mv.acc/100;
+     }
+     const eff=slot.key==='struggle'?1:getTypeEffectiveness(mv.type,types);
+     if(!eff)return -50;
+     const phys=mv.cat==='physical';
+     const atk=a.stats[phys?'atk':'spa']*MoveRules.stat(a,phys?2:4);
+     const def=d.stats[phys?'def':'spd']*MoveRules.stat(d,phys?3:5);
+     const damage=MoveRules.fixed(k,a,d)??((Math.floor(a.level*2/5)+2)*(mv.power||50)*atk/def/50+2)*Route.stab(a,mv.type)*eff*.92;
+     return Math.min(100,100*damage/d.hp)*mv.acc/100+(damage>=d.hp?60+(mv.priority>0?35:0):0);
+   };
+   return moves.map(x=>[x,score(x)+Math.random()*6]).sort((a,b)=>b[1]-a[1])[0][0];
+ }
+ return {train,pick};
 })();
 
 </script>
 <script>
 const Chapters=(()=>{
- const regions=['kanto','johto','hoenn'];
- const gyms={
- kanto:[[74,95],[120,121],[100,101],[2,3],[23,24,42],[54,55,121],[5,22,6],[75,111,112]],
- johto:[[163,164],[161,214],[179,180],[198,203],[156,214,229],[159,164,160],[153,181,154],[203,247,248]],
- hoenn:[[304,305],[256,257],[276,277],[280,281],[261,262,319],[322,323,306],[281,282,376],[318,259,260]]};
  const finals={
  kanto:[[121,55,130],[95,75,76],[42,24,94],[18,130,149],[25,3,6,9]],
  johto:[[164,198,203],[181,214,162],[154,160,157],[229,247,248],[214,181,160,248]],
  hoenn:[[262,319,277],[323,306,257],[282,277,254],[260,306,376],[319,282,257,376]]};
  const roster=(ids,lv)=>ids.map((id,i)=>({id,lv:Math.min(100,lv+i)}));
- function team(r,b,n){
-   const ids=b<8?gyms[r][b]:finals[r][n];
-   return roster(ids,26*regions.indexOf(r)+(b<8?[8,11,13,15,17,19,21,23][b]:26+2*n));
- }
+ const team=Balance.team,training=Balance.training;
  const practice=(r,lv,alt)=>roster(finals[r][alt?2:0],lv+Number(alt));
- const training=r=>roster({kanto:[19,21],johto:[161,179],hoenn:[263,276]}[r],5+regions.indexOf(r)*26+2*gameState.badges[r]);
  // Steps are saved separately for each badge and region.
+ function gameLetter(){return '친구가 편지를 보냈어. ‘상자에서 똑같은 휘파람이 밤새 들려. 포장지에 찍힌 발자국을 1번도로의 소년에게 보여 줘.’'}
  const plans={
  kanto:{
  0:[
- [10,'trainer','1번도로 북쪽의 소년 만나기','길을 잃은 소년','그 파란 실! 내 꼬렛이 달고 있던 거야. 낯선 사람이 목걸이를 풀고 달아났어. 꼬렛이 잔뜩 겁먹었는데, 가벼운 연습전으로 기운을 되찾게 해 줄래?',[19],4,'꼬렛이 풀숲에서 명찰 반쪽을 물고 왔다. 뒷면에 상록시티 센터 도장이 찍혀 있다.'],
+ [10,'trainer','1번도로 북쪽의 소년 만나기','길을 잃은 소년','그 파란 실은 우리 꼬렛 목걸이야! 누가 목걸이를 가져간 뒤로 내가 휘파람을 불어도 도망가. 늘 하던 연습 배틀이라면 날 기억해 줄까?',[19],4,'꼬렛이 풀숲에서 명찰 반쪽을 물고 왔다. 뒷면에 상록시티 센터 도장이 찍혀 있다.'],
  [158,'heal','상록시티 남동쪽 센터에서 명찰 확인하기','간호순','모두 회복했어요. 이건 퇴원한 포켓몬에게 달아 주는 명찰이에요. 이상하네요. 오늘 같은 번호로 두 번이나 약을 타 갔어요.'],
  [159,'shop','상록시티 파란 지붕 숍에서 장부 확인하기','숍 점원','두 번째 손님은 빨간 R이 새겨진 상자를 들고 왔어. 영수증을 주려고 따라 나갔는데 체육관 쪽에서 놓쳤지. 거기 있던 친구한테 맡겨 뒀어.'],
  [56,'trainer','상록시티 북동쪽 체육관 근처에서 라이벌 만나기','라이벌','영수증이랑 명찰 번호가 같네. 난 저 상자를 쫓을게. 넌 관장님께 알려 줘. 그 전에, 새로 만난 친구들이랑 얼마나 친해졌는지 볼까?',[16,25],5,'영수증을 체육관에 전달했다. 관장이 운송 기록을 살피는 동안 첫 배지에 도전해 보자.']
  ],
- 1:[[56,'trainer','상록시티 북동쪽에서 라이벌과 단서 맞추기','라이벌','상자는 사라졌는데, 버려진 포장지에 꼬렛 발자국이 있었어. 그날 그 아이에게 보여 주자.'],
+ 1:[[55,'courier','태초마을 중앙의 배달원에게 편지 받기','배달원',gameLetter()],
  [10,'trainer','1번도로 북쪽 소년에게 포장지 보여 주기','소년','이건 우리 꼬렛 발자국이 아니야. 옆집 꼬렛도 명찰을 잃어버렸대. 내가 친구들한테 물어볼게. 넌 다음 배지에 도전해!']],
  3:[[159,'shop','상록시티 숍에서 반송된 상자 조사하기','숍 점원','운송 날짜가 오늘이었어. 그런데 돌아온 상자는 너무 가벼워. 바닥에 깔린 이 종이를 센터에 갖다줄래?'],
- [158,'heal','센터에서 종이의 눌린 자국 확인하기','간호순','빛에 비춰 보니 연구소 출입증 모양이 보여요. 누군가 본을 떴나 봐요. 일단 친구들을 회복해 드렸어요.']],
- 4:[[56,'trainer','상록시티 북동쪽에서 라이벌과 경비 연습하기','라이벌','가짜 출입증을 쓴 사람은 둘이었어. 우리가 한쪽만 쫓으면 나머지 한 명은 놓쳐. 서로 빈틈을 찾는 연습부터 하자!',[17,20,55],15,'라이벌이 연구소 뒷문을 맡았다. 체육관에서 앞문 경비를 구하자.']],
+ [158,'heal','센터에서 종이의 눌린 자국 확인하기','간호순','빛에 비춰 보니 연구소 출입증 모양이 보여요. 연구소에서 보관하는 뮤츠의 기록을 노리는 걸까요?']],
+ 4:[[56,'trainer','오박사 연구소 오른편에서 라이벌 만나기','라이벌','가짜 출입증을 쓴 사람은 둘이었어. 우리가 한쪽만 쫓으면 나머지 한 명은 놓쳐. 서로 빈틈을 찾는 연습부터 하자!',[17,20,55],15,'라이벌이 연구소 뒷문을 맡았다. 체육관에서 앞문 경비를 구하자.']],
  6:[[158,'heal','상록시티 센터에서 구조 기록 대조하기','간호순','모두 건강해졌어요. 구조한 친구들이 잠들 때마다 같은 곳을 바라봐요. 제단 쪽에서 들리는 소리를 기억하는 걸까요?']]
  },
  johto:{
  0:[[79,'trainer','연두마을 중앙의 트레이너 만나기','새 관찰가','부우부가 해도 지기 전에 울기 시작했어. 서쪽 길에서 똑같은 울음이 들려. 누가 부르고 있는 걸까?'],
- [104,'trainer','29번도로 동쪽 소년과 소리의 근원 찾기','소년','부우부가 날갯짓을 멈춰도 소리가 나. 배틀이 끝나고 조용해질 때 귀를 기울여 봐.',[164,181],31,'풀숲에서 작은 녹음기를 발견했다. 전지에 무궁시티 숍의 가격표가 붙어 있다.'],
+ [104,'trainer','29번도로 동쪽 소년과 소리의 근원 찾기','소년','부우부가 날갯짓을 멈춰도 소리가 나. 배틀이 끝나고 조용해질 때 귀를 기울여 봐.',[163,179],4,'풀숲에서 작은 녹음기를 발견했다. 전지에 무궁시티 숍의 가격표가 붙어 있다.'],
  [283,'shop','무궁시티 숍에서 녹음기 전지 확인하기','점원','오늘 새벽에 같은 전지를 한 상자 팔았어. 손님이 영수증 대신 리그 출입증을 놓고 갔지. 체육관에 맡겨 둘게.']],
  1:[[280,'heal','무궁시티 센터에서 구조된 포켓몬 살피기','간호순','회복이 끝났어요. 어제 구조된 친구들이 저 녹음에만 반응해요. 이건 새 울음이 아니라 구조 요청이에요.']],
  3:[[104,'trainer','29번도로 동쪽 소년과 해안 소리 비교하기','소년','어제는 파도가 세 번 치고 멈췄어. 오늘도 똑같은 간격이야. 누가 바다 소리까지 녹음했나 봐.']],
- 4:[[80,'trainer','무궁시티 체육관 담당자 옆에서 중계기 찾기','라이벌','저기 나무 뒤에 선이 보여. 내가 선을 따라갈 테니 네가 내 팀을 맡아 볼래?',[198,214,203],41,'중계기가 물가로 이어진다. 리그에 위치를 알렸다.']],
+ 4:[[80,'trainer','무궁시티 체육관 담당자 남쪽에서 라이벌 만나기','라이벌','저기 나무 뒤에 선이 보여. 내가 선을 따라갈 테니 네가 내 팀을 맡아 볼래?',[198,214,203],41,'중계기가 물가로 이어진다. 리그에 위치를 알렸다.']],
  6:[[283,'shop','무궁시티 숍에서 비상 라디오 빌리기','점원','폭풍 예보가 계속 나오는데 하늘엔 구름 한 점 없어. 이 라디오를 가져가. 배터리는 넉넉해.']]
  },
  hoenn:{
  0:[[900,'trainer','미로마을 동쪽 조사원 만나기','조사원','샘가에 남은 발자국이 갑자기 끊겼어. 지그제구리들이 물을 마시러 왔다가 돌아간 것 같아.'],
  [902,'heal','미로마을 북서쪽 센터에서 수온 기록 확인하기','간호순','모두 회복했어요. 사흘 전부터 샘물 온도가 밤마다 올랐어요. 숍에서 온도계를 빌려 한 번 더 재 볼래요?'],
  [903,'shop','미로마을 북동쪽 숍에서 온도계 빌리기','점원','마지막 하나야. 아까 빨간 옷을 입은 사람들이 열 개나 사 갔어. 저쪽 조사원에게 전해 줘.'],
- [900,'trainer','동쪽 조사원과 샘의 열기 조사하기','조사원','온도계 눈금이 벌써 올라가네. 샘에 다가가려면 뜨거운 열기에 익숙해져야 해. 내 팀과 연습하자.',[323,306],58,'열기는 샘 아래에서 올라온다. 체육관에 지하 수로 조사를 요청했다.']],
+ [900,'trainer','동쪽 조사원과 샘의 열기 조사하기','조사원','온도계 눈금이 벌써 올라가네. 샘에 다가가려면 뜨거운 열기에 익숙해져야 해. 내 팀과 연습하자.',[263,261],4,'열기는 샘 아래에서 올라온다. 체육관에 지하 수로 조사를 요청했다. 땅속에서 성도의 구조 신호가 세 번 울렸다.']],
  1:[[902,'heal','미로마을 센터에 수온 기록 맡기기','간호순','친구들을 회복시켰어요. 그런데 온도가 올랐던 자리에 오늘은 물이 한 방울도 없어요.']],
  3:[[903,'shop','미로마을 숍에서 조절판 행방 묻기','점원','파란 옷 손님이 수문 부품을 주문했어. 그런데 도면을 거꾸로 들고 있더라.']],
- 4:[[900,'trainer','동쪽 조사원과 수문 점검하기','조사원','흐름이 바뀌었어! 물살을 거슬러 갈 수 있는지 내 팀으로 먼저 시험해 보자.',[319,260],67,'조절판이 뒤집힌 흔적을 찾았다. 체육관에 지원을 요청하자.']],
+ 4:[[900,'trainer','동쪽 조사원과 수문 점검하기','조사원','흐름이 바뀌었어! 물살을 거슬러 갈 수 있는지 내 팀으로 먼저 시험해 보자.',[318,259],27,'조절판이 뒤집힌 흔적을 찾았다. 체육관에 지원을 요청하자.']],
  6:[[902,'heal','미로마을 센터에서 마지막 열원 확인하기','간호순','모두 건강해요. 두 단체가 각자 표시한 지도를 겹쳐 봤더니 한 곳만 남았어요. 바로 샘의 시작점이에요.']]
  }};
+ // Keep the original step offsets intact for existing reports.
+ const trails={
+ kanto:[
+  [10,'trainer','1번도로에서 소년과 휘파람 확인하기','소년','우리만 아는 노래를 불러 봤어. 꼬렛이 마지막 음에서 고개를 갸웃하더라. 나도 거기서 늘 틀리거든. 저 상자는 한 번도 안 틀려.'],
+  [157,'guide','오박사 연구소 왼쪽 조수에게 명부 보여 주기','연구소 조수','명부에 적힌 순서대로 명찰이 울려. 다음 번호는 연구소에서 보호 중인 포켓몬이야. 여기 들어올 방법도 알아냈을까?']
+ ],
+ johto:[
+  [280,'heal','무궁시티 센터에서 아이의 가족 찾기','간호순','그 아이 아버지는 등대지기예요. 밤마다 딸에게 잘 자라고 두 번씩 불을 켜 주셨대요. 오늘은 저도 같이 기다리려고요.'],
+  [279,'guide','공박사 연구소 오른쪽 조수와 신호 비교하기','연구소 조수','이 파형 좀 봐. 똑같은 세 번의 울음 뒤에 작은 소리가 남아. 아이가 무전기를 손가락으로 두드리는 소리야.']
+ ],
+ hoenn:[
+  [905,'guide','미로마을 민가에서 장화 주인 만나기','마을 주민','우리 아이 장화야. 홍수 때 파란 옷 입은 선장이 한쪽을 꿰매 줬어. 다른 한쪽은 오늘도 현관에 있어.'],
+  [901,'guide','털보박사 연구소 왼쪽 조수와 피난 명단 대조하기','연구소 조수','여기 승선 기록이 있어. 구조선 선장은 아강, 맨 마지막에 배에 오른 사람은 마적. 저 둘이 한 배에 탔다니.']
+ ]};
+ const late={
+ kanto:[
+  [157,'prof','오박사에게 뮤츠의 기록 보여 주기','오박사','이 기록은 뮤츠가 눈을 뜨고 처음 들은 명령이야. 로켓단은 이걸 되풀이해서 뮤츠에게 네 파트너의 기억을 지우게 할 생각이구나.'],
+  [10,'trainer','1번도로의 소년에게 신호를 끊는 법 배우기','소년','명찰을 떼도 소리가 나. 그래서 꼬렛이 빨간 상자 뒤의 선을 물어 끊었어. 우리도 도울래. 다음 배지를 따는 동안 제단으로 가는 선을 찾을게.']
+ ],
+ johto:[
+  [79,'guide','연두마을 서쪽 주민에게 항로도 받기','등대지기','불빛이 안 보일 땐 소리를 믿으라고 딸에게 가르쳤지. 그런데 바다 전체가 거짓말을 할 줄은 몰랐구나. 이 지도를 가져가렴.'],
+  [104,'trainer','29번도로 동쪽 소년과 마지막 배 위치 찾기','소년','그 배는 폭풍에 갇힌 게 아니야. 루기아가 구조 신호를 쫓아서 배 주위를 맴돌고 있어. 난 여기서 등대에 연락할게. 넌 리그에 알려 줘!']
+ ],
+ hoenn:[
+  [901,'prof','털보박사와 두 기상도 겹쳐 보기','털보박사','두 송신기가 동시에 켜질 때마다 레쿠쟈가 같은 자리를 맴도는군. 저대로면 폭풍이 마을을 떠나지 않을 걸세.'],
+  [900,'trainer','미로마을 동쪽 조사원과 대피로 확보하기','조사원','어부들이 산 쪽에 밧줄을 걸고, 산에 사는 사람들이 배를 밀어 주고 있어. 남은 건 두 대장이야. 리그의 지원을 받아 제단으로 가 줘!']
+ ]};
+ const survey=[
+ [
+ ['우편 구구의 주인','우리 구구가 돌아올 때마다 다리에 파란 실이 한 가닥씩 늘었어. 오늘은 실 끝에 편지가 달렸지. 솔빛마을에 전해 줄래?'],
+ ['우체국장','이 글씨, 실종된 집배원 거야. “휘파람이 들리면 길을 벗어나지 마.” 봉투에 흙이 잔뜩 묻었군.'],
+ ['위장 집배원','여기까지 따라오다니. 명찰을 걷으라고 했지 포켓몬까지 데려오라는 말은 없었는데… 네가 못 본 걸로 해 줘!',[19,23],14,'가방 밑에서 진짜 집배원의 편지를 발견했다. 상자마다 소리를 녹음하는 장치가 하나씩 들어 있다.'],
+ ['야간 운전사','빈 트럭을 몰고 가는데 짐칸에서 딸아이가 날 부르는 거야. 놀라 문을 여니 스피커뿐이었지. 납품처는 흰돌고개야.'],
+ ['로켓단 기록원','기록을 지우면 다들 행복해진다잖아. 그런데 왜 내 파트너는 내 목소릴 듣고도 겁을 먹는 거지? 내게 보여 줘, 너희가 서로를 믿는다는 걸!',[24,42,75],26,'기록원은 제 손으로 복구 장치를 넘겼다. “호수에 있는 원본만은 지켜 줘.”'],
+ ['소리를 모으는 소녀','물 건너에서 똑같은 울음이 돌아와. 이건 메아리가 아니야. 울기도 전에 대답하잖아! 누군가 우리보다 먼저 여기에 왔어.'],
+ ['중계소 경비','저 위에서 기다리는 녀석은 아무도 믿지 않아. 네가 하는 말도 명령으로 들릴걸. 정말 올라가겠어?',[101,42,28],37,'중계소의 전원을 내렸다. 그런데 전망대의 비상 전원은 아직 켜져 있다.'],
+ ['실종된 집배원','내가 편지를 썼어. 내 이름은 잊었는데 구구가 날 기억하고 찾아와 줬어. 이 실을 따라가면 상록시티의 제단으로 이어져.']
+ ],[
+ ['새벽 순찰대','부우부가 봉투 하나를 떨어뜨렸어. 소금기가 말라붙은 승선표야. 해울마을 선착장에서 주인을 찾아 줘.'],
+ ['매표원','어제껏 돌아오지 않은 배에 오늘 날짜로 표가 또 팔렸어. 승객은 전부 같은 이름이고. 종소리숲의 통신원이 장부를 가져갔어.'],
+ ['가짜 통신원','배를 되돌리려면 종을 세 번만 울리면 돼. 네가 괜히 끼어들면 진짜 구조 요청을 놓친다고!',[163,179],14,'종 안쪽에서 무전기를 떼어 냈다. 끊어진 무전 너머로 작은 기침 소리가 들린다.'],
+ ['등대 수리공','바람이 불 때마다 전등이 나가. 그래서 밤에는 아이가 비춰 주는 손전등을 따라 귀가했어. 오늘은 불빛이 바다 쪽에 있더구나.'],
+ ['항로 감시원','내 동생도 저 배에 있어. 폭풍 속으로 아무나 보낼 순 없어. 네가 버틸 수 있는지 확인할게!',[164,180,228],26,'감시원이 낡은 해도를 펼쳤다. 배들이 모두 같은 지점에서 빙빙 돌고 있다.'],
+ ['수로지기','수심계 바늘이 오르내릴 때마다 저 멀리서 날갯짓 소리가 나. 루기아가 배를 찾느라 물길을 거슬러 올라오고 있어.'],
+ ['신생 로켓단 선원','빈 배만 돌려보내기로 했어. 사람까지 타고 있었다니… 내 교대가 오기 전에 날 쓰러뜨리고 이 열쇠를 가져가!',[162,203,229],37,'비상 송신함을 열었다. 별물결곶에서 들어오는 작은 목소리가 점점 희미해진다.'],
+ ['무전기 너머의 아이','아빠가 그러셨어요. 어두워도 두 번씩 깜빡이면 꼭 찾으러 오신다고. 제발 저 대신 육지에 전해 주세요.']
+ ],[
+ ['물 긷는 아이','샘에서 건진 유리병에 물안개마을 지도가 들어 있어. 물에 젖었는데도 빨간 선 하나만 선명해.'],
+ ['수문지기','빨간 선은 옛 물길이야. 홍수 때 사람들이 직접 막았어. 그런데 비구름숲에서 다시 땅 파는 소리가 들려.'],
+ ['마그마단 측량원','물이 마르면 길이 생겨. 길이 생기면 고향으로 돌아갈 수 있어! 너도 우리처럼 집을 잃어 봤어?',[261,322],14,'측량 말뚝에 작은 장화가 걸려 있다. 흙 속에는 불에 그을린 송신기가 묻혀 있었다.'],
+ ['제방 기술자','댐을 열면 산 아래 마을이 잠기고 닫으면 바닷가가 말라. 그 사이에 옛 물길이 하나 더 있어. 누가 지도를 찢어 갔어.'],
+ ['아쿠아단 정찰대','옛 물길을 열자고? 그걸 막으려고 우리 할아버지가 평생을 바쳤어. 너한테 맡길 수 있을까?',[318,277,264],26,'정찰대가 지도의 나머지 절반을 꺼냈다. 찢어진 두 장을 잇자 샘 두 곳이 하나로 연결됐다.'],
+ ['샘을 지키는 노인','어릴 땐 저 샘을 두 마을이 함께 관리했지. 비가 많이 오면 양쪽이 밧줄 하나를 붙잡고 수문을 조금씩 내렸어.'],
+ ['바람길 구조대','폭풍 속에서 밧줄을 잡으려면 동료와 호흡이 맞아야 해. 우리와 한 번 맞춰 볼까?',[277,305,323],37,'낡은 밧줄을 새로 묶었다. 하늘마루에서 마지막 신호만 보내면 양쪽 마을이 함께 움직일 수 있다.'],
+ ['기상 관측원','폭풍 한가운데 레쿠쟈가 보여! 구름을 몰고 오는 게 아니라 두 신호 사이에 갇혀 있는 거야. 미로마을 제단에서 송신을 막아 줘.']
+ ]];
+ function extra(r,j){
+   const i=Trails.idx(r),id=Trails.base(i)+j,[who,line,ids,level,end]=survey[i][j];
+   return [id,'trail',Trails.names[i][j].split(' ·')[0]+' · '+who+' 만나기',who,line,ids,level,end];
+ }
+ function stepsFor(r,b){
+   const rows=plans[r]?.[b]||[];
+   if(b<1||b>7)return rows;
+   const event=[2,5,7].indexOf(b);
+   if(event>=0&&(gameState.cases?.[r]||0)>event)return rows;
+   const early=b===3?[trails[r][gameState.decisions?.[r]===1?1:0]]:b===6?late[r]:b===1?[extra(r,0)]:[];
+   return [...rows,...early,extra(r,b)];
+ }
  function task(){
    const s=gameState,r=s.currentRegion,b=s.badges[r],key=r+'-'+b,i=s.chapters?.[key]||0;
    if(!s.party.length||s.titles?.[r]||(s.tutorial&&s.tutorial.stage!=='done'))return;
-   const steps=plans[r]?.[b];if(!steps?.[i])return;
+   const steps=stepsFor(r,b);if(!steps?.[i])return;
    const [map,role,goal,who,line,ids,lv,end]=steps[i];
+   if(who==='라이벌'){
+     const p=Balance.point(r,b);
+     return {map:p.map,role:'rival',goal:p.place+' · '+s.rivalName+' 만나기',who,line,ids,lv,end,key,i,total:steps.length};
+   }
    return {map,role,goal,who,line,ids,lv,end,key,i,total:steps.length};
  }
  function complete(step){
    const a=task();if(!a||step.key!==a.key||a.i!==step.i)return '';
    (gameState.chapters??={})[a.key]=a.i+1;
    Journey.save();updateWorldHud();
-   return (a.end||a.line)+'　▶ '+(task()?.goal||'체육관에 도전하기');
+   return (a.end||a.line)+'　▶ '+(task()?.goal||Balance.goal()||(Quest.due(gameState.currentRegion)?'사건 수첩 확인하기':'체육관에 도전하기'));
  }
  function handle(npc){
    const a=task();if(!a)return false;
-   if(npc.role==='gym'){openFieldDialog('체육관 안내','도전 전에 도와줄 일이 남아 있어. ▶ '+a.goal);return true}
+   if(npc.role==='gym'||(npc.role==='legend'&&Quest.due(gameState.currentRegion))){openFieldDialog('체육관 안내','도전 전에 도와줄 일이 남아 있어. ▶ '+a.goal);return true}
    if(npc.role!==a.role||gameState.playerPos.map!==a.map)return false;
    const who=a.who==='라이벌'?gameState.rivalName:a.who;
-   if(a.ids)openFieldDialog(who,a.line,[{label:'배틀 시작',action:()=>{startTrainerBattle(who,roster(a.ids,a.lv),500);battle.errand={key:a.key,i:a.i}}},{label:'준비하고 올게',action:()=>{}}]);
+   const r=gameState.currentRegion,b=gameState.badges[r],rival=a.who==='라이벌';
+   const team=a.ids?(rival?Balance.rival(r,b):roster(a.ids,a.lv)):null;
+   if(team)openFieldDialog(who,(rival&&b>0?'그동안 훨씬 강해졌어! 다시 승부하자. ':'')+a.line+'　'+Balance.preview(team),[{label:'배틀 시작',action:()=>{
+     if(rival)Balance.commit(r);
+     startTrainerBattle(who,team,team.at(-1).lv*(rival?40:24));
+     if(rival)battle.rival={r,step:b};
+     battle.errand={key:a.key,i:a.i}}},{label:'준비하고 올게',action:()=>{}}]);
    else {if(npc.role==='heal')healAllParty();openFieldDialog(who,complete(a))}
    return true;
  }
- function hud(){const a=task();if(a)document.getElementById('hud-quest-text').textContent=(a.i+1)+'/'+a.total+' · '+a.goal}
- function journal(){const a=task();return a?'<section class="case-file"><small>여행 기록 · '+(a.i+1)+' / '+a.total+'</small><h3>'+a.goal+'</h3>'+plans[gameState.currentRegion][gameState.badges[gameState.currentRegion]].slice(0,a.i).map(step=>'<p class="solved">✓ '+step[2]+'</p>').join('')+'</section>':''}
+ function hud(){const goal=Balance.goal();if(goal)document.getElementById('hud-quest-text').textContent=goal;const a=task();if(a)document.getElementById('hud-quest-text').textContent=(a.i+1)+'/'+a.total+' · '+a.goal}
+ function journal(){const a=task();return a?'<section class="case-file"><small>여행 기록 · '+(a.i+1)+' / '+a.total+'</small><h3>'+a.goal+'</h3>'+(a.role==='trail'?'<p>ESC → 탐험 지도에서 방문한 길로 이동하거나 첫 도로에서 북쪽으로 걸어가자. 길 중앙의 느낌표를 찾아보자.</p>':'')+stepsFor(gameState.currentRegion,gameState.badges[gameState.currentRegion]).slice(0,a.i).map(step=>'<p class="solved">✓ '+step[2]+'</p>').join('')+'</section>':''}
  return {task,complete,handle,hud,journal,team,practice,training};
 })();
 
@@ -3353,14 +3814,14 @@ const Route=(()=>{
       '19,8':'태초마을 · ← 우리 집  /  ↑ 마을 북쪽 출구는 1번도로  /  ↘ 오박사 연구소',
       '26,15':'오박사 연구소 · ↗ 입구  /  ↖ 주택가와 1번도로'},
   10:{'22,30':'1번도로 남쪽 · ↓ 태초마을  /  ↑ 상록시티 · 남쪽 풀숲 Lv.2~3, 중앙 Lv.3~4',
-      '18,6':'1번도로 북쪽 · ↑ 상록시티  /  ↓ 태초마을 · 북쪽 풀숲 Lv.3~5. 배지 2개부터 북동쪽에는 강한 포켓몬도 출현!'},
-  56:{'19,16':'상록시티 · ↓ 1번도로와 태초마을  /  ↗ 체육관  /  ↘ 포켓몬센터와 숍',
+      '18,6':'1번도로 북쪽 · ↑ 상록시티  /  ↓ 태초마을 · 북쪽 풀숲 Lv.3~5 · 더 강한 상대는 상록시티 북쪽 2번도로에서 만나요.'},
+  56:{'19,16':'상록시티 · ↓ 1번도로와 태초마을  /  ↑ 2번도로 / ↗ 체육관 / ↘ 포켓몬센터와 숍',
       '23,29':'상록시티 남문 · ↓ 1번도로  /  ↗ 주황 지붕은 센터, 파란 지붕은 숍. 체육관은 북동쪽.'},
   79:{'8,26':'연두마을 · ← 29번도로를 지나 무궁시티로  /  ↖ 공박사 연구소  /  ↘ 체육관 담당자',
       '11,23':'심향의 집 · → 입구  /  ↙ 29번도로 방면','10,33':'금선의 집 · → 입구  /  ↖ 마을 중심','3,21':'공박사 연구소 · → 입구  /  ↘ 연두마을 중심'},
   104:{'17,10':'29번도로 서쪽 · ← 무궁시티  /  → 연두마을','71,12':'29번도로 동쪽 · → 연두마을  /  ← 무궁시티 · 동쪽 풀숲 Lv.2~4'},
-  80:{'62,25':'무궁시티 · → 29번도로와 연두마을  /  ↗ 포켓몬센터  /  ↖ 숍  /  ↙ 체육관 담당자','71,22':'무궁시티 동쪽 · ← 시내, 포켓몬센터  /  ↘ 29번도로와 연두마을'},
-  900:{'18,16':'미로마을 · ↑ 털보박사 연구소  /  ↖ 포켓몬센터  /  ↗ 숍  /  ↘ 체육관  /  ↙ 첫 풀숲',
+  80:{'62,25':'무궁시티 · → 29번도로와 연두마을  /  ↗ 포켓몬센터  /  ↖ 숍  /  ↙ 체육관 담당자','71,22':'무궁시티 동쪽 · ↖ 30번도로 / ← 시내, 포켓몬센터  /  ↘ 29번도로와 연두마을'},
+  900:{'18,16':'미로마을 · ↑ 연구소 뒤 101번도로  /  ↖ 포켓몬센터  /  ↗ 숍  /  ↘ 체육관  /  ↙ 첫 풀숲',
        '11,15':'미로마을 서쪽 · ↖ 포켓몬센터  /  ↓ 초보자 풀숲 Lv.2~4  /  → 마을 중심'}
  };
  // Relocate two boards cut off by a ledge and a disconnected edge of the map.
@@ -3377,24 +3838,7 @@ const Route=(()=>{
    const line=sign(p.map,x,y);if(!line)return false;
    p.dir=d;openFieldDialog('길 안내판',line);return true
  }
- function wild(p,b){
-   const range=(a,z)=>a+Math.floor(Math.random()*(z-a+1));
-   const pick=ids=>ids[range(0,ids.length-1)];
-   if(p.map===10){
-     if(p.y<=10&&p.x>=30&&b>=2)return [pick([74,100,111,94,130]),range(10,13)];
-     if(p.y>=30)return [pick([16,19]),range(2,3)];
-     return [pick(p.y>=18?[16,19,21,25,23]:[19,21,23,41,54,25,27]),p.y>=18?range(3,4):range(3,5)];
-   }
-   if(p.map===104||p.map===80){
-     if(b>=2&&p.x<30&&p.y>=16)return [pick([198,228,246]),range(12,16)];
-     return [pick([161,163,179]),p.map===80||p.x<40?range(5,7):p.x<60?range(3,5):range(2,4)];
-   }
-   if(p.map===900){
-     if(b>=2&&p.x>=30)return [pick([304,318,322]),range(12,16)];
-     return [pick([261,263,276,280]),p.x<15?range(2,4):range(4,6)];
-   }
-   return [16,range(2,4)];
- }
+ function wild(p){return Trails.roll(p)}
  // Base experience and growth groups extracted from the supplied species.dat.
  const yields={"1":[64,"Parabolic"],"2":[142,"Parabolic"],"3":[263,"Parabolic"],"4":[62,"Parabolic"],"5":[142,"Parabolic"],"6":[267,"Parabolic"],"7":[63,"Parabolic"],"8":[142,"Parabolic"],"9":[265,"Parabolic"],"152":[64,"Parabolic"],"154":[263,"Parabolic"],"155":[62,"Parabolic"],"157":[267,"Parabolic"],"158":[63,"Parabolic"],"160":[265,"Parabolic"],"252":[62,"Parabolic"],"254":[265,"Parabolic"],"255":[62,"Parabolic"],"257":[265,"Parabolic"],"258":[62,"Parabolic"],"260":[268,"Parabolic"],"387":[64,"Parabolic"],"389":[263,"Parabolic"],"390":[62,"Parabolic"],"392":[267,"Parabolic"],"393":[63,"Parabolic"],"395":[265,"Parabolic"],"495":[62,"Parabolic"],"497":[264,"Parabolic"],"498":[62,"Parabolic"],"500":[264,"Parabolic"],"501":[62,"Parabolic"],"503":[264,"Parabolic"],"650":[63,"Parabolic"],"652":[265,"Parabolic"],"653":[61,"Parabolic"],"655":[267,"Parabolic"],"656":[63,"Parabolic"],"658":[265,"Parabolic"],"722":[64,"Parabolic"],"724":[265,"Parabolic"],"725":[64,"Parabolic"],"727":[265,"Parabolic"],"728":[64,"Parabolic"],"730":[265,"Parabolic"],"810":[62,"Parabolic"],"812":[265,"Parabolic"],"813":[62,"Parabolic"],"815":[265,"Parabolic"],"816":[62,"Parabolic"],"818":[265,"Parabolic"],"906":[62,"Parabolic"],"908":[265,"Parabolic"],"909":[62,"Parabolic"],"911":[265,"Parabolic"],"912":[62,"Parabolic"],"914":[265,"Parabolic"],"25":[112,"Medium"],"16":[50,"Parabolic"],"18":[240,"Parabolic"],"94":[250,"Parabolic"],"130":[189,"Slow"],"149":[300,"Slow"],"150":[340,"Slow"],"248":[300,"Slow"],"249":[340,"Slow"],"282":[259,"Slow"],"376":[300,"Slow"],"384":[340,"Slow"],"445":[300,"Slow"],"448":[184,"Parabolic"]};
  Object.assign(yields,{"26":[243,"Medium"],"169":[268,"Medium"],"208":[179,"Medium"],"388":[142,"Parabolic"],"391":[142,"Parabolic"],"394":[142,"Parabolic"],"430":[177,"Parabolic"],"464":[268,"Slow"],"475":[259,"Slow"],"496":[145,"Parabolic"],"499":[146,"Parabolic"],"502":[145,"Parabolic"],"651":[142,"Parabolic"],"654":[143,"Parabolic"],"657":[142,"Parabolic"],"723":[147,"Parabolic"],"726":[147,"Parabolic"],"729":[147,"Parabolic"],"811":[147,"Parabolic"],"814":[147,"Parabolic"],"817":[147,"Parabolic"],"907":[144,"Parabolic"],"910":[144,"Parabolic"],"913":[144,"Parabolic"]}); // added evolutions
@@ -3434,7 +3878,7 @@ const Route=(()=>{
  async function award(foe){
    const party=gameState.party.filter((m,i)=>battle.participants.has(i)&&m.hp>0);
    for(const m of party){
-     const xp=gain(m,foe,battle.mode==='trainer',party.length);
+     const xp=gain(m,foe,battle.mode==='trainer',party.length)*Owner.get('xp',1);
      if(!xp)continue;
      m.exp+=xp;
      setBattleMessage(Prologue.name(m)+' · 경험치 +'+xp+(party.length>1?' (참가 '+party.length+'마리)':''));
@@ -3445,12 +3889,255 @@ const Route=(()=>{
      }
    }
  }
- function types(m){return m.gimmick==='tera'?[POKEMON_DB[m.speciesId].types[0]]:POKEMON_DB[m.speciesId].types}
- function stab(m,t){return m.gimmick==='tera'&&types(m)[0]===t?2:POKEMON_DB[m.speciesId].types.includes(t)?1.5:1}
+ function types(m){return POKEMON_DB[m.speciesId].types}
+ function stab(m,t){return POKEMON_DB[m.speciesId].types.includes(t)?1.5:1}
  function reply(m){
    return Lessons.usable(m).find(x=>x.pp>0)
  }
  return {reply,sign,read,signs,wild,need,migrate,gain,award,reset,types,stab};
+})();
+
+</script>
+<script>
+const Trails=(()=>{
+ const regions=['kanto','johto','hoenn'],hub=[56,80,900],gate=[[21,7],[53,12],[19,5]];
+ const regionNames=['관동','성도','호연'];
+ const names=[
+ ['2번도로 · 산들길','솔빛마을','휘파람숲','3번도로 · 운송길','흰돌고개','메아리호수','4번도로 · 송전길','새벽전망대'],
+ ['30번도로 · 이슬길','해울마을','종소리숲','31번도로 · 등댓길','고동바위','은빛수로','32번도로 · 피난길','별물결곶'],
+ ['101번도로 · 샘길','물안개마을','비구름숲','102번도로 · 제방길','잿빛능선','쌍둥이샘','103번도로 · 바람길','하늘마루']
+ ];
+ // Each row starts with a grass-step encounter rate, followed by species, weight, and inclusive level range.
+ const data={
+  '10s':[13,[16,60,2,3],[19,40,2,3]],
+  '10m':[14,[16,50,3,4],[19,35,3,4],[21,15,4,4]],
+  '10n':[15,[16,40,3,5],[19,30,3,4],[21,20,4,5],[23,10,4,5]],
+  '104e':[12,[161,65,2,3],[163,35,2,4]],
+  '104w':[15,[161,45,3,5],[163,45,3,5],[179,10,4,5]],
+  80:[10,[163,50,4,6],[161,35,4,5],[179,15,5,6]],
+  '900w':[12,[261,55,2,3],[263,40,2,4],[276,5,3,4]],
+  '900e':[14,[263,45,3,5],[261,35,3,4],[276,16,4,5],[280,4,4,5]],
+  910:[16,[16,35,5,7],[19,30,5,7],[21,20,6,8],[23,10,6,8],[25,5,6,7]],
+  911:[9,[16,45,8,10],[19,30,8,10],[54,20,9,11],[25,5,10,11]],
+  912:[18,[41,35,13,16],[23,25,14,16],[17,20,18,18],[25,15,14,17],[120,5,16,17]],
+  913:[16,[27,35,19,22],[74,30,20,23],[21,20,19,20],[100,10,20,22],[95,5,22,24]],
+  914:[20,[74,35,24,27],[41,25,24,26],[75,20,26,29],[28,15,26,28],[111,5,28,30]],
+  915:[15,[54,35,30,33],[120,30,30,34],[42,20,31,34],[55,12,33,35],[130,3,35,36]],
+  916:[17,[100,30,36,39],[22,25,37,41],[101,20,38,41],[24,15,38,41],[26,10,40,42]],
+  917:[19,[75,35,42,46],[112,25,43,48],[18,20,44,48],[42,15,43,46],[94,5,47,50]],
+  920:[15,[161,40,5,7],[163,35,5,7],[179,20,6,8],[228,5,7,8]],
+  921:[9,[161,50,8,10],[179,30,9,11],[163,15,8,11],[198,5,10,11]],
+  922:[18,[163,35,13,16],[179,30,13,15],[162,20,15,18],[198,10,15,17],[214,5,17,18]],
+  923:[16,[180,35,19,22],[162,30,19,22],[164,20,20,23],[203,10,21,23],[228,5,20,24]],
+  924:[19,[228,35,24,27],[198,30,24,26],[214,20,26,28],[203,10,25,29],[246,5,27,29]],
+  925:[14,[164,35,30,33],[203,30,30,34],[180,20,31,33],[181,10,32,35],[247,5,34,36]],
+  926:[17,[162,30,36,40],[214,25,37,40],[229,20,37,41],[181,20,38,42],[169,5,39,42]],
+  927:[19,[164,30,42,46],[229,25,43,47],[247,20,44,48],[169,20,43,46],[208,5,46,50]],
+  930:[14,[261,45,5,7],[263,35,5,7],[276,16,6,8],[280,4,6,7]],
+  931:[9,[263,40,8,10],[276,35,8,11],[261,20,9,11],[280,5,9,11]],
+  932:[18,[276,35,13,16],[261,30,14,17],[263,20,13,16],[280,10,15,18],[304,5,16,18]],
+  933:[16,[263,30,19,20],[262,30,19,22],[318,20,20,23],[264,15,21,23],[281,5,21,23]],
+  934:[20,[322,40,24,27],[304,30,24,28],[277,20,25,29],[262,10,27,30]],
+  935:[15,[318,35,30,32],[277,25,31,34],[319,20,31,35],[281,15,30,32],[282,5,34,36]],
+  936:[17,[264,30,36,40],[305,25,36,40],[262,20,38,41],[323,20,38,42],[282,5,40,42]],
+  937:[19,[277,30,42,45],[323,25,44,47],[306,20,43,48],[319,20,43,47],[282,5,46,50]]
+ };
+ const base=i=>910+10*i,idx=r=>regions.indexOf(r);
+ const old=[
+ [['55','태초마을'],['10s','1번도로 남쪽'],['10m','1번도로 중앙'],['10n','1번도로 북쪽'],['56','상록시티']],
+ [['79','연두마을'],['104e','29번도로 동쪽'],['104w','29번도로 서쪽'],['80','무궁시티 동쪽']],
+ [['900w','미로마을 서쪽'],['900e','미로마을 동쪽']]
+ ];
+ function zone(p){
+   if(p.map===10)return p.y>=30?'10s':p.y>=18?'10m':'10n';
+   if(p.map===104)return p.x<40?'104w':'104e';
+   if(p.map===900)return p.x<20?'900w':'900e';
+   return String(p.map);
+ }
+ function rate(p){return p.map===906?20:data[zone(p)]?.[0]||0}
+ function roll(p,rng=Math.random){
+   const row=data[zone(p)];if(!row)return null;
+   let k=Math.floor(rng()*100);
+   for(const [id,weight,lo,hi] of row.slice(1)){
+     if(k<weight)return [id,lo+Math.floor(rng()*(hi-lo+1))];k-=weight;
+   }
+   throw Error('Invalid encounter table');
+ }
+ const labels={},actors={},pins={},dest={},indoors={};
+ function regionOf(id){return Math.floor((id-910)/10)}
+ function unlocked(id,s=gameState){return !dest[id]||s.badges[regions[regionOf(id)]]>=id%10}
+ function hint(r,b){const i=idx(r),j=Math.min(7,b);return names[i][j]+' · '+range(data[base(i)+j])}
+ function range(row){return 'Lv.'+Math.min(...row.slice(1).map(a=>a[2]))+'–'+Math.max(...row.slice(1).map(a=>a[3]))}
+ function pin(id,x,y,target,tx,ty,up){
+   FIELDS[id].links.push([x,y,target,tx,ty]);
+   (pins[id]??=[]).push({x,y,target,up});
+ }
+ function build(i,j){
+   const id=base(i)+j,w=40,h=30,n=w*h,town=j===1;
+   const m=FIELDS[id]={w,h,atlas:'tile21',auto:{1:'auto1',2:'auto2'},doors:[],above:[...FIELDS[900].above],links:[],layers:Array(3*n).fill(0),mask:Array(n).fill(0),grass:Array(n).fill(0)};
+   labels[id]=names[i][j];dest[id]=[20,26];
+   const rnd=(x,y)=>Math.abs(Math.sin(481*x+771*y+id*37)*91091)%1;
+   function cell(x,y,tile,solid=0,obj=0){
+     const a=y*w+x;m.layers[a]=tile;m.layers[a+n]=obj;m.layers[a+2*n]=0;m.mask[a]=solid?15:0;m.grass[a]=+(tile===390);
+   }
+   function stamp(x,y,first,nx,ny){
+     for(let a=0;a<nx;a++)for(let b=0;b<ny;b++)cell(x+a,y+b,401,1,first+a+8*b);
+   }
+   function tree(x,y){
+     if(j===4||j===7&&i===2)stamp(x,y,i===1?1224:1208,2,2);
+     else if(i===1||j===2&&i===0)stamp(x,y,872,2,2);
+     else stamp(x,y,872,2,2);
+   }
+   function pool(x,y,ww,hh){
+     for(let a=0;a<ww;a++)for(let b=0;b<hh;b++)cell(x+a,y+b,48+[[34,20,36],[16,0,24],[40,28,38]][b===0?0:b===hh-1?2:1][a===0?0:a===ww-1?2:1],1);
+   }
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++)cell(x,y,401);
+   const lanes=[
+    [20,12,24,20],[20,20,20,20],[20,28,11,20],[20,9,9,20],
+    [20,27,13,20],[20,20,28,20],[20,12,27,20],[20,22,14,20]
+   ][j].map((v,k)=>k===0||k===3?20:i===1?40-v:i===2?Math.floor((v+20)/2)+(k===1?3:-3):v);
+   const road=new Set();
+   function segment(x1,y1,x2,y2){
+     for(let y=Math.min(y1,y2);y<=Math.max(y1,y2)+1;y++)for(let x=Math.min(x1,x2);x<=Math.max(x1,x2)+1;x++)road.add(y*w+x);
+   }
+   const ys=[1,7+i,14,21-i,27];
+   for(let k=0;k<4;k++){
+     segment(lanes[k],ys[k],lanes[k],ys[k+1]);
+     if(k<3)segment(lanes[k],ys[k+1],lanes[k+1],ys[k+1]);
+   }
+   if(town)segment(6,14,33,14);
+   if(j===7)segment(12,5,26,5);
+   for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){
+     if(y===0||y===28||x===0||x===38||x===2||x===36||!town&&((x<5||x>34)&&rnd(x,y)<.65)){
+       if((i===1||j===2&&i===0)&&j!==4&&y===28)stamp(x,28,872,2,2);else tree(x,y);
+     }
+   }
+   if(!town){
+     for(let l=0;l<3;l++)for(let side=0;side<2;side++){
+       const x=side?24+Math.floor(rnd(l,3)*4):6+Math.floor(rnd(l,4)*4),y=4+l*8;
+       if((l+i+j+side)%5===0||j===5&&l===1){
+         if(![...road].some(a=>a%w>=x&&a%w<x+9&&Math.floor(a/w)>=y&&Math.floor(a/w)<y+6)&&!(l===1&&x<=lanes[2]+1&&x+8>=lanes[2]-2)){pool(x,y,9,6);continue}
+       }
+       for(let u=-1;u<10;u++)for(let v=0;v<6;v++){
+         if(Math.hypot((u-4)/5.9,(v-2.5)/3.7)+rnd(x+u,y+v)*.19<1.13)cell(x+u,y+v,390);
+       }
+     }
+     for(let y=4;y<26;y+=4)for(let x=5;x<35;x+=4){
+       if(rnd(x,y)>(j===2?.85:.43)||[0,1,2,40,41,42,80,81,82].some(k=>road.has(y*w+x+k)||m.mask[y*w+x+k]))continue;
+       if(rnd(y,x)<.66)tree(x,y);else cell(x,y,401,1,[851,852,853,1241,1240][(j+i+x)%5]);
+     }
+     if(j===5||j===3&&i===1||j===7&&i===1)pool(4,11,32,8);
+   }
+   for(const a of road){
+     const x=a%w,y=Math.floor(a/w),bridge=(j===5||j===3&&i===1||j===7&&i===1)&&y>=11&&y<=18;
+     cell(x,y,bridge?707+(x%2):546);
+   }
+   for(let y=3;y<27;y++)for(let x=4;x<36;x++){
+     const a=y*w+x;if(m.layers[a]!==401||m.mask[a]||road.has(a))continue;
+     if(rnd(x,y)>.925)cell(x,y,401,0,[852,853,851,852,853][(x+y+j)%5]);
+   }
+   if(town){
+     const homes=[[902,9,11,2,3,5,4,'포켓몬센터',[7,2,'heal','heal']],[903,28,11,1,3,6,4,'프렌들리숍',[2,3,'shop','shop']],[905,9,22,1,5,5,6,'민가',[4,6,'woman','guide']]];
+     for(const [k,[src,sx,sy,dx,dy,ww,hh,title,npc]] of homes.entries()){
+       const tx=[[10,30,10],[29,10,28],[12,27,8]][i][k],ty=k===2?23:11;
+       const source=FIELDS[900],room=950+i*3+k;
+       for(let u=0;u<ww;u++)for(let v=0;v<hh;v++){
+         const a=(ty-dy+v)*w+tx-dx+u,b=(sy-dy+v)*40+sx-dx+u;
+         for(let z=0;z<3;z++)m.layers[a+z*n]=source.layers[b+z*1280];
+         m.mask[a]=15;
+       }
+       for(let y=ty+1;y<=(k===2?25:14);y++)cell(tx,y,546);
+       m.doors.push([tx,ty,...source.doors.find(a=>a[0]===sx&&a[1]===sy).slice(2)]);
+       const entry=source.links.find(a=>a[2]===src);
+       m.links.push([tx,ty,room,entry[3],entry[4]]);
+       FIELDS[room]={...FIELDS[src],links:FIELDS[src].links.map(a=>[a[0],a[1],id,tx,ty+1])};
+       labels[room]=labels[id]+' · '+title;actors[room]=[npc];indoors[room]=id;
+     }
+     const left=i===1?5:25;
+     for(let x=left;x<left+9;x++)for(let y=18;y<24;y++)cell(x,y,390);
+     pool(i===1?24:8,4,7,3);
+   }
+   const px=lanes[2],py=16;
+   for(let x=px-2;x<=px+1;x++)for(let y=py-1;y<=py+1;y++)cell(x,y,j===5||j===3&&i===1||j===7&&i===1?707+x%2:546);
+   actors[id]=[[px-1,py,['kid','woman','boy','scientist','girl','woman','scientist','boy'][(j+i)%8],'trail']];
+   for(let y=26;y<=28;y++)for(let x=19;x<=22;x++)cell(x,y,546);
+   for(let x=19;x<=22;x++)for(let y=1;y<4;y++)cell(x,y,546);
+   if(j===7)for(let x=18;x<=22;x+=2)tree(x,1);
+   cell(18,25,401,1,1337);
+   Route.signs[id]={'18,25':labels[id]+' · '+range(data[id])+'　↑ '+(j<7?names[i][j+1]+' (배지 '+(j+1)+'개)':'전망대')+'　↓ '+(j?names[i][j-1]:labels[hub[i]])};
+ }
+ function init(){
+   const town=FIELDS[80];for(let x=55;x<=56;x++)for(let y=8;y<=10;y++){const a=y*town.w+x;town.layers[a]=384;town.layers[a+2*town.w*town.h]=676;town.grass[a]=1}
+   for(let i=0;i<3;i++){
+     const h=hub[i],[x,y]=gate[i],first=base(i);
+     labels[h]=['상록시티','무궁시티','미로마을'][i];
+     for(let j=0;j<8;j++)build(i,j);
+     pin(h,x,y,first,20,26,true);
+     for(let j=0;j<8;j++)for(const xx of [20,21]){
+       const id=first+j;
+       if(j<7)pin(id,xx,1,id+1,xx,26,true);
+       pin(id,xx,28,j?id-1:h,j?xx:x,j?3:y+1,false);
+     }
+   }
+ }
+ init();
+ function visited(id){return !!gameState.explored?.[id]}
+ function arrive(id){
+   if(!dest[id])return;
+   (gameState.explored??={})[id]=true;
+ }
+ function jump(id){
+   const s=gameState,i=idx(s.currentRegion),[x,y]=gate[i];
+   if(s.safari||s.tutorial&&s.tutorial.stage!=='done'||!s.party.length||!unlocked(id))return;
+   if(id!==hub[i]&&(regionOf(id)!==i||id!==base(i)&&!visited(id)))return;
+   const [u,v]=dest[id]||[x,y+1];
+   Scenes.run('region',()=>{
+     document.getElementById('adventure-panel').close();Overworld.reset();
+     s.playerPos={map:id,x:u,y:v,dir:'up'};arrive(id);updateWorldHud();Journey.save();
+   },id)
+ }
+ function book(selected){
+   const s=gameState,i=idx(s.currentRegion),r=s.currentRegion,first=base(i),home=hub[i],p=s.playerPos;
+   const rows=[...old[i],...names[i].map((name,j)=>[String(first+j),name])];
+   const here=String(indoors[p.map]||zone(p)),a=Chapters.task();
+   const k=selected??(rows.some(v=>v[0]===here)?here:String(a&&dest[a.map]?a.map:first));
+   const row=data[k],id=Number(k),target=rows.find(v=>v[0]===k),field=!!dest[id];
+   const can=!s.safari&&(!s.tutorial||s.tutorial.stage==='done')&&s.party.length;
+   const travel=can&&field&&unlocked(id)&&(id===first||visited(id));
+   const hint=field?(unlocked(id)?'남쪽 입구에서 길을 따라 북쪽으로 이동하세요.':'입장하려면 이 지방 배지 '+id%10+'개가 필요해요.'):'';
+   const homeButton=can?'<button data-go="'+home+'">'+labels[home]+' 복귀</button>':'';
+   Journey.view('<div id="atlas97"><small>'+regionNames[i]+'지방　 /　 현장 도감</small><h2>탐험 지도</h2><p>'+labels[home]+' 북쪽의 표시를 따라가세요. 방문한 길은 바로 이동할 수 있어요.</p>'+
+    '<div class="atlas-actions">'+(can?'<button data-go="'+first+'">'+names[i][0].split(' ·')[0]+' 입구</button>':'')+homeButton+'<button id="close-atlas">닫기</button></div>'+
+    '<div class="atlas-index">'+rows.map(([key,title])=>'<button data-map="'+key+'" aria-pressed="'+(key===k)+'">'+(here===key?'● ':a?.map===+key?'! ':'')+title.split(' · ')[0]+(dest[key]&&!unlocked(+key)?'  🔒':'')+'</button>').join('')+'</div>'+
+    '<h3>'+target[1]+'</h3>'+(row?'<p>수풀 한 걸음당 조우 '+row[0]+'% · '+range(row)+'</p><div class="atlas-row"><b>포켓몬</b><b>레벨</b><b>조우 시 비율</b></div>'+
+     row.slice(1).map(([n,wt,l,h])=>'<div class="atlas-row"><span>'+renderPokemonImg(n,false,'mini')+POKEMON_DB[n].name+'</span><span>'+l+(l===h?'':'–'+h)+'</span><strong>'+wt+'%</strong></div>').join(''):'<p>안전 구역 · 야생 포켓몬이 나오지 않아요.</p>')+
+     '<p>'+hint+'</p>'+(travel?'<button class="primary" data-go="'+id+'">이곳으로 이동</button>':'')+'</div>');
+   const panel=document.getElementById('adventure-panel');
+   panel.oncancel=null;panel.onkeydown=null;panel.scrollTop=0;
+   panel.querySelectorAll('[data-map]').forEach(el=>el.onclick=()=>book(el.dataset.map));
+   panel.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>jump(+el.dataset.go));
+   document.getElementById('close-atlas').onclick=()=>panel.close();
+ }
+ function draw(c,id,ox,oy,beat){
+   for(const {x,y,target,up} of pins[id]||[]){
+     if(x===21&&dest[id])continue;
+     const cx=32*x+(dest[id]?32:16)-ox,cy=y*32+16-oy;
+     c.save();c.translate(cx,cy);
+     const ready=unlocked(target);
+     c.fillStyle='#092338e8';c.font='bold 12px sans-serif';c.textAlign='center';
+     const line=(up?'▲ ':'▼ ')+labels[target].split(' · ')[0]+(ready?'':' · 배지 '+target%10);
+     const width=c.measureText(line).width+16;
+     c.fillRect(-width/2,-10,width,21);c.fillStyle=ready?'#94ffe6':'#ffcf6f';c.fillText(line,0,5);c.restore();
+   }
+ }
+ function stepNotice(id){
+   const next=labels[id];openFieldDialog('탐방 안내',next+'은 이 지방 배지 '+id%10+'개부터 들어갈 수 있어요. ESC 메뉴의 탐험 지도에서 출현 정보를 확인하세요.');
+ }
+ function resident(id){
+   if(!dest[id])return false;
+   openFieldDialog(labels[id].split(' · ')[0]+' 주민','이 근처 수풀에는 '+POKEMON_DB[data[id][1][0]].name+'도 살고 있어. 가끔 '+POKEMON_DB[data[id].at(-1)[0]].name+'도 보여. 출현 정보는 탐험 지도에서 확인해 봐!');return true;
+ }
+ return {labels,actors,rate,roll,book,hint,arrive,draw,resident,stepNotice,unlocked,dest,indoors,data,base,idx,names,zone};
 })();
 
 </script>
@@ -3459,23 +4146,79 @@ const Route=(()=>{
 // Regional cases and capture rules. Flags belong to the save, never to the browser profile.
 const Quest=(()=>{
  const thresholds=[2,5,7], regions=['kanto','johto','hoenn'];
- const cases={
-  kanto:[
-   ['사라진 명찰','로켓단 조무래기','센터에 맡긴 포켓몬의 명찰이 사라졌어. 같은 번호를 단 운반 상자가 체육관에 도착했대!','명찰을 되찾았다. 뒷면의 숫자는 다음 운송 날짜였다.',[16,25]],
-   ['빈 운반 상자','로켓단 간부','상자는 모두 비어 있어. 사람들을 이쪽으로 유인한 사이 누군가 연구소의 출입증을 노리고 있어!','출입증을 지켰다. 기록에 남은 마지막 목적지는 상록시티의 제단이다.',[18,94,130]],
-   ['기억의 주인','비주기','비주기가 뮤츠의 기억을 담은 기록을 가져가려 해. 지금 제단의 연결을 끊어야 해!','포켓몬들을 가족에게 돌려보냈다. 제단에는 손바닥만 한 빛이 남았다.',[94,130,149]]
+ const books={
+ kanto:{
+  title:'이름이 사라진 날',site:'상록시티 중앙의 수호자',map:56,
+  cases:[
+   ['두 번째 주인','로켓단 조무래기','명찰 뒷면에 이름을 하나 더 새겼다. 녀석이 새 이름에 대답하면 주인이 바뀌는 거지. 자, 눈앞에서 보여 주마!','상자 밑에서 똑같은 파란 실이 수백 가닥 나왔다. 실마다 다른 포켓몬의 명찰이 묶여 있었다.'],
+   ['빈 상자의 목소리','로켓단 간부','주인 목소리를 흉내 내는 건 쉬워. 곤란한 건 녀석들이 냄새로 가짜를 알아차린다는 거야. 그래서 그 기억부터 지우기로 했지.','연구소에서 도난당한 건 뮤츠가 처음 눈을 뜬 순간의 뇌파 기록이었다. 파일에 붙은 지명은 상록시티.'],
+   ['처음 만난 날','비주기','버려진 녀석이 주인을 기다리다 길에서 잠드는 걸 봤나? 뮤츠의 힘으로 그 기억을 지우면 고통도 끝난다. 새 주인은 내가 고르지.','뮤츠가 중계기를 부쉈다. 소년이 손을 내밀자 꼬렛은 한참 냄새를 맡고 나서야 그 손 위에 턱을 얹었다.']
   ],
-  johto:[
-   ['이상한 주파수','로켓단 잔당','29번도로에서 같은 구조 신호가 반복돼. 신호를 따라간 포켓몬들이 길을 잃고 있어.','송신기를 끄자 숲이 조용해졌다. 장치에 바닷물이 묻어 있다.',[198,228]],
-   ['물결 속 암호','신생 로켓단 간부','바닷속 소리를 흉내 낸 신호가 루기아를 불러내고 있어. 중계기를 멈춰 줘!','중계기에서 아폴로의 마지막 방송 예고를 찾았다.',[164,203,229]],
-   ['마지막 방송','아폴로','아폴로가 폭풍의 소리로 마을을 비우려 해. 방송이 시작되기 전에 송신 장치를 멈추자!','가짜 신호가 사라졌다. 파도 너머로 낮고 긴 울음이 돌아왔다.',[229,181,248]]
+  start:'소년이 휘파람을 불었다. 상자 안에서도 똑같은 소리가 났다. 꼬렛이 두 소리 사이에서 몸을 웅크린다.',
+  pick:['소년과 꼬렛 곁에 남는다','상자를 옮긴 사람을 쫓는다'],
+  find:['소년이 휘파람을 멈추고 쪼그려 앉았어. 그러자 꼬렛이 제 발로 다가왔어. 그 녀석은 기다려 줄 사람이 필요했나 봐.','트럭에서 명부를 찾았어. 모든 명찰의 새 주인 칸에 같은 이름이 적혀 있어. 비주기.'],
+  second:['난 그날 꼬렛을 억지로 안아 올리려고 했어. 넌 기다렸지. 그런데 기다려도 돌아오지 않으면 어떡하지?','그 명부를 센터에 보냈어. 주인이 바뀐 적 없는 내 파트너까지 이미 비주기 앞으로 등록됐대.'],
+  crisis:'모든 명찰이 한꺼번에 울렸다. 파트너가 네 손을 피한다. 꺼진 화면에 글자가 떠오른다. 「내가 태어난 날을, 누가 다시 틀고 있지?」',
+  reply:['나는 내 이름을 고르지 못했다. 저 아이는 누구에게 갈지 스스로 고르게 두겠다.','명부 맨 위에 내 이름이 있군. 그 아래에는 네 친구의 이름도. 이 명부는 여기서 끝이다.'],
+  close:'꼬렛이 집으로 돌아왔어. 그런데 부서진 중계기에서 성도 쪽으로 누가 계속 구조 신호를 보내고 있어. 우리 목소리로.',
+  returnLine:'그날 넌 내게 명령하지 않았다. 이번엔 내가 먼저 부탁하지. 네 파트너와 겨뤄 보고 싶다.'
+ },
+ johto:{
+  title:'세 번 울리는 바다',site:'29번도로 북서쪽 수호자',map:104,
+  cases:[
+   ['네 번째 울음','로켓단 잔당','성도까지 잘 들리더군. 관동에서 보낸 그 목소리 말이야. 세 번 울리면 배들이 멈추고 네 번째엔 바다가 대답한다.','녹음기에서 네 번째 소리만 지워지지 않는다. 녹음된 소리가 아니다. 먼바다에서 지금도 누군가 응답하고 있다.'],
+   ['폭풍을 파는 사람들','신생 로켓단 간부','구조 신호를 따라 루기아가 떠오를 때마다 파도가 배를 밀어내지. 우리가 허락한 배만 다닐 수 있다면 항구는 누구 것이 될까?','항로 통행증 뒷면에 대피선 번호가 적혀 있다. 오늘 밤 입항 예정인 마지막 배다.'],
+   ['마지막 배','아폴로','한 척만 더 돌려보내면 모든 선장이 내 통행증을 사겠지. 루기아는 구조 요청을 절대 외면하지 않아. 그게 녀석의 약점이다.','루기아가 날개를 접었다. 거친 물결 사이로 가느다란 항로가 열리고, 마지막 배가 불을 두 번 깜빡였다. 전원 무사.']
   ],
-  hoenn:[
-   ['말라 가는 샘','마그마단 조사대','미로마을의 샘이 바닥을 드러냈어. 지하로 열을 보내는 장치가 작동 중이야.','가열 장치를 멈췄다. 냉각수 조절판은 누군가 이미 떼어 갔다.',[257,323]],
-   ['거꾸로 흐르는 물','아쿠아단 아강','아강이 조절판을 뒤집어 물길을 마을로 돌렸어. 강이 넘치기 전에 되찾아야 해!','물길을 복구했다. 두 장치의 진동이 하늘까지 닿고 있다.',[260,319,282]],
-   ['두 갈래의 하늘','마그마단 마적','마적이 마지막 열원을 켜려 해. 아강이 수문을 잡는 동안 네가 마적을 막아 줘!','두 조직이 장치를 철거했다. 구름 사이로 초록빛 궤적이 길게 이어졌다.',[257,376,306]]
-  ]
- };
+  start:'라디오에서 네 목소리가 들린다. “여기야, 구해 줘!” 곧이어 잡음 사이로 작은 목소리가 섞인다. “여긴 진짜로 물이 차고 있어요.”',
+  pick:['작은 목소리에 답한다','가짜 신호의 간격을 잰다'],
+  find:['배에 타고 있던 아이가 대답했어. 무전기가 꺼져도 손전등을 두 번 깜빡이기로 약속했어.','가짜는 정확히 세 번씩 반복돼. 그런데 저 멀리 두 번씩 깜빡이는 불빛은 매번 조금씩 늦어져.'],
+  second:['그 아이가 또 연락해 왔어. 항구가 닫혀서 아직도 집에 못 갔대. 이젠 손전등 건전지도 거의 다 썼나 봐.','네가 재 둔 간격대로 잡음을 걸러 냈어. 그 뒤에 아이 목소리가 남았어. 저 배에는 아직 사람이 있어.'],
+  crisis:'송신탑의 불이 꺼져도 울음은 멈추지 않는다. 파도 꼭대기에서 거대한 날개가 솟는다. 그 아래 작은 불빛이 한 번, 그리고 한 번 더.',
+  reply:['약속한 신호야! 내가 등대에서 두 번 답할게. 루기아가 볼 수 있게 너도 같이 비춰 줘!','세 번짜리 가짜 신호는 이제 다 지웠어. 두 번씩 깜빡이는 저 불빛을 따라가자!'],
+  close:'배에서 내린 아이가 건넨 건 호연의 기상도였어. 송신기 부품을 주문한 곳이 두 군데야. 한쪽은 비를, 다른 쪽은 가뭄을 주문했어.',
+  returnLine:'저 멀리서 불빛이 두 번 깜빡였다. 이번에는 구조 요청이 아니다. 루기아가 잔잔한 물 위에 내려앉아 너를 기다린다.'
+ },
+ hoenn:{
+  title:'하늘을 빌린 두 사람',site:'미로마을 중앙에서 남서쪽의 수호자',map:900,
+  cases:[
+   ['마른 샘의 약속','마그마단 조사대','작년 홍수 때 우리 마을은 지도에서 사라졌어. 땅을 말려 새 집을 세우겠다는 게 잘못이야? 샘 하나쯤은 포기해야지!','가열 장치 안에 성도의 송신기가 들어 있다. 안테나는 샘이 아니라 구름 위를 향하고 있었다.'],
+   ['거꾸로 놓인 수문','아쿠아단 아강','마적이 물길을 말려 버리면 바닷가 마을은 끝이야. 레쿠쟈가 폭풍을 몰고 오게 만들면 저 땅에도 다시 물이 흐를 거다!','성도의 구조 신호를 하늘로 쏘아 올려 두 조직 모두 레쿠쟈를 부르고 있다. 서로 반대인 명령이 겹칠 때마다 폭풍의 눈이 미로마을 쪽으로 움직인다.'],
+   ['하늘의 주인','마그마단 마적','수문을 열면 겨우 되찾은 집들이 또 잠겨. 레쿠쟈에게 이 구름을 걷어 내라고 딱 한 번만 더 명령하겠다. 비켜라!','두 송신기가 멎었다. 레쿠쟈가 폭풍을 먼바다로 이끌었다. 그날 밤, 샘가에 지그제구리의 발자국이 다시 찍혔다.']
+  ],
+  start:'샘 바닥에서 아이의 장화 한 짝과 물고기 그물이 나왔다. 붉은 옷의 남자와 푸른 옷의 여자가 서로 자기 마을 물건이라고 한다.',
+  pick:['장화의 주인을 찾는다','그물에 묶인 매듭을 푼다'],
+  find:['장화 안에 주소가 적혀 있어. 마그마단이 지키려는 마을이야. 그런데 장화를 꿰맨 실은 어부들이 쓰는 실이래.','매듭 속에서 피난 명단을 찾았어. 어부들이 홍수 때 건져 낸 사람들 중에 마그마단 단원들이 있어.'],
+  second:['그 장화를 꿰맨 사람이 아강이래. 예전에 직접 아이를 업고 강을 건넜대. 그런데 지금은 그 집에 물을 보내고 있어.','피난 명단 첫 줄이 마적이야. 아강이 구해 낸 사람이 이번에는 아강의 마을을 말리고 있는 거야.'],
+  crisis:'비가 옆으로 쏟아진다. 레쿠쟈가 두 송신탑 사이를 맴돌며 포효한다. 마적은 아직도 스위치 위에 손을 얹고 있다.',
+  reply:['이 장화… 내가 업고 건넌 애 거야. 마적, 그 애가 사는 집부터 같이 지키자. 내가 먼저 수문을 닫겠다.','내 이름이 왜 거기… 그날 밧줄을 던진 배가 아강의 배였나? 송신기를 내려놓겠다. 수문을 같이 잡아 줘.'],
+  close:'처음엔 내가 너보다 강해지면 누구든 지킬 수 있을 줄 알았어. 오늘은 둘이서 젖은 밧줄 하나 당기는 게 더 어렵더라. 다음엔 손 좀 빌려 줘.',
+  returnLine:'먹구름 하나 없는 하늘에 긴 그림자가 원을 그린다. 송신기는 꺼져 있다. 레쿠쟈가 스스로 너를 찾아왔다.'
+ }};
+ const cases=Object.fromEntries(Object.entries(books).map(([r,b])=>[r,b.cases]));
+ const choice=r=>gameState.decisions?.[r]===1?1:0;
+ const recorded=r=>[0,1].includes(gameState.decisions?.[r]);
+ function pages(lines,done){
+   let n=0;
+   function advance(){
+     if(n===lines.length){done?.();return}
+     const [who,text,id]=lines[n++];
+     openFieldDialog(who,text,null,advance);
+     if(id)document.getElementById('legend-portrait').innerHTML=renderPokemonImg(id);
+   }
+   advance();
+ }
+ function ending({r,i},result){
+   const b=books[r],name=gameState.rivalName,leg=REGIONS_DATA[r].legendary;
+   if(i!==2){openFieldDialog('사건 수첩',result);return}
+   const speaker=r==='kanto'?leg.name:r==='johto'?name:choice(r)?'마적':'아강';
+   pages([['제단 · '+b.title,b.crisis,leg.id],[speaker,b.reply[choice(r)],leg.id],['사건 수첩',result,leg.id],[name,b.close]]);
+ }
+ function marker(){
+   const r=gameState.currentRegion;
+   if(due(r)&&stage(r)===2)return {map:r==='johto'&&gameState.playerPos?.map===80?80:books[r].map,role:'legend'};
+ }
+ function returnLine(r){return books[r].returnLine}
  const locations={kanto:'상록시티',johto:'29번도로 또는 무궁시티',hoenn:'미로마을'};
  const rates={16:255,18:70,25:190,94:45,130:45,149:45,150:3,248:45,249:3,282:45,376:3,384:3,445:45,448:45};
  Object.assign(rates,{"26":75,"169":90,"208":25,"388":45,"391":45,"394":45,"430":30,"464":30,"475":45,"496":45,"499":45,"502":45,"651":45,"654":45,"657":45,"723":45,"726":45,"729":45,"811":45,"814":45,"817":45,"907":45,"910":45,"913":45}); // added evolutions
@@ -3484,7 +4227,7 @@ const Quest=(()=>{
  const balls={pokeball:1,greatball:1.5,ultraball:2.2,masterball:Infinity};
  const effects={poison:['독',1.5],burn:['화상',1.5],sleep:['잠듦',2.5],freeze:['얼음',2.5],paralysis:['마비',1.5]};
  const count=()=>new Set(gameState.caughtIds).size;
- const shinyRate=()=>count()>=10?1/512:1/1024;
+ const shinyRate=()=>Owner.rate('shine',count()>=10?1/512:1/1024);
  const stage=r=>gameState.cases?.[r]||0;
  const due=r=>stage(r)<3&&gameState.badges[r]>=thresholds[stage(r)];
  function caught(r){
@@ -3494,6 +4237,7 @@ const Quest=(()=>{
  function available(r){return !!gameState.titles?.[r]&&stage(r)===3&&!caught(r)}
  function clue(r){
    const i=stage(r),name=REGIONS_DATA[r].legendary.name;
+   if(marker())return books[r].site+'에게 가자 · '+cases[r][2][0];
    if(due(r))return '체육관 또는 '+locations[r]+' 수호자에게 가자 · '+cases[r][i][0];
    if(i<3)return '배지 '+thresholds[i]+'개를 모으면 다음 사건이 시작돼.';
    if(caught(r))return name+' 포획 완료';
@@ -3508,15 +4252,33 @@ const Quest=(()=>{
      openFieldDialog('전설의 수호자',caught(r)?'이미 이 지방의 전설과 인연을 맺었구나. 같은 전설은 한 번만 잡을 수 있단다.':clue(r));
      return true;
    }
-   const [title,foe,story,,team]=cases[r][i];
-   openFieldDialog('사건 '+(i+1)+' · '+title,story,[
-    {label:foe+'에게 도전',action:()=>{
-      const lv=10+26*regions.indexOf(r)+2*thresholds[i];
-      startTrainerBattle(foe,team.map((id,k)=>({id,lv:lv+k})),1200+600*i,false);
-      battle.incident={r,i};
-    }},
-    {label:'준비하고 올게',action:()=>{}}
-   ]);return true;
+   const [title,foe,story]=cases[r][i],team=Balance.incident(r,i);
+   const book=books[r],name=gameState.rivalName;
+   if(i===2&&npc.role!=='legend'){
+     openFieldDialog('긴급 연락',name+'에게서 연락이 왔어. '+book.site+'에게 가 줘. 거기서 마지막 송신을 막아야 해!');return true
+   }
+   function face(){
+     openFieldDialog(foe+' · '+title,story+'　'+Balance.preview(team),[
+      {label:'승부하자!',action:()=>{
+        startTrainerBattle(foe,team,team.at(-1).lv*48,false);
+        battle.incident={r,i};
+      }},
+      {label:'준비하고 올게',action:()=>{}}
+     ]);
+   }
+   function choose(){
+     openFieldDialog(name,book.start,book.pick.map((label,j)=>({label,action:()=>{
+       (gameState.decisions??={})[r]=j;Journey.save();
+       pages([[name,book.find[j]]],face);
+     }})));
+   }
+   if(!recorded(r)){
+     if(i===0)choose();
+     else pages([[name,'잠깐, 이걸 봐. 그날 우리가 놓친 단서가 있어.']],choose);
+   }else if(i===1)pages([[name,book.second[choice(r)]]],face);
+   else if(i===2)pages([[name,book.find[choice(r)]],['전설의 수호자','제단이 떨리는구나. '+REGIONS_DATA[r].legendary.name+'의 울음이 가까워지고 있어. 내가 사람들을 대피시키마.']],face);
+   else face();
+   return true;
  }
  function resolve({r,i}){
    if(gameState.currentRegion!==r||i!==stage(r)||!due(r))return '';
@@ -3528,11 +4290,14 @@ const Quest=(()=>{
  }
  function journal(){
    const r=gameState.currentRegion;
-   return '<section class="case-file"><small>'+REGIONS_DATA[r].name+'　·　사건 수첩 '+stage(r)+'/3</small><h3>'+clue(r)+'</h3>'+
-    cases[r].map(([title,foe,,result],i)=>'<p class="'+(stage(r)>i?'solved':stage(r)===i?'next':'')+'">'+(stage(r)>i?'✓ ':'배지 '+thresholds[i]+'개 · ')+title+' — '+foe+(stage(r)>i?'<br>'+result:'')+'</p>').join('')+
+   const b=books[r],j=choice(r);
+   return '<section class="case-file"><small>'+REGIONS_DATA[r].name+'　·　사건 수첩 '+stage(r)+'/3</small><h3>'+b.title+'</h3><p class="next">'+clue(r)+'</p>'+
+    (recorded(r)?'<p class="solved">내 선택 · '+b.pick[j]+'<br>'+b.find[j]+'</p>':'')+
+    cases[r].map(([title,foe,,result],i)=>stage(r)>i?'<p class="solved">✓ '+title+' · '+foe+'<br>'+result+'</p>':'<p>배지 '+thresholds[i]+'개 · '+(stage(r)===i&&due(r)?title:'???')+'</p>').join('')+
+    (stage(r)===3?'<p>여행 동료의 기록<br>'+b.close+'</p>':'')+
     '<p>전설의 수호자 · '+locations[r]+'<br>'+REGIONS_DATA[r].legendary.name+' Lv.'+REGIONS_DATA[r].legendary.lv+' · '+(caught(r)?'포획 완료':available(r)?'도전 가능':'사건 3건 해결 및 챔피언 등극 필요')+'</p><p>'+charm()+'</p><p>야생 포획 · 수면과 얼음 2.5배, 마비 1.5배. 야생 포켓몬의 HP가 낮을수록 유리해. 가방에서 볼별 확률을 확인해 봐.</p></section>';
  }
- function charm(){return count()>=10?'빛나는부적 보유 · 이로치 1/512':'빛나는부적까지 도감 '+count()+'/10종 · 이로치 1/1,024'}
+ function charm(){if(Owner.get('shine',null)!==null)return '이로치 확률 · '+Owner.get('shine',0)+'% (직접 설정)';return count()>=10?'빛나는부적 보유 · 이로치 1/512':'빛나는부적까지 도감 '+count()+'/10종 · 이로치 1/1,024'}
  function hud(){
    const r=gameState.currentRegion;
    if(due(r)||available(r))document.getElementById('hud-quest-text').textContent=clue(r);
@@ -3540,6 +4305,7 @@ const Quest=(()=>{
  function chance(mon,key,practice=false){
    if(!Object.hasOwn(balls,key)||mon.hp<=0)return 0;
    if(practice||key==='masterball')return 1;
+   if(Owner.get('catch',null)!==null)return Owner.rate('catch',0);
    const hp=(3*mon.maxHp-2*mon.hp)/(3*mon.maxHp);
    return Math.min(.95,(rates[mon.speciesId]??45)/255*hp*balls[key]*(effects[mon.condition]?.[1]||1));
  }
@@ -3551,11 +4317,6 @@ const Quest=(()=>{
    if(k==='freeze'&&type.includes('ice')||k==='paralysis'&&type.includes('electric'))return false;
    m.condition=k;m.remaining=k==='paralysis'?0:2;
    return true;
- }
- function secondary(m,key){
-   if(battle.mode!=='wild'||battle.lesson||m.condition)return;
-   const k=key==='iceBeam'?'freeze':['thunderShock','thunderbolt','voltTackle'].includes(key)?'paralysis':null;
-   if(k&&Math.random()<(k==='freeze' ? .1 : .2)&&inflict(m,k))setBattleMessage(POKEMON_DB[m.speciesId].name+' · '+label(m)+' 상태!');
  }
  function blocked(m){
    if(!m.condition||m.condition==='poison'||m.condition==='burn')return false;
@@ -3572,7 +4333,7 @@ const Quest=(()=>{
    if(battle.lesson==='capture'&&it.key!=='pokeball')return '연습용 몬스터볼 사용';
    return '포획률 '+Number((100*chance(m,it.key,battle.lesson==='capture')).toFixed(2))+'%'+(m.condition?' · '+label(m):'');
  }
- return {shinyRate,encounter,resolve,journal,hud,charm,available,chance,inflict,secondary,blocked,clear,label,tip,balls,due};
+ return {ending,marker,returnLine,shinyRate,encounter,resolve,journal,hud,charm,available,chance,inflict,blocked,clear,label,tip,balls,due};
 })();
 
 </script>
@@ -3758,22 +4519,23 @@ const Controls=(()=>{
 const Overworld=(()=>{
  const $=id=>document.getElementById(id);
  const starts={kanto:[55,23,9],johto:[79,9,26],hoenn:[900,19,15]};
- const labels={155:"내 방 · 2층",154:"우리 집 · 1층",900:'미로마을 · 임시 맵',901:'털보박사 연구소',902:'포켓몬센터',903:'프렌들리숍',904:'리그 체육관',905:'민가',55:'태초마을',10:'1번도로',56:'상록시티',79:'연두마을',104:'29번도로',80:'무궁시티',157:'오박사 연구소',158:'포켓몬센터',159:'프렌들리숍',194:'상록체육관',279:'공박사 연구소',280:'포켓몬센터',283:'프렌들리숍'};
+ const labels={906:'사파리존',155:"내 방 · 2층",154:"우리 집 · 1층",900:'미로마을',901:'털보박사 연구소',902:'포켓몬센터',903:'프렌들리숍',904:'리그 체육관',905:'민가',55:'태초마을',10:'1번도로',56:'상록시티',79:'연두마을',104:'29번도로',80:'무궁시티',157:'오박사 연구소',158:'포켓몬센터',159:'프렌들리숍',194:'상록체육관',279:'공박사 연구소',280:'포켓몬센터',283:'프렌들리숍'};
  const actors={
- 900:[[18,13,'birch','prof'],[23,15,'trainer','trainer'],[14,17,'legend','legend'],[9,16,'woman','guide']],
+ 900:[[18,13,'birch','prof'],[23,15,'girl','trainer'],[14,17,'legend','legend'],[9,16,'woman','guide']],
  901:[[7,5,'birch','prof'],[3,10,'scientist','guide']],902:[[7,2,'heal','heal']],903:[[2,3,'shop','shop']],904:[[10,5,'gym','gym']],905:[[4,6,'woman','guide']],
- 55:[[20,12,'woman','guide'],[21,6,'kid','guide'],[25,9,'trainer','trainer']],
+ 55:[[20,12,'woman','guide'],[21,6,'kid','guide'],[23,11,'girl','courier']],
  10:[[25,13,'boy','trainer'],[33,6,'girl','guide']],
- 56:[[23,12,'legend','legend'],[30,24,'woman','guide'],[37,10,'kid','trainer']],
+ 56:[[23,12,'legend','legend'],[30,24,'woman','guide']],
  157:[[7,5,'prof','prof'],[3,10,'scientist','guide']],
  158:[[7,2,'heal','heal'],[3,5,'boy','guide']],159:[[2,3,'shop','shop']],
  194:[[10,5,'gym','gym']],154:[[6,7,'woman','heal']],156:[[5,5,'girl','guide']],
- 79:[[10,26,'trainer','trainer'],[6,24,'woman','guide'],[12,27,'gym','gym']],
+ 79:[[10,26,'girl','trainer'],[6,24,'woman','guide'],[12,27,'gym','gym']],
  279:[[6,5,'elm','prof'],[10,10,'scientist','guide']],
  104:[[65,17,'boy','trainer'],[29,7,'girl','legend']],
- 80:[[62,24,'woman','guide'],[59,24,'gym','gym'],[57,25,'trainer','trainer'],[49,23,'legend','legend']],
+ 80:[[62,24,'woman','guide'],[59,24,'gym','gym'],[49,23,'legend','legend']],
  280:[[7,2,'heal','heal']],283:[[2,3,'shop','shop']]
  };
+ Object.assign(labels,Trails.labels);Object.assign(actors,Trails.actors);
  const neighbors={55:[[10,0,-40]],10:[[55,0,40],[56,0,-40]],56:[[10,0,40]],79:[[104,-84,13]],104:[[79,84,-13]]};
  const directions={down:[0,1,1,8,0],left:[-1,0,2,4,1],right:[1,0,4,2,2],up:[0,-1,8,1,3]};
  const outside=new Set([900,55,10,56,79,104,80]);
@@ -3788,9 +4550,12 @@ const Overworld=(()=>{
  }
  function list(id){
    const a=actors[id]||[];
-   return typeof Prologue==="undefined"?a:Prologue.actors(id,a)
+   if(typeof Prologue==="undefined")return a;
+   const base=Prologue.actors(id,a),r=Balance.meet();
+   return r?.map===id?[...base,[r.x,r.y,'trainer','rival']]:base
  }
  function prefetch(id){
+   want('trainer');
    const m=FIELDS[id];[m.atlas,...Object.values(m.auto),...m.doors.map(d=>d[2]),...list(id).map(d=>d[2]),'M','F','Mr','Fr'].forEach(want)
  }
  function prepare(id){
@@ -3803,6 +4568,7 @@ const Overworld=(()=>{
    });
  }
  function reset(){
+   greeted="";
    clearInput();const [map,x,y]=starts[gameState.currentRegion]||starts.kanto;
    gameState.playerPos={map,x,y,dir:'down'};motion=null;encounter=false;oldMap=0;frame=-1;idle=0
  }
@@ -3816,6 +4582,17 @@ const Overworld=(()=>{
    if(entry){
      if(m.doors.some(d=>d[0]===u&&d[1]===v)&&dir!=='up')return;
      return [entry[2],entry[3],entry[4],true]
+   }
+   // A south-facing ledge blocks down, left and right. Older saves can stand on it.
+   const onLip=mask(m,x,y)===7;
+   if(dir==='down'&&(onLip||mask(m,u,v)===7)){
+     if(!onLip&&(mask(m,x,y)&bit))return;
+     const land=onLip?v:v+1;
+     for(let row=v;row<=land;row++){
+       if(Route.sign(id,u,row)||list(id).some(a=>a[0]===u&&a[1]===row)||m.links.some(a=>a[0]===u&&a[1]===row))return;
+     }
+     if(mask(m,u,land)!==0)return;
+     return [id,u,land,false,land-y]
    }
    if(mask(m,x,y)&bit)return;
    if(u<0||v<0||u>=m.w||v>=m.h){
@@ -3836,26 +4613,40 @@ const Overworld=(()=>{
    const n=next(p.map,p.x,p.y,dir);if(!n)return;
    gameState.walkCount=((gameState.walkCount||0)+1)%128;
    if(!gameState.walkCount)for(const mon of gameState.party)if(Math.random()<.5)mon.bond=Math.min(255,(mon.bond??70)+1);
-   const [id,x,y,portal]=n,[dx,dy]=directions[dir],run=worldAnim.runToggle||shift;
+   if(!Trails.unlocked(n[0])){clearInput();Trails.stepNotice(n[0]);return}
+   const [id,x,y,portal,hop]=n,[dx,dy]=directions[dir],run=worldAnim.runToggle||shift;
    if(portal||(p.map===55&&id===10&&gameState.tutorial?.stage==='route')){
      clearInput();motion=null;encounter=false;
      return Scenes.run('door',()=>{
        if(Prologue.before(p,id,x,y))return;
        Object.assign(p,{map:id,x,y,dir:(outside.has(id)||id===900)?'down':'up'});
-       Care.visit(id);
+       if(Trails.dest[id])p.dir=dir;
+       Trails.arrive(id);Care.visit(id);updateWorldHud();
        if(id===80||id===104)p.dir=id===80?'left':'right';
        idle=performance.now()+100;frame=-1;
      },id)
    }
    if(typeof Prologue!=="undefined"&&Prologue.before(p,id,x,y)){clearInput();motion=null;encounter=false;return}
    Object.assign(p,{map:id,x,y});
+   if(id===906&&Safari.step())return;
 
-   const ms=run?115:205;idle=now+ms;motion={start:now,ms,dx,dy,run,step:stride++%2};
-   encounter=!!FIELDS[id].grass[y*FIELDS[id].w+x]&&Math.random()<.20
+   const ms=hop?(run?285:360):(run?115:205);idle=now+ms;motion={start:now,ms,dx,dy:hop||dy,hop,run,step:stride++%2};
+   encounter=!!FIELDS[id].grass[y*FIELDS[id].w+x]&&Math.random()*100<Trails.rate(p)
+ }
+ let greeted='';
+ function approach(){
+   const a=Balance.meet(),p=player();
+   if(!a||a.map!==p.map||Math.abs(p.x-a.x)+Math.abs(p.y-a.y)>1){greeted='';return false}
+   if(greeted===a.key||Scenes.busy||!canHold()||battle)return false;
+   greeted=a.key;clearInput();frame=-1;
+   p.dir=p.x<a.x?'right':p.x>a.x?'left':p.y<a.y?'down':'up';
+   handleNpcInteraction({role:'rival'});return true;
  }
  function talk(){
+   if(motion?.hop)return;
    if(dialogState.open){if($('dialog-choices').classList.contains('hidden'))closeFieldDialog();return}
    if(!$('world-sysmenu').classList.contains('hidden')||$('adventure-panel').open||encounter)return;
+   if(gameState.safari){clearInput();Safari.inspect();return}
    const p=player(),m=FIELDS[p.map],dirs=[p.dir,...Object.keys(directions).filter(d=>d!==p.dir)];
    clearInput();
    for(const d of dirs){
@@ -3866,10 +4657,13 @@ const Overworld=(()=>{
     const npc=list(p.map).find(n=>(n[0]===x&&n[1]===y)||(['heal','shop'].includes(n[3])&&n[0]===x+dx&&n[1]===y+dy));
     if(npc){
       p.dir=d;frame=-1;
+      if(npc[3]==='guide'&&typeof Chapters!=='undefined'&&Chapters.task()?.map===p.map&&Chapters.task().role==='guide'){handleNpcInteraction({role:'guide'});return}
       if(npc[3]==='guide'){
        const tip={900:'북쪽은 연구소, 남동쪽은 체육관이야. 서쪽 수풀에서는 야생 포켓몬을 만날 수 있어.',55:'북쪽 수풀을 지나면 상록시티야. 오른쪽 아래 큰 건물은 오박사 연구소야.',56:'주황색 지붕은 포켓몬센터야. 체육관은 북동쪽에 있어.',79:'북서쪽은 공박사 연구소야. 서쪽 길로 가면 야생 포켓몬이 나와. 남동쪽 트레이너에게 리그 도전을 신청해 봐.',80:'서쪽이 아니라 동쪽 길로 가면 수풀을 만날 수 있어. 센터 남서쪽 트레이너가 리그 도전을 받아 줘.'};
        openFieldDialog('마을 주민',tip[p.map]||'수풀을 지날 때는 조심해. 야생 포켓몬이 나타날 수 있어!');return
       }
+      if(npc[3]==='rival')greeted=Balance.meet()?.key||'';
+      if(npc[3]==='courier'&&Chapters.task()?.role!=='courier'){openFieldDialog('배달원','친구에게서 편지가 도착하면 전해 줄게.');return}
       handleNpcInteraction({role:npc[3]});return
     }
    }
@@ -3897,6 +4691,7 @@ const Overworld=(()=>{
    }
    let t=motion?Math.max(0,Math.min(1,(now-motion.start)/motion.ms)):1;
    if(t>=1&&motion){motion=null;frame=-1;if(encounter){encounter=false;clearInput();triggerWildEncounter();return}}
+   if(!motion)approach();
    if(!motion&&held&&now>=idle&&canHold()){move(held);if(p.map!==id)return;t=motion?0:1}
    const beat=Math.floor(now/180);
    if(frame===beat&&!motion&&!worldAnim.weatherIdx&&lastWeather===0&&lastTime===worldAnim.timeIdx)return false;
@@ -3915,11 +4710,18 @@ const Overworld=(()=>{
      for(const [x,y,key,f] of a.doors)if(pics[key])Atlas.actor(c,pics[key],32*x-x0,32*y-y0,f,0);
      for(const [x,y,key] of list(k))if(pics[key])Atlas.actor(c,pics[key],32*x-x0,32*y-y0)
    }
+   if(id===906)Safari.glint(c,ox,oy,beat);
    const pic=pics[(gameState.avatar||'M')+(motion?.run?'r':'')]||pics[gameState.avatar||'M'];
    const col=motion?((motion.step*2+(t<.75?1:2))%4):0;
-   Atlas.actor(c,pic,px-ox,py-oy,col,directions[p.dir][4],m.grass[p.x+p.y*m.w]?7:0);
+   const lift=motion?.hop?Math.round(4*t*(1-t)*(motion.hop===2?21:13)):0;
+   if(lift){
+     c.save();c.fillStyle='rgba(16,26,30,.32)';c.beginPath();
+     c.ellipse(px-ox+16,py-oy+29,11-lift*.12,4,0,0,Math.PI*2);c.fill();c.restore();
+   }
+   Atlas.actor(c,pic,px-ox,py-oy-lift,lift?1:col,directions[p.dir][4],!lift&&m.grass[p.x+p.y*m.w]?7:0);
    for(const [k,ax,ay]of group)Atlas.layer(c,FIELDS[k],ox-ax*32,oy-ay*32,W,H,pics,beat,true);
-   const goal=Chapters.task();
+   Trails.draw(c,id,ox,oy,beat);
+   const goal=Balance.meet()||Chapters.task()||Quest.marker();
    if(goal&&!dialogState.open){
      const area=group.find(([k])=>k===goal.map);
      const actor=area&&list(goal.map).find(n=>n[3]===goal.role);
@@ -3947,7 +4749,133 @@ const Overworld=(()=>{
    b.style.touchAction='none';b.onpointerdown=e=>{if(!canHold())return;b.setPointerCapture(e.pointerId);held=b.dataset.dir;move(held)};
    b.onpointerup=b.onpointercancel=b.onlostpointercapture=clearInput
  });
- return {prepare,ready,clearInput,draw,reset,dims,move,talk,next,list,player,prefetch};
+ return {approach,prepare,ready,clearInput,draw,reset,dims,move,talk,next,list,player,prefetch};
+})();
+
+</script>
+<script>
+const Safari=(()=>{
+ const $=id=>document.getElementById(id);
+ const w=36,h=26,n=w*h,park=FIELDS[906]={w,h,atlas:'tile21',layers:Array(3*n).fill(0),above:[],auto:{},doors:[],links:[],mask:Array(n).fill(0),grass:Array(n).fill(0)};
+ const tree=(x,y)=>{
+   for(let u=0;u<2;u++)for(let v=0;v<2;v++){
+     const i=(y+v)*w+x+u;park.layers[i]=389;park.layers[n+i]=873+u+8*v;park.mask[i]=15;park.grass[i]=0;
+   }
+ };
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const i=y*w+x,road=(x===17||x===18||y===12||y===13);
+   const brush=!road&&((x>=4&&x<=13||x>=22&&x<=31)&&(y>=4&&y<=9||y>=16&&y<=21))&&((x+y)%5||x%4);
+   park.layers[i]=brush?390:road?546:401;
+   park.grass[i]=brush?1:0;
+ }
+ for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2)
+  if(x===0||x===w-2||y===0||y===h-2||[6,14,20,28].includes(x)&&[2,10,14,22].includes(y)||[2,32].includes(x)&&[6,18].includes(y))tree(x,y);
+ const zones=['북서 숲','북동 바위밭','남서 풀밭','남동 습지'];
+ const tables={
+   kanto:[[16,21,25,25,41],[27,74,95,111],[19,23,54,100],[41,54,120,120]],
+   johto:[[163,198,214,214],[179,228,246,246],[161,179,203,214],[163,198,203,228]],
+   hoenn:[[261,276,280,280],[304,322,304,322],[263,276,261,280],[263,318,318,322]]
+ };
+ const zone=()=>Number(gameState.playerPos.x>=18)+2*Number(gameState.playerPos.y>=13);
+ function hud(){
+   const a=gameState.safari;if(!a)return;
+   $('hud-quest-text').textContent=zones[zone()]+' · '+a.steps+'걸음 · 사파리볼 '+a.balls+'개 · 포획 '+a.count+'마리';
+ }
+ function leave(){
+   const a=gameState.safari;if(!a)return;
+   Overworld.reset();gameState.playerPos=a.origin;delete gameState.safari;
+   updateWorldHud();Journey.save();
+   openFieldDialog('사파리 안내소','탐사를 마쳤습니다! 이번에 잡은 포켓몬은 '+a.count+'마리예요. 파티가 꽉 찼다면 PC 박스를 확인하세요.');
+ }
+ const finds=[[8,3,'greatball','슈퍼볼'],[32,9,'superPotion','좋은상처약'],[3,19,'potion','상처약'],[27,22,'ultraball','하이퍼볼']];
+ const found=i=>gameState.parkFinds?.[gameState.currentRegion+'-'+i];
+ function glint(c,ox,oy,beat){
+   finds.forEach(([x,y],i)=>{
+     if(found(i))return;
+     const r=3+Math.round(2*Math.sin((beat+i)*1.3));
+     c.save();c.translate(32*x+16-ox,32*y+16-oy);
+     c.fillStyle='#865d26';c.fillRect(-2,-r-2,4,2*r+4);c.fillRect(-r-2,-2,2*r+4,4);
+     c.fillStyle='#fff495';c.fillRect(-1,-r-1,2,2*r+2);c.fillRect(-r-1,-1,2*r+2,2);c.fillStyle='#fff';c.fillRect(-2,-2,4,4);c.restore();
+   });
+ }
+ function inspect(){
+   const p=gameState.playerPos,i=finds.findIndex(([x,y],i)=>!found(i)&&Math.abs(x-p.x)+Math.abs(y-p.y)<=1);
+   if(i<0)return desk();
+   const [,,key,name]=finds[i];
+   (gameState.parkFinds??={})[gameState.currentRegion+'-'+i]=true;
+   gameState.bag[key]=(gameState.bag[key]||0)+1;
+   SoundFX.click();Journey.save();openFieldDialog('반짝이는 풀잎',name+' 1개를 발견했다! 가방에 넣었다.');
+ }
+ function desk(){
+   if(gameState.safari){
+     openFieldDialog('사파리 안내소','수풀에서 만난 포켓몬에게 먹이를 주면 덜 달아나지만 잡기 어려워져요. 가까이 가면 잡기 쉬워지지만 도망갈 수도 있어요.',[
+       {label:'계속 탐사',action:()=>{}},{label:'탐사 종료',action:()=>Scenes.run('door',leave,gameState.safari.origin.map)}]);return
+   }
+   if(gameState.tutorial&&gameState.tutorial.stage!=='done'||!gameState.party.length)return openFieldDialog('사파리 안내소','첫 포획 실습을 마치고 와 주세요.');
+   if(gameState.money<500)return openFieldDialog('사파리 안내소','입장료 500원이 필요해요.');
+   openFieldDialog('사파리 안내소','입장료 500원 · 사파리볼 30개 · 500걸음. 네 구역의 수풀을 탐색하세요. 반짝이는 곳 옆에서 Space를 누르면 도구를 찾을 수 있어요. 나가려면 메뉴에서 사파리존을 다시 선택하세요.',[
+     {label:'입장하기',action:()=>Scenes.run('door',()=>{
+       if(gameState.safari||gameState.money<500)return;
+       gameState.money-=500;gameState.safari={origin:{...gameState.playerPos},steps:500,balls:30,count:0};
+       Overworld.reset();gameState.playerPos={map:906,x:18,y:21,dir:'up'};updateWorldHud();Journey.save();
+     },906)},{label:'다음에',action:()=>{}}]);
+ }
+ function step(){
+   const a=gameState.safari;if(!a)return false;
+   if(--a.steps<=0){Overworld.clearInput();Scenes.run('door',leave,a.origin.map);return true}
+   hud();return false;
+ }
+ function meet(){
+   const r=gameState.currentRegion,ids=tables[r][zone()],id=ids[Math.floor(Math.random()*ids.length)];
+   const lv=Owner.get('level',3+gameState.badges[r]*5+Math.floor(Math.random()*4));
+   startBattle({mode:'safari',title:'사파리존 · '+zones[zone()],oppName:'야생',oppParty:[createPokemonInstance(id,lv)]});
+ }
+ const keys=['fight','bag','party','run'],labels=['사파리볼','먹이 주기','다가가기','도망친다'];
+ const normal=keys.map(k=>$('b-cmd-'+k).innerHTML);
+ function display(){
+   const flag=battle.mode==='safari';
+   $('battle-stage').classList.toggle('park-battle',flag);
+   keys.forEach((k,i)=>{$('b-cmd-'+k).innerHTML=flag?labels[i]:normal[i]});
+   if(!flag)return;
+   $('b-opp-tag').textContent='야생';
+   $('p1-sprite-box').innerHTML='<div class="park-trainer"></div>';
+   $('p1-sprite-box').firstChild.style.backgroundImage='url("'+artURL(gameState.avatar||'M')+'")';
+   $('b-turn-badge').textContent='사파리볼 '+gameState.safari.balls+'개';
+   $('b-cmd-fight').textContent='사파리볼 ×'+gameState.safari.balls;
+ }
+ function finish(){
+   if(!gameState.safari.balls)leave();else{Journey.save();hud()}
+ }
+ async function act(i){
+   if(!battle||battle.busy||battle.mode!=='safari')return;
+   const a=gameState.safari,m=battle.oppParty[0],name=POKEMON_DB[m.speciesId].name;
+   battle.busy=true;showBattleMenu('wait');
+   const stop=async msg=>{setBattleMessage(msg);await waitMs(920);endBattleToWorld()};
+   if(i===3)return stop('조용히 물러났다.');
+   if(i===0){
+     a.balls--;display();
+     const rate=Owner.rate('catch',Math.min(.97,Math.max(.08,Quest.chance(m,'greatball'))*(battle.distance||1)));
+     const roll=Math.random(),won=roll<rate;
+     setBattleMessage('사파리볼을 던졌다!');
+     await throwBall('safari',won,won?3:roll<rate**(2/3)?2:roll<rate**(1/3)?1:0);
+     if(won){
+       SoundFX.catchSuccess();a.count++;
+       const boxed=gameState.party.length>=6;
+       (boxed?gameState.pcBox:gameState.party).push(m);
+       if(!gameState.caughtIds.includes(m.speciesId))gameState.caughtIds.push(m.speciesId);
+       return stop(name+' 포획 성공! '+(boxed?'PC 박스로 보냈다.':'파티에 합류했다.'));
+     }
+     if(!a.balls)return stop('마지막 사파리볼에서 빠져나왔다!');
+     setBattleMessage(name+'이(가) 볼에서 빠져나왔다!');
+   }else{
+     battle.distance=i===1?.65:1.75;
+     setBattleMessage(i===1?name+'이(가) 먹이에 정신이 팔렸다.':'조심히 다가갔다. '+name+'이(가) 경계한다!');
+   }
+   await waitMs(700);
+   if(Math.random()<(battle.distance===.65?.07:battle.distance===1.75?.38:.18))return stop(name+'이(가) 수풀 속으로 달아났다!');
+   battle.turn++;battle.busy=false;showBattleMenu('main');
+ }
+ return {glint,inspect,step,hud,desk,meet,display,act,finish};
 })();
 
 </script>
@@ -3990,6 +4918,45 @@ const Journey=(()=>{
       }catch(err){console.error(err);form.querySelector('button').disabled=false;$('hint').textContent='HTTPS 또는 localhost에서 열고 브라우저 저장소를 허용하세요.'}
     }
   }
+  function rename(){
+    const state=gameState,index=slot;
+    panel.oncancel=null;panel.onkeydown=null;
+    view(`<small>트레이너 카드　·　리포트 ${index+1}</small><h2>이름 변경</h2>
+      <form id="rename-form" novalidate>
+        <label for="rename-hero">트레이너 이름</label>
+        <input id="rename-hero" maxlength="10" required autocomplete="off">
+        <label for="rename-rival">라이벌 이름</label>
+        <input id="rename-rival" maxlength="10" required autocomplete="off">
+        <p>한글, 영문, 숫자, 공백을 포함해 1~10자로 입력해 주세요. 한쪽만 바꿔도 돼요.</p>
+        <p>현재 리포트에 저장돼요. 트레이너 코드와 라이벌 팀은 유지됩니다.</p>
+        <p id="rename-error" role="alert" style="color:#ffbf91"></p>
+        <button class="primary" type="submit">변경하고 저장</button><button type="button" id="rename-cancel">취소</button>
+      </form>`);
+    const hero=$('rename-hero'),rival=$('rename-rival'),error=$('rename-error');
+    hero.value=state.trainerName;rival.value=state.rivalName||'그린';
+    hero.select();
+    $('rename-cancel').onclick=()=>panel.close();
+    $('rename-form').onsubmit=e=>{
+      e.preventDefault();
+      if(!panel.open||state!==gameState||index!==slot)return;
+      for(const input of [hero,rival]){
+        if(!safe(input.value.trim())){
+          error.textContent=(input===hero?'트레이너':'라이벌')+' 이름을 확인해 주세요. 한글, 영문, 숫자와 공백만 쓸 수 있어요.';
+          input.focus();return
+        }
+      }
+      const old=[state.trainerName,state.rivalName];
+      state.trainerName=hero.value.trim();state.rivalName=rival.value.trim();
+      try{save()}catch(_){
+        [state.trainerName,state.rivalName]=old;
+        error.textContent='저장할 수 없어요. 브라우저 저장 공간을 확인한 뒤 다시 시도해 주세요.';return
+      }
+      $('input-trainer-name').value=state.trainerName;
+      panel.close();updateWorldHud();openTrainerCardModal();
+      $('rename-status').textContent='리포트 '+(index+1)+'에 저장했어요.';
+      $('edit-names').focus();
+    };
+  }
   function save(){writeSaveToSlot(slot)}
   function resume(index){
     slot=index;const state=gameState;
@@ -4003,7 +4970,7 @@ const Journey=(()=>{
   function allowed(r){
     const i=order.indexOf(r);return i>=0&&order.slice(0,i).every(k=>gameState.titles?.[k]);
   }
-  function npc(n){return n.role==='trainer'?'라이벌 '+(gameState.rivalName||'그린'):n.role==='prof'?teachers[gameState.currentRegion]:n.name}
+  function npc(n){return n.role==='trainer'?'지역 트레이너':n.role==='prof'?teachers[gameState.currentRegion]:n.name}
   function give(region,id){
     const s=gameState;if(s.currentRegion!==region||!allowed(region)||s.gifts[region]||!gifts[region]?.includes(id))return false;
     const target=s.party.length<6?s.party:s.pcBox;
@@ -4024,12 +4991,13 @@ const Journey=(()=>{
     const s=gameState,r=s.currentRegion,reg=REGIONS_DATA[r];
     if(n.role==='prof'){arrive();return true}
     if(n.role!=='gym')return false;
+
     const b=s.badges[r],round=s.elite[r]||0,i=order.indexOf(r);
     if(s.titles[r]){openFieldDialog('리그 안내',r==='hoenn'?'세 지방의 챔피언이 되었습니다!':'우승을 축하합니다. 지방 이동 메뉴에서 다음 지방으로 갈 수 있어요.');return true}
     const title=reg.name+' '+(b<8?(b+1)+'번째 체육관':round<4?'사천왕 '+(round+1):'챔피언');
     const team=Chapters.team(r,b,round);
-    openFieldDialog(title,'배지 '+b+'/8 · '+title+'에 도전할까요?',[
-      {label:'도전하기',action:()=>{startTrainerBattle(title,team,1800,b<8);if(b===8)battle.leagueRound={r,round}}},
+    openFieldDialog(title,'배지 '+b+'/8 · '+title+'에 도전할까요?　'+Balance.preview(team),[
+      {label:'도전하기',action:()=>{startTrainerBattle(title,team,team.at(-1).lv*(b<8?80:120),b<8);if(b===8)battle.leagueRound={r,round}}},
       {label:'돌아가기',action:()=>{}}]);return true
   }
   function victory({r,round}){
@@ -4038,7 +5006,220 @@ const Journey=(()=>{
     if(round<4){s.elite[r]=round+1;save();return ' 사천왕 '+(round+1)+'/4 승리!'}
     s.titles[r]=true;save();return ' '+REGIONS_DATA[r].name+' 챔피언 등극!'
   }
-  return {setup,ready:()=>{if(!draft||getAllSaveSlots()[slot]){alert('빈 슬롯에 새 게임을 시작하세요.');return false}return true},slot:()=>slot,profile:()=>draft,track:i=>slot=i,resume,save,npc,allowed,interact,arrive,give,victory,view,issue};
+  return {rename,setup,ready:()=>{if(!draft||getAllSaveSlots()[slot]){alert('빈 슬롯에 새 게임을 시작하세요.');return false}return true},slot:()=>slot,profile:()=>draft,track:i=>slot=i,resume,save,npc,allowed,interact,arrive,give,victory,view,issue};
+})();
+
+</script>
+<script>
+const Owner=(()=>{
+ const $=id=>document.getElementById(id),panel=$('adventure-panel');
+ const digest=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
+ let active=null;
+ const ok=()=>active===gameState&&!!active;
+ function sync(){$('owner-btn').style.display=ok()?'flex':'none'}
+ async function verify(){
+   const s=gameState;active=null;sync();
+   try{
+     const id=s.trainerId,k=localStorage.getItem('adj-key-'+id);
+     if(!/^[A-F0-9]{20}$/.test(id)||!/^[A-F0-9]{64}$/.test(k))return;
+     if(await digest(Uint8Array.from(id.match(/../g),x=>parseInt(x,16)))!=='73790B032C28FC6F99D04F5AD25DFA40C58882B03631BA4F44F897A857BC33AD')return;
+     if((await digest(Uint8Array.from(k.match(/../g),x=>parseInt(x,16)))).slice(0,20)!==id)return;
+     if(gameState===s&&s.trainerId===id){active=s;sync()}
+   }catch{}
+ }
+ const fields={shine:['이로치 확률 (%)',0,100],catch:['포획 확률 (%)',0,100],level:['야생 레벨',1,100],xp:['경험치 배율',1,100],gold:['상금 배율',1,100]};
+ function get(k,fallback){
+   const v=ok()?gameState.owner?.prefs?.[k]:null,[,lo,hi]=fields[k];
+   return Number.isFinite(v)&&v>=lo&&v<=hi&&(lo===0||Number.isInteger(v))?v:fallback
+ }
+ const rate=(k,base)=>get(k,null)===null?base:get(k,0)/100;
+ const items={...Object.fromEntries(SHOP_ITEMS.map(i=>[i.key,i.name])),masterball:'마스터볼',candy:'이상한사탕',thunder:'천둥의돌',water:'물의돌',dusk:'어둠의돌',dawn:'각성의돌'};
+ const stone=name=>Object.keys(items).find(k=>items[k]===name);
+ const opt=(v,t,s)=>'<option value="'+v+'" '+(v===s?'selected':'')+'>'+t+'</option>';
+ const number=(key,title,v,min,max,step=1)=>'<label>'+title+'<input type="number" id="own-'+key+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+v+'" placeholder="기본" '+(key in fields?'':'required')+'></label>';
+ const btn=(id,text)=>'<button type="button" id="own-'+id+'">'+text+'</button>';
+ function open(tab='box',where='vault',index=0,note=''){
+   if(!ok()||battle||dialogState.open)return;
+   const s=gameState,o=s.owner??={vault:[],prefs:{}},stores={vault:o.vault,pc:s.pcBox,party:s.party},labels={vault:'전용 박스',pc:'PC',party:'파티'};
+   const arr=stores[where],m=arr[index],name=p=>(p.shiny?'✨ ':'')+POKEMON_DB[p.speciesId].name+' · Lv.'+p.level;
+   const el=id=>$('own-'+id),val=id=>el(id).value;
+   const click=(id,fn)=>{if(el(id))el(id).onclick=()=>{if(s===gameState&&ok()&&panel.open&&!battle)fn()}};
+   function write(fn,...next){
+     const copy=JSON.stringify(s);
+     try{fn();Journey.save()}catch{gameState=JSON.parse(copy);active=gameState;panel.close();alert('저장하지 못해 변경을 취소했어. 저장 공간을 확인해 줘.');return}
+     updateWorldHud();open(...next)
+   }
+   const tabs={box:'보관 · 편집',gift:'포켓몬 지급',rules:'확률 · 배율',bag:'아이템 · 돈'};
+   let html='<section id="owner"><div class="oh"><strong>♛ 관리자 메뉴</strong>'+btn('exit','닫기')+'</div><small>리포트 '+(Journey.slot()+1)+' · 적용하면 현재 슬롯에 저장돼요.</small><nav>'+Object.entries(tabs).map(([k,t])=>'<button type="button" id="own-'+k+'" aria-pressed="'+(tab===k)+'">'+t+'</button>').join('')+'</nav><div role="status">'+note+'</div><form id="own-form">';
+   if(tab==='rules'){
+     html+='<p>빈칸은 게임 기본값이에요. 확률은 0~100%, 나머지는 1~100으로 설정하세요.</p><div class="og">'+Object.entries(fields).map(([k,[label,a,b]])=>number(k,label,get(k,''),a,b,a?'1':'any')).join('')+'</div><p>야생 레벨은 일반 수풀과 사파리에 적용돼요. 포획 연습과 마스터볼은 항상 성공해요.</p>'+btn('reset','기본값 복원');
+   }else if(tab==='bag'){
+     html+=number('money','소지금 (원)',s.money,0,999999999)+ '<label>지급 아이템<select id="own-item">'+Object.entries(items).map(([k,t])=>opt(k,t+' · 보유 '+(s.bag[k]||0))).join('')+'</select></label>'+number('count','추가할 수량',0,0,999)+'<p>이상한사탕은 가방에서, 진화석은 포켓몬 상세 화면에서 사용하세요.</p>';
+   }else if(tab==='gift'){
+     html+='<label>포켓몬<select id="own-species">'+Object.keys(POKEMON_DB).map(k=>opt(k,'No.'+k+'　'+POKEMON_DB[k].name)).join('')+'</select></label><label>받을 곳<select id="own-target">'+opt('vault','전용 박스')+opt('pc','PC')+'</select></label><p>전용 박스에서 PC로 옮기면 도감에도 등록돼요. 전설의 포켓몬 등록은 스토리 포획 기회에 영향을 줄 수 있어요.</p>';
+   }else{
+     html+='<div class="og"><label>보관 장소<select id="own-place">'+Object.keys(labels).map(k=>opt(k,labels[k]+' ('+stores[k].length+')',where)).join('')+'</select></label><label>포켓몬<select id="own-mon">'+arr.map((p,i)=>opt(i,(i+1)+'. '+name(p),index)).join('')+'</select></label></div>';
+     if(!m)html+='<p>비어 있어요. 포켓몬 지급에서 새 친구를 추가해 보세요.</p>';
+     else html+='<div class="oh"><div class="op">'+renderPokemonImg(m.speciesId,m.shiny)+'</div><strong>'+name(m)+'</strong>'+(where==='party'?'':btn('swap',where==='pc'?'전용 박스로':'PC로 이동'))+'</div>';
+   }
+   if(tab==='gift'||tab==='box'&&m){
+     html+='<div class="og">'+number('lv','레벨',tab==='gift'?5:m.level,1,100)+'<label>성격<select id="own-nature">'+(tab==='gift'?opt(-1,'랜덤'):'')+NATURES.map((n,i)=>opt(i,n.name,tab==='gift'?-1:m.natureIdx)).join('')+'</select></label><label><input id="own-shiny" type="checkbox" '+(tab==='gift'||m.shiny?'checked':'')+'> 이로치</label><label><input id="own-iv" type="checkbox"> 6V 적용</label></div>';
+     if(tab==='box'){
+       const choices=Object.keys(MOVES_DB).filter(k=>k!=='struggle').sort((a,b)=>MOVES_DB[a].name.localeCompare(MOVES_DB[b].name,'ko'));
+       html+='<details><summary>기술 변경 · 최대 4개</summary><div class="og">'+[0,1,2,3].map(i=>'<label>기술 '+(i+1)+'<select id="own-m'+i+'">'+opt('','비우기')+choices.map(k=>opt(k,MOVES_DB[k].name,m.moves[i]?.key)).join('')+'</select></label>').join('')+'</div></details><small>레벨을 직접 바꾸면 현재 경험치는 0이 되고 기술과 진화 단계는 유지돼요.</small>';
+     }
+   }
+   Journey.view(html+((tab==='box'&&!m)?'':'<button type="submit" class="primary">'+(tab==='gift'?'지급하기':'적용하고 저장')+'</button>')+'</form></section>');
+   panel.oncancel=null;panel.onkeydown=null;panel.scrollTop=0;
+   click('exit',()=>panel.close());for(const k in tabs)click(k,()=>open(k));
+   if(tab==='box'){
+     el('place').onchange=()=>open(tab,val('place'));el('mon').onchange=()=>open(tab,where,+val('mon'));
+     click('swap',()=>{const dst=where==='pc'?'vault':'pc';write(()=>{stores[dst].push(arr.splice(index,1)[0]);if(dst==='pc')register(m)},tab,dst,stores[dst].length,'이동했어요.')})
+   }
+   const register=p=>{if(!s.caughtIds.includes(p.speciesId))s.caughtIds.push(p.speciesId)};
+   click('reset',()=>write(()=>o.prefs={},tab,where,index,'기본 설정으로 복원했어요.'));
+   el('form').onsubmit=e=>{
+     e.preventDefault();if(!ok()||s!==gameState||battle||!panel.open||!e.target.checkValidity())return;
+     const done=fn=>write(fn,tab,where,index,'저장했어요.');
+     if(tab==='rules')return done(()=>{o.prefs={};for(const k in fields)if(val(k)!=='')o.prefs[k]=+val(k)});
+     if(tab==='bag')return done(()=>{s.money=+val('money');const k=val('item');s.bag[k]=(s.bag[k]||0)+Number(val('count'))});
+     const lv=+val('lv'),nature=+val('nature'),shiny=el('shiny').checked,ivs=el('iv').checked?{hp:31,atk:31,def:31,spa:31,spd:31,spe:31}:undefined;
+     if(tab==='gift'){
+       const dst=val('target'),p=createPokemonInstance(+val('species'),lv,{shiny,ivs,natureIdx:nature<0?undefined:nature});
+       return write(()=>{stores[dst].push(p);if(dst==='pc')register(p)},'box',dst,stores[dst].length,'지급했어요.')
+     }
+     const keys=[0,1,2,3].map(i=>val('m'+i)).filter(Boolean);
+     if(!keys.length||new Set(keys).size!==keys.length)return alert('서로 다른 기술을 1개 이상 선택해 줘.');
+     done(()=>{m.shiny=shiny;m.natureIdx=nature;if(ivs)m.ivs=ivs;
+       if(m.level!==lv){m.level=lv;m.exp=0;m.nextExp=Route.need(m.speciesId,lv)}
+       m.moves=keys.map(key=>m.moves.find(a=>a.key===key)||{key,pp:MOVES_DB[key].pp,maxPp:MOVES_DB[key].pp});refreshPokemonStats(m,true)})
+   }
+ }
+ return {verify,sync,ok,get,rate,open,items,stone};
+})();
+
+</script>
+<script>
+const Transfer=(()=>{
+ const $=id=>document.getElementById(id),panel=$('adventure-panel');
+ const hex=b=>Array.from(b,v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
+ const bytes=s=>Uint8Array.from(s.match(/../g),v=>parseInt(v,16));
+ const header=new Uint8Array([65,68,86,1]);
+ const requireOk=value=>{if(!value)throw Error('invalid report')};
+ function inspect(obj){
+   if(!obj||typeof obj!=='object')return;
+   for(const [k,v] of Object.entries(obj)){
+     requireOk(/^[a-zA-Z0-9_-]+$/.test(k)&&!['__proto__','constructor','prototype'].includes(k));
+     if(typeof v==='string')requireOk(!/[<>&"'`\\\x00-\x1F]/.test(v));
+     else inspect(v);
+   }
+ }
+ async function verify({save:s,proof}){
+   inspect(s);
+   requireOk(/^[A-F0-9]{20}$/.test(s.trainerId)&&['kanto','johto','hoenn'].includes(s.currentRegion));
+   for(const key of ['trainerName','rivalName'])requireOk(typeof s[key]==='string'&&/^[가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z0-9 ]{1,10}$/.test(s[key]));
+   requireOk(s.bag&&s.badges&&Array.isArray(s.caughtIds)&&Array.isArray(s.party)&&s.party.length<=6&&Array.isArray(s.pcBox)&&Number.isFinite(s.money)&&Number.isFinite(s.playSeconds));
+   for(const r of ['kanto','johto','hoenn'])requireOk(Number.isInteger(s.badges[r])&&s.badges[r]>=0&&s.badges[r]<=8);
+   const pos=s.playerPos,m=FIELDS[pos?.map];
+   requireOk(m&&Number.isInteger(pos.x)&&Number.isInteger(pos.y)&&pos.x>=0&&pos.y>=0&&pos.x<m.w&&pos.y<m.h&&['up','down','left','right'].includes(pos.dir));
+   requireOk((pos.map===906)===!!s.safari);
+   if(s.safari)requireOk(FIELDS[s.safari.origin?.map]&&s.safari.balls>0&&s.safari.steps>0);
+   for(const mon of [...s.party,...s.pcBox,...(s.owner?.vault||[])]){
+     requireOk(Number.isInteger(mon.speciesId)&&POKEMON_DB[mon.speciesId]&&mon.ivs&&NATURES[mon.natureIdx]&&Number.isInteger(mon.level)&&mon.level>=1&&mon.level<=100&&Array.isArray(mon.moves)&&mon.moves.length<=4);
+     for(const slot of mon.moves)requireOk(Object.hasOwn(MOVES_DB,slot.key)&&Number.isFinite(slot.pp));
+   }
+   if(proof!==null){
+     requireOk(typeof proof==='string'&&/^[0-9A-F]{64}$/.test(proof));
+     requireOk(hex(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes(proof)))).slice(0,20)===s.trainerId);
+   }
+ }
+ async function pack(s){
+   const data={save:s,proof:localStorage.getItem('adj-key-'+s.trainerId)};
+   await verify(data);
+   const k=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+   const key=await crypto.subtle.importKey('raw',k,'AES-GCM',false,['encrypt']);
+   const body=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:header},key,new TextEncoder().encode(JSON.stringify(data)));
+   return {code:hex(k).match(/.{4}/g).join('-'),file:new Blob([header,iv,body],{type:'application/octet-stream'}),proof:!!data.proof};
+ }
+ async function unpack(file,code){
+   const normalized=code.replace(/[-\s]/g,'').toUpperCase();
+   requireOk(/^[0-9A-F]{32}$/.test(normalized)&&file.size>32&&file.size<=8000000);
+   const raw=new Uint8Array(await file.arrayBuffer());requireOk(header.every((b,i)=>raw[i]===b));
+   const key=await crypto.subtle.importKey('raw',bytes(normalized),'AES-GCM',false,['decrypt']);
+   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(4,16),additionalData:header},key,raw.slice(16));
+   const data=JSON.parse(new TextDecoder().decode(plain));await verify(data);return data;
+ }
+ function view(html){
+   Journey.view('<small>기기 간 리포트 이전</small>'+html+'<button id="transfer-back" type="button">닫기</button>');
+   $('transfer-back').onclick=()=>panel.close();
+   panel.oncancel=null;panel.onkeydown=null;
+   panel.onclose=()=>{panel.onclose=null;if(!panel.open)panel.replaceChildren()};
+ }
+ function send(index){
+   const save=getAllSaveSlots()[index];if(!save)return;
+   view('<h2>다른 기기로 내보내기</h2><p id="report-info"></p><p>마지막으로 저장한 시점의 리포트와 친구 대전 인증 정보를 암호화합니다. 원본은 남아 있어요.</p><button class="primary" id="make-file">이전 코드 만들기</button>');
+   $('report-info').textContent=summary(save);
+   $('make-file').onclick=async e=>{
+     const btn=e.currentTarget;btn.disabled=true;
+     try{
+       const {code,file,proof}=await pack(save);
+       if(!panel.open||!btn.isConnected)return;
+       view('<h2>이전 코드와 파일 보관</h2><p>아래 코드는 이번 파일에만 사용할 수 있어요. 창을 닫기 전에 따로 보관하세요.</p><input aria-label="이전 코드" readonly id="transfer-code"><button id="copy-transfer">코드 복사</button><p>파일과 코드를 모두 가진 사람은 이 트레이너로 플레이할 수 있어요. 다른 사람에게 공유하지 마세요.</p>'+(proof?'':'<p>이 기기에 대전 인증 정보가 없어 게임 진행도만 옮겨집니다.</p>')+'<button class="primary" id="download-report">리포트 파일 다운로드</button>');
+       $('transfer-code').value=code;
+       $('copy-transfer').onclick=async()=>{
+         const input=$('transfer-code');input.select();
+         try{await navigator.clipboard.writeText(code);$('copy-transfer').textContent='복사 완료'}catch{$('copy-transfer').textContent='선택된 코드를 직접 복사하세요'}
+       };
+       $('download-report').onclick=()=>{
+         const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download='Adventure-'+save.trainerId.slice(-6)+'-'+Date.now()+'.advsave';
+         document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+       };
+     }catch{if(btn.isConnected){btn.disabled=false;$('report-info').textContent='파일을 만들지 못했어요. HTTPS 게임 주소에서 최신 리포트를 저장하고 다시 시도하세요.'}}
+   };
+ }
+ function summary(s){return s.trainerName+' · '+REGIONS_DATA[s.currentRegion].name+' · 배지 '+(s.badges.kanto+s.badges.johto+s.badges.hoenn)+'개 · '+formatPlayTime(s.playSeconds)+' · '+s.savedAt}
+ function receive(){
+   view('<h2>다른 기기에서 가져오기</h2><form id="read-report"><label for="report-file">리포트 파일 (.advsave)</label><input type="file" id="report-file" required accept=".advsave"><label for="report-key">파일을 만들 때 받은 이전 코드</label><input required type="password" id="report-key" autocomplete="off" placeholder="공개 트레이너 코드와 달라요"><p id="transfer-error" role="alert">직접 만든 파일만 선택하세요.</p><button class="primary">리포트 확인</button></form>');
+   $('read-report').onsubmit=async e=>{
+     e.preventDefault();const form=e.target,btn=form.querySelector('button');btn.disabled=true;
+     try{
+       const data=await unpack($('report-file').files[0],$('report-key').value);
+       if(panel.open&&form.isConnected)choose(data);
+     }catch{if(form.isConnected){btn.disabled=false;$('transfer-error').textContent='파일과 이전 코드가 맞는지 확인하세요. 기존 리포트는 그대로예요.'}}
+   };
+ }
+ function choose({save,proof}){
+   const slots=getAllSaveSlots(),id=save.trainerId;
+   view('<h2>저장할 슬롯 선택</h2><p id="report-info"></p><p>빈 슬롯 또는 같은 트레이너 코드의 슬롯만 선택할 수 있어요. 덮어쓰면 이전 진행도가 사라져요.</p><div id="destinations"></div><p role="status" id="restore-status"></p>');
+   $('report-info').textContent=summary(save)+' · ID '+id;
+   slots.forEach((old,i)=>{
+     const button=document.createElement('button');button.style.width='100%';button.disabled=!!old&&old.trainerId!==id;
+     button.textContent='슬롯 '+(i+1)+' · '+(old?summary(old)+(button.disabled?' · 다른 트레이너':' · 덮어쓰기'):'빈 슬롯');
+     button.onclick=()=>{
+       const current=getAllSaveSlots(),key='adj-key-'+id;
+       if(JSON.stringify(current[i])!==JSON.stringify(old)){choose({save,proof});return}
+       if(old&&!confirm('슬롯 '+(i+1)+'의 리포트를 파일 내용으로 덮어쓸까요? 이 작업은 되돌릴 수 없어요.'))return;
+       let added=false;
+       try{
+         const prior=localStorage.getItem(key);
+         if(proof&&prior&&prior!==proof)throw Error();
+         if(proof&&!prior){localStorage.setItem(key,proof);added=true}
+         current[i]=save;localStorage.setItem(SAVE_STORAGE_KEY,JSON.stringify(current));
+       }catch{if(added)localStorage.removeItem(key);$('restore-status').textContent='저장하지 못했어요. 저장 공간과 트레이너 정보를 확인하세요.';return}
+       panel.close();updateTitleSavePreview();openSaveModal(true);
+       $('restore-result').textContent='슬롯 '+(i+1)+'에 가져왔어요. 해당 슬롯의 불러오기를 눌러 주세요.';
+       document.querySelector('[data-loadslot="'+i+'"]').focus();
+     };
+     $('destinations').appendChild(button);
+   });
+ }
+ function menu(title){
+   const bar=$('transfer-bar');
+   bar.innerHTML='<p id="restore-result" role="status"></p>'+(title?'<button class="adv-btn" id="import-report">다른 기기에서 가져오기</button>':'<p>최신 진행도를 옮기려면 먼저 저장하세요. 가져오기는 타이틀의 리포트 슬롯 관리에서 할 수 있어요.</p>');
+   if(title)$('import-report').onclick=receive;
+   document.querySelectorAll('[data-transfer]').forEach(b=>b.onclick=()=>send(Number(b.dataset.transfer)));
+ }
+ return {menu,pack,unpack};
 })();
 
 </script>
@@ -4069,7 +5250,7 @@ const Arena=(()=>{
     for(let s=0;s<2;s++)for(let i=0;i<width;i++){
       const p=teams[s][i],a=both[s][i];if(p.hp>0)queue.push({p,a,s,i,tie:rand()});
     }
-    queue.sort((a,b)=>b.p.stats.spe-a.p.stats.spe||a.tie-b.tie);
+    queue.sort((a,b)=>MoveRules.speed(b.p)-MoveRules.speed(a.p)||a.tie-b.tie);
     for(const {p,s,i,a} of queue){
       if(p.hp<=0)continue;
       const foe=teams[1-s].slice(0,width),def=foe[a.Target]?.hp>0?foe[a.Target]:foe.find(m=>m.hp>0);
@@ -4084,7 +5265,9 @@ const Arena=(()=>{
       const eff=slot?getTypeEffectiveness(mv.type,POKEMON_DB[def.speciesId].types):1;
       const stab=POKEMON_DB[p.speciesId].types.includes(mv.type)?1.5:1;
       const dmg=eff===0?0:Math.max(1,Math.floor((22*(mv.power||50)*atk/guard*MoveRules.stat(p,phys?2:4)/MoveRules.stat(def,phys?3:5)/18+3)*eff*stab*(.88+.14*rand())*(rand()<.08?1.5:1)));
-      def.hp=Math.max(0,def.hp-dmg);logs.push(text+' → '+name(def)+' −'+dmg);
+      const loss=Math.min(dmg,Math.max(0,def.hp-(mv.code===206?1:0)));
+      def.hp-=loss;logs.push(text+' → '+name(def)+' −'+loss);
+      const more=MoveRules.onHit(p,def,mv,loss,rand);if(more)logs.push(more);
     }
     for(const t of teams)for(let i=0;i<width;i++){
       if(t[i].hp>0)continue;
@@ -4220,7 +5403,7 @@ const Prologue=(()=>{
    if(!t)return a;
    if(id===157&&['lab','rival'].includes(t.stage))return [...a,[8,6,'trainer','trainer']];
    if(id===10&&t.stage==='capture')return [...a,[25,38,'scientist','guide']];
-   if(id===55&&t.stage!=='done')return a.filter(n=>n[3]!=='trainer');
+   if(id===55&&Chapters.task()?.role!=='courier')return a.filter(n=>n[3]!=='courier');
    return a;
  }
  function hud(){
@@ -4259,14 +5442,14 @@ const Prologue=(()=>{
  }
  function choose(id){
    const t=state();if(t?.stage!=='lab'||!STARTER_IDS.includes(id))return;
-   t.foe=({25:7,4:1,1:7,7:4})[id];
+   t.foe=Balance.partner("kanto",id);Balance.commit('kanto');Balance.traits('kanto','partner');
    gameState.party.push(createPokemonInstance(id,5));gameState.caughtIds.push(id);
    SoundFX.levelUp();checkpoint('rival');Scenes.run('menu',()=>{switchScreen('world');resume()},157);
  }
  function lesson(wild){
    const t=state();
    startBattle({mode:wild?'wild':'trainer',lesson:t.stage,title:wild?'1번도로 · 첫 포획':'연구소 · 첫 배틀',
-    oppName:wild?'야생':gameState.rivalName,oppParty:[createPokemonInstance(wild?16:t.foe,wild?3:5)],rewardMoney:300});
+    oppName:wild?'야생':gameState.rivalName,oppParty:[createPokemonInstance(wild?16:t.foe,wild?3:5,wild?{}:Balance.traits('kanto','partner'))],rewardMoney:300});
  }
  function guide(menu){
    const tip=$('tutor-tip'),buttons=[...document.querySelectorAll('#b-menu-main button')];
@@ -4332,7 +5515,7 @@ const Prologue=(()=>{
  }
  document.addEventListener('click',e=>{
    const t=state();if(!t||t.stage==='done'||$('screen-world').classList.contains('hidden'))return;
-   if(!e.target.closest('#btn-open-regions,#btn-quick-friend-battle,[data-sys="regions"],#btn-open-bag-2,[data-sys="bag"],#btn-open-party-2,[data-sys="party"]'))return;
+   if(!e.target.closest('#btn-open-regions,[data-sys="friends"],[data-sys="regions"],[data-sys="bag"],[data-sys="party"]'))return;
    e.stopImmediatePropagation();$('world-sysmenu').classList.add('hidden');
    if(!dialogState.open)openFieldDialog('여행 안내','1번도로에서 첫 포획을 마치면 사용할 수 있어.');
  },true);
