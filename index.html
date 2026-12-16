@@ -325,6 +325,48 @@
 .battle-move-btn{min-width:0;justify-content:flex-start}
 .road103{background:linear-gradient(132deg,#10343f,#132038);border:1px solid #447789;padding:16px;border-radius:14px;color:#e5f2f5;margin-bottom:12px;line-height:1.65;word-break:keep-all}
 .road103 small,.road103 h4{color:#86e2d4;font-weight:700}.road103 h3{font-size:20px;color:#fff3bc;font-weight:900;margin:2px 0 6px}.road103 p{font-size:13px;margin:6px 0}.road103 h4{margin-top:14px;font-size:13px}.road103 .next{font-weight:700}.memory103{border-top:1px solid #406072;padding:8px 0;font-size:13px}.memory103 summary{cursor:pointer;color:#ffe3a1}.memory103 p:first-of-type{color:#97d7ff}
+#care105{display:flex;align-items:center;justify-content:center;gap:11px;margin:8px auto;padding:9px 14px;border-radius:22px;width:fit-content;background:#253950;box-shadow:0 2px 0 #698096,inset 0 3px 4px #0b1b34}
+#care105 i{position:relative;border:2px solid #1a2640;border-radius:50%;height:24px;width:24px;background:linear-gradient(#ef4551 44%,#182239 44% 56%,#fff 56%);animation:ball105 .48s cubic-bezier(.23,.9,.48,1.3) backwards,pulse105 .6s ease-in-out infinite alternate}
+#care105 i:after{content:"";position:absolute;inset:6px;background:#fff;border:2px solid #182239;border-radius:50%}
+@keyframes ball105{from{transform:translateY(-13px) scale(.25);opacity:0}to{transform:none;opacity:1}}
+@keyframes pulse105{to{box-shadow:0 0 13px 2px #7ef5ec;filter:brightness(1.5)}}
+#pc105{font-size:14px;word-break:keep-all}
+#pc105 .tabs105,#pc105 .nav105{display:flex;gap:6px;align-items:center}
+#pc105 .tabs105 button{flex:1;margin:0}
+#pc105 button[aria-pressed=true]{color:#082e40;background:#81e9d7}
+#pc105 .rack105{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;background:linear-gradient(150deg,#153e4c,#122540);padding:8px;border-radius:16px;min-height:108px}
+#pc105 .rack105 p{grid-column:1/-1;text-align:center;margin:auto}
+#pc105 .pcmon105{display:flex;align-items:center;flex-direction:column;margin:0;padding:4px;background:#0e20389c;font-size:13px}
+#pc105 .pcimg105{width:58px;height:58px;display:block}
+#pc105 small{letter-spacing:0;font-size:11px}
+#pc105 .nav105{margin-top:6px;font-weight:bold}
+#pc105 button:focus-visible{outline:2px solid #ffcc62;outline-offset:1px}
+#exit105{margin-left:auto!important}
+@media(max-width:500px){#pc105 small{font-size:9px}#pc105 .pcimg105{width:43px;height:43px}#pc105 .tabs105 button{font-size:12px;padding:8px 3px}}
+#seal106,#boxes106{font-size:14px;word-break:keep-all}
+#seal106 small,#seal106 .read106{color:var(--tone);font-weight:800}
+#seal106 footer,#boxes106 header{display:flex;justify-content:space-between;align-items:center}
+#seal106 h2{font-size:23px}
+.read106{margin:12px 0;text-align:center;font-size:17px}
+.sealgrid,.slide106,.spots106{display:grid;grid-template-columns:repeat(var(--columns,3),minmax(0,1fr));gap:7px}
+.slide106{width:138px;margin:auto;gap:3px}
+.slide106 b{background:#071326;padding:6px;border-radius:5px}
+#seal106 .sealgrid button{height:60px;font-size:17px;background:linear-gradient(#243957,#1b2a45);margin:0;box-shadow:inset 0 -4px #091a36}
+#seal106 .sealgrid button[aria-pressed=true]{background:var(--tone);color:#071831;box-shadow:inset 0 -4px #0003}
+#seal106 button:focus-visible,#boxes106 button:focus-visible{outline:2px solid #ffeb87;outline-offset:1px}
+#seal106 p[role=status],#boxes106 p[role=status]{color:#9fc1da;font-size:13px;margin:12px 0;min-height:20px}
+#boxes106 .spots106{--columns:6;gap:4px;background:linear-gradient(145deg,#195451,#1b3751);border:1px solid #528d98;border-radius:13px;padding:7px}
+#boxes106 .team106{background:#293f61}
+#boxes106 h4{margin:10px 0 5px;color:#fee29d}
+#boxes106 button[data-spot]{position:relative;margin:0;min-width:0;background:#00142950;color:#8db6be;border:1px solid #a4e2db26;aspect-ratio:1.1;padding:0;display:grid;place-items:center;border-radius:8px}
+#boxes106 button[data-spot][aria-pressed=true]{background:#77501d;box-shadow:0 0 0 2px #ffd461}
+#boxes106 button[data-spot]:hover{border-color:#b3fff8}
+#boxes106 .tiny106{display:block;width:92%;height:100%;pointer-events:none;image-rendering:pixelated}
+#boxes106 .tiny106+span{position:absolute;bottom:0;right:1px;background:#112033d9;color:#fff4cc;border-radius:5px;font-size:10px;padding:0 3px;pointer-events:none}
+#boxes106 #hover106{font-weight:700;color:#92f1d6}
+.guest106{height:76px;width:76px;animation:guest106 .9s ease-out}
+@keyframes guest106{0%{transform:translate(-50px,6px);opacity:0}45%{transform:translate(-20px,-9px)}80%{transform:translate(0,2px)}}
+@media(prefers-reduced-motion:reduce){.guest106{animation:none}}
 
 </style>
 </head>
@@ -365,7 +407,7 @@
         <h1 class="font-impact text-3xl sm:text-5xl text-transparent bg-clip-text bg-gradient-to-b from-amber-200 via-amber-400 to-orange-500 drop-shadow-[0_4px_0_rgba(15,23,42,0.95)] tracking-tight">
           포켓몬스터 모험의 시작
         </h1>
-        <p class="font-game text-sky-200 text-sm sm:text-base mt-1">THE JOURNEY BEGINS  ·  KANTO / JOHTO / HOENN · v0.10.3</p>
+        <p class="font-game text-sky-200 text-sm sm:text-base mt-1">THE JOURNEY BEGINS  ·  KANTO / JOHTO / HOENN · v0.10.6</p>
 
         <!-- 타이틀 마스코트 3마리 -->
         <div class="flex items-center justify-center gap-4 sm:gap-8 my-4">
@@ -1564,7 +1606,7 @@
       const ch = STORY_CHAPTERS[Math.min(gameState.storyStep - 1, STORY_CHAPTERS.length - 1)];
       const won=gameState.titles?.[reg.id],count=gameState.badges[reg.id],elite=gameState.elite?.[reg.id]||0;
       document.getElementById('hud-quest-text').textContent = won ? (reg.id==='hoenn'?'세 지방 챔피언 등극!':'우승 완료 · 지방 이동에서 다음 지방으로 출발하세요.') : count===8 ? (elite===4?'체육관에서 챔피언에게 도전하세요.':'체육관에서 사천왕 '+(elite+1)+'에게 도전하세요.') : reg.name+' · '+(count+1)+'번째 배지에 도전하세요.';
-      Prologue.hud();Quest.hud();Chapters.hud();RoadStory.hud();Safari.hud();
+      Prologue.hud();Quest.hud();Chapters.hud();RoadStory.hud();Hall.hud();Safari.hud();
     }
 
     function renderWorldLoop() {
@@ -1632,11 +1674,13 @@
         chBox.innerHTML = '';
       }
       document.getElementById('world-dialog').classList.toggle('road-note',speaker==='길 안내판');
-      document.getElementById('world-dialog').classList.remove('hidden');
+      document.getElementById('world-dialog').classList.remove('hidden');Center.show(text);
       if(choices?.length)Controls.mark(chBox.querySelector('button'));
     }
 
     function closeFieldDialog() {
+      if(Center.busy){Center.skip();return}
+      Center.fade();
       dialogState.open = false;
       document.getElementById('world-dialog').classList.add('hidden');
       const cb = dialogState.onClose;
@@ -1658,13 +1702,13 @@
     function movePlayer(dir){Overworld.move(dir)}
     function interactWorld(){Overworld.talk()}
     function handleNpcInteraction(npc) {
+      if(npc.role.startsWith('pupil'))return Hall.challenge(npc.role);
       if(npc.role==='heal')Care.visit(gameState.playerPos?.map);
       if(npc.role==='incident'){Quest.encounter({role:'gym'});return}
       if(Chapters.handle(npc)||(npc.role==="trail"&&Trails.resident(gameState.playerPos.map))||Balance.challenge(npc)||Prologue.facility(npc)||Quest.encounter(npc)||Journey.interact(npc)||RoadStory.returnVisit(npc)) return;
       const reg = REGIONS_DATA[gameState.currentRegion];
       if (npc.role === 'heal') {
-        healAllParty();
-        openFieldDialog('간호순', `안녕하세요, ${gameState.trainerName}님! 포켓몬 센터에서 지닌 포켓몬의 체력과 PP를 모두 회복시켜 드렸습니다!`);
+        Center.desk();
       } else if (npc.role === 'shop') {
         openFieldDialog('프렌들리숍 점원', '어서 오세요! 모험에 필요한 몬스터볼과 상처약을 구입하시겠습니까?', [
           { label: '🛍️ 상점 열기', action: () => openBagModal(true) },
@@ -1673,16 +1717,7 @@
       } else if (npc.role === 'prof') {
         openFieldDialog('오박사', `현재 ${gameState.trainerName}의 도감 등록 수는 ${gameState.caughtIds.length}종이구나! 각 포켓몬의 6대 능력치와 성격(▲/▼)을 잘 살펴보며 육성하렴!`);
       } else if (npc.role === 'trainer') {
-        const squad=Chapters.training(gameState.currentRegion);
-        openFieldDialog(Journey.npc(npc), '함께 훈련할래?　'+Balance.preview(squad), [
-          { label: '⚔️ 트레이너 배틀 시작!', action: () => startTrainerBattle(Journey.npc(npc), squad, squad.at(-1).lv*24, false) },
-          { label: '준비하고 올게', action: () => {} }
-        ]);
-      } else if (npc.role === 'gym') {
-        openFieldDialog(`${reg.name} 체육관 관장`, `${reg.gymLeader}의 도전장을 받아들이겠느냐? 승리하면 ${reg.name} 체육관 배지를 수여하겠다!`, [
-          { label: '🏅 체육관 배틀 도전!', action: () => startTrainerBattle(`${reg.name} 체육관 관장`, reg.gymTeam, 1800, true) },
-          { label: '아직 준비 중입니다', action: () => {} }
-        ]);
+        openFieldDialog(Journey.npc(npc),'파트너와 같이 걷다 보면 낯선 길도 금방 익숙해져. 좋은 여행이 되길 바라!');
       } else if (npc.role === 'legend') {
         openFieldDialog('전설의 수호자', `${Quest.returnLine(reg.id)} Lv.${reg.legendary.lv} · 한 번만 포획할 수 있고, 놓치면 다시 도전할 수 있다. 도전하겠는가?`, [
           { label: `🔥 ${reg.legendary.name} 배틀 시작!`, action: () => startLegendaryBattle() },
@@ -1855,7 +1890,7 @@
       };
 
       const stage = document.getElementById('battle-stage');
-      const key=cfg.mode==='safari'?'bgforest':cfg.isGym?'bggym':worldAnim.timeIdx===2?'bgfield_night':worldAnim.timeIdx===1?'bgfield_eve':gameState.playerPos.map===104?'bgforest':'bgfield';
+      const key=cfg.mode==='safari'?'bgforest':cfg.isGym||Hall.inside(gameState.playerPos.map)?'bggym':worldAnim.timeIdx===2?'bgfield_night':worldAnim.timeIdx===1?'bgfield_eve':gameState.playerPos.map===104?'bgforest':'bgfield';
       stage.style.backgroundImage='url("'+artURL(key)+'")';
       if (worldAnim.timeIdx === 2) stage.classList.add('night-mode');
       else stage.classList.remove('night-mode');
@@ -1865,7 +1900,7 @@
       switchScreen('battle');
       updateBattleHud();
       const oppMon = battle.oppParty[0];
-      setBattleMessage(`${battle.mode === 'wild' ? '야생의' : battle.oppName + '의'} ${POKEMON_DB[oppMon.speciesId].name}${oppMon.shiny ? ' ✨(이로치!)' : ''}이(가) 나타났다!`);
+      setBattleMessage(`${battle.mode === 'wild' ? '야생의' : battle.oppName + '의'} ${POKEMON_DB[oppMon.speciesId].name}${oppMon.shiny ? ' ✨(이로치!)' : ''}이(가) 나타났다!`);enterTraits();updateBattleHud();
       showBattleMenu('main');
       });
     }
@@ -1894,6 +1929,11 @@
       Controls.show(menu);
     }
 
+    function enterTraits(){
+      if(!battle||battle.lesson||battle.mode==='safari')return;
+      const messages=Traits.field(battle,[[gameState.party[battle.myIdx]],[battle.oppParty[battle.oppIdx]]]);
+      if(messages.length)setBattleMessage(messages.join(' '));
+    }
     function updateBattleHud() {
       if (!battle) return;
       const myMon = gameState.party[battle.myIdx];
@@ -1976,7 +2016,7 @@
 
       grid.innerHTML = Lessons.usable(myMon).map((mvSlot, idx) => {
         const mv = MOVES_DB[mvSlot.key];
-        const eff = mvSlot.key==='struggle'?1:getTypeEffectiveness(mv.type, oppTypes);
+        const eff = mvSlot.key==='struggle'?1:Traits.eff(myMon,oppMon,mv);
         const statusTip=MoveRules.tip(mv);
         const effLabel = mv.cat==="status"?"":eff > 1 ? '효과 굉장!' : eff === 0 ? '효과 없음' : eff < 1 ? '효과 별로' : '';
         const catBadge = mv.cat==='status'?'변화':mv.cat==='physical'?'물리':'특수';
@@ -2049,7 +2089,7 @@
       const defStat = mv.cat === 'physical' ? defender.stats.def : defender.stats.spd;
 
       const stab=Route.stab(attacker,mv.type);
-      const eff = moveKey==='struggle'?1:getTypeEffectiveness(mv.type,Route.types(defender));
+      const eff = moveKey==='struggle'?1:Traits.eff(attacker,defender,mv);
       const crit = !battle?.lesson&&Math.random() < (MoveRules.info(attacker).focus?.25:.0625) ? 2 : 1;
       const rand = (85+Math.floor(Math.random()*16))/100;
 
@@ -2058,9 +2098,9 @@
       const fixed=MoveRules.fixed(mv.code,attacker,defender);
       if(fixed!==undefined)return {dmg:fixed,eff:1,crit:false};
       const phys=mv.cat==='physical',wall=MoveRules.info(defender)[phys?'wall':'screen'];
-      const boost=MoveRules.stat(attacker,phys?2:4)/MoveRules.stat(defender,phys?3:5)*(wall?.5:1)*(phys&&attacker.condition==='burn'?.5:1);
+      const boost=MoveRules.stat(attacker,phys?2:4)/MoveRules.stat(defender,phys?3:5)*(wall?.5:1);
       const baseDmg = Math.floor((Math.floor(2*attacker.level/5)+2)*(mv.power||50)*atkStat*boost/Math.max(1,defStat)/50)+2;
-      const finalDmg = Math.max(1, Math.floor(baseDmg * stab * eff * crit * rand));
+      const finalDmg = Math.max(1, Math.floor(baseDmg * stab * eff * crit * rand * Traits.mult(attacker,defender,mv,eff)));
       return { dmg: finalDmg, eff, crit: crit > 1 };
     }
 
@@ -2077,7 +2117,7 @@
       const mv = MOVES_DB[moveSlot.key];
       const atkSp = POKEMON_DB[attacker.speciesId];
       const defSp = POKEMON_DB[defender.speciesId];
-      moveSlot.pp = Math.max(0, moveSlot.pp - 1);
+      moveSlot.pp = Math.max(0, moveSlot.pp - Traits.pp(defender,mv));
 
       const prefix = side === 'p1' ? '' : (battle.mode === 'wild' ? '야생 ' : '상대 ');
       setBattleMessage(`${prefix}${atkSp.name}의 ${mv.name}!`);
@@ -2086,30 +2126,31 @@
       const beforeA=BattleFX.snapshot(attacker),beforeB=BattleFX.snapshot(defender);
       const effects=()=>[...BattleFX.changes(beforeA,attacker,side,true),...BattleFX.changes(beforeB,defender,defSide)];
       const x=MoveRules.info(attacker),y=MoveRules.info(defender);
-      x.last=moveSlot;
+      x.last=moveSlot;Traits.begin(attacker,defender);
       if(!battle.lesson&&((y.guard&&!mv.self)||(x.confusion>0&&x.confusion--&&Math.random()<.33)||Math.random()*100>mv.acc*MoveRules.stat(attacker,7)/MoveRules.stat(defender,8))){
         await BattleFX.play(side,mv,{miss:true});setBattleMessage('기술이 통하지 않았다!');await waitMs(500);return;
       }
       if(mv.cat==='status'){
         await BattleFX.play(side,mv);
-        setBattleMessage(MoveRules.status(attacker,defender,mv));updateBattleHud();
+        setBattleMessage([MoveRules.status(attacker,defender,mv),Traits.sync(attacker,defender)].filter(Boolean).join(' '));updateBattleHud();
         await BattleFX.after(effects().filter(([,f])=>f!=='heal'||BattleFX.plan(mv).f!=='heal'));await waitMs(400);return
       }
       const res = calculateMoveDamage(attacker, defender, moveSlot.key);
       if(battle.lesson==='capture'||(battle.lesson==='rival'&&battle.turn===1))
         res.dmg=Math.min(res.dmg,Math.max(0,defender.hp-1));
+      const heldOn=Traits.cap(defender,res.dmg)<res.dmg;res.dmg=Traits.cap(defender,res.dmg);
       if(mv.code===206)res.dmg=Math.min(res.dmg,Math.max(0,defender.hp-1));
       await BattleFX.play(side,mv,{crit:res.crit,immune:res.eff===0,super:res.eff>1});
       y.lost=Math.min(defender.hp,res.dmg);
       if (res.eff === 0) {
         spawnFloat(defSide, '효과 없음', '#94a3b8');
-        setBattleMessage(`하지만 ${defSp.name}에게는 효과가 없는 듯하다...`);
+        setBattleMessage(Traits.after(attacker,defender,mv,0)||`하지만 ${defSp.name}에게는 효과가 없는 듯하다...`);
         await waitMs(650);
         return;
       }
 
       defender.hp = Math.max(0, defender.hp - res.dmg);
-      const effectText=battle.lesson?'':MoveRules.onHit(attacker,defender,mv,y.lost);
+      const effectText=battle.lesson?'':[MoveRules.onHit(attacker,defender,mv,y.lost),Traits.after(attacker,defender,mv,y.lost),heldOn?'옹골참으로 버텼다!':''].filter(Boolean).join(' ');
       updateBattleHud();
 
       spawnFloat(defSide, `-${y.lost}${res.crit ? ' 급소!' : ''}`, res.eff > 1 ? '#facc15' : '#ffffff');
@@ -2154,7 +2195,7 @@
 
       if(!battle.lesson){
         const me=BattleFX.snapshot(myMon),them=BattleFX.snapshot(oppMon);
-        MoveRules.end(oppMon,myMon);MoveRules.end(myMon,oppMon);updateBattleHud();
+        MoveRules.end(oppMon,myMon);MoveRules.end(myMon,oppMon);for(const msg of Traits.end(battle,[myMon,oppMon]))setBattleMessage(msg);enterTraits();updateBattleHud();
         await BattleFX.after([...BattleFX.changes(me,myMon,'p1',true),...BattleFX.changes(them,oppMon,'p2',true)])
       }
       await checkBattlePostTurn();
@@ -2166,6 +2207,9 @@
 
       // 상대 기절 처리
       if (oppMon.hp <= 0) {
+        if(myMon.hp<=0&&!battle.lesson&&!gameState.party.some(m=>m.hp>0)){
+          battle.blackout=Care.destination();setBattleMessage('함께 쓰러졌다… 포켓몬을 회복하러 가자.');await waitMs(650);endBattleToWorld();return
+        }
         setBattleMessage(`${POKEMON_DB[oppMon.speciesId].name}은(는) 쓰러졌다!`);
         await BattleFX.faint('p2');
 
@@ -2174,10 +2218,15 @@
 
         // 다음 상대 포켓몬이 있는 경우
         if (battle.oppIdx + 1 < battle.oppParty.length) {
+          if(myMon.hp<=0){
+            const reserve=gameState.party.findIndex(m=>m.hp>0);
+            if(reserve<0){battle.blackout=Care.destination();endBattleToWorld();return}
+            battle.myIdx=reserve
+          }
           battle.oppIdx++;battle.participants=new Set([battle.myIdx]);
           const nextOpp = battle.oppParty[battle.oppIdx];
           updateBattleHud();
-          setBattleMessage(`${battle.oppName}은(는) ${POKEMON_DB[nextOpp.speciesId].name}을(를) 내보냈다!`);
+          setBattleMessage(`${battle.oppName}은(는) ${POKEMON_DB[nextOpp.speciesId].name}을(를) 내보냈다!`);enterTraits();updateBattleHud();
           await waitMs(700);
           battle.turn++;
           battle.busy = false;
@@ -2196,6 +2245,15 @@
           const {r,step}=battle.rival;Balance.won(r,step);
           battle.outcome=step===9?'우리의 승부는 여기까지야. 이제 챔피언에게 도전해!':step===8?'이제 사천왕을 만나러 가자!':'다음 배지까지 누가 먼저 갈지 기대된다!';
         }
+        if(battle.trial)battle.outcome=Hall.victory(battle.trial);
+        if(battle.returnMatch){
+          (gameState.returnWins??={})[battle.returnMatch]=true;
+          battle.outcome='지난번보다 좋은 승부였어. 다음엔 다른 길에서 만나자!';Journey.save()
+        }
+        if(battle.patrolId){
+          (gameState.patrolWins??={})[battle.patrolId]=true;
+          Journey.save()
+        }
         if(battle.errand)battle.outcome=Chapters.complete(battle.errand);
         if(battle.rival)battle.outcome=Balance.goodbye(battle.rival.step)+(battle.errand?'　'+battle.outcome:'');
         if(battle.rival?.step===0)battle.outcome+='　ESC 메뉴에서 탐험 지도를 열어 봐. '+Trails.hint(gameState.currentRegion,0)+' 수풀에서 훈련하자!';
@@ -2206,6 +2264,10 @@
         if (battle.leagueRound) extraMsg=Journey.victory(battle.leagueRound);
         if (battle.isGym) {
           battle.badgeWon=true;
+          if(gameState.playerPos.map===970){
+            gameState.playerPos={...Hall.back()};delete gameState.gymEntry;
+            Overworld.prepare(gameState.playerPos.map)
+          }
           const regId = gameState.currentRegion;
           gameState.badges[regId] = Math.min(8, (gameState.badges[regId] || 0) + 1);
           if (gameState.storyStep < 4) gameState.storyStep = 4;
@@ -2237,7 +2299,7 @@
         } else {
           battle.myIdx = nextAlive; battle.participants.add(nextAlive);
           updateBattleHud();
-          setBattleMessage(`가랏! ${POKEMON_DB[gameState.party[nextAlive].speciesId].name}!`);
+          setBattleMessage(`가랏! ${POKEMON_DB[gameState.party[nextAlive].speciesId].name}!`);enterTraits();updateBattleHud();
           await waitMs(650);
         }
       }
@@ -2392,7 +2454,7 @@
           MoveRules.withdraw(gameState.party[battle.myIdx]);
           battle.myIdx = nextIdx; battle.participants.add(nextIdx);
           updateBattleHud();
-          setBattleMessage(`가랏! ${POKEMON_DB[gameState.party[nextIdx].speciesId].name}!`);
+          setBattleMessage(`가랏! ${POKEMON_DB[gameState.party[nextIdx].speciesId].name}!`);enterTraits();updateBattleHud();
           await waitMs(700);
           const oppMon = battle.oppParty[battle.oppIdx];
           await performSingleAttack('p2', oppMon, gameState.party[battle.myIdx], Coach.pick(oppMon,gameState.party[battle.myIdx]));
@@ -2452,7 +2514,7 @@
                   <span class="font-game text-sm sm:text-base text-white truncate">${Prologue.name(mon)}${mon.shiny ? ' ✨' : ''}</span>
                   <span class="text-xs font-black text-sky-300">Lv.${mon.level}</span>
                 </div>
-                <p class="text-[11px] text-slate-400">성격: <strong class="text-amber-200">${nat.name}</strong> • HP ${mon.hp}/${mon.maxHp}</p>
+                <p class="text-[11px] text-slate-400">성격: <strong class="text-amber-200">${nat.name}</strong> • 특성 ${Traits.name(mon)} • HP ${mon.hp}/${mon.maxHp}</p>
               </div>
             </div>
             <div class="flex flex-col gap-1 flex-shrink-0">
@@ -2589,6 +2651,7 @@
               <div class="flex items-center gap-1.5 mt-1">${typeBadges}</div>
               <p class="text-xs text-sky-300 mt-1">${mon.level>=100?'EXP MAX':'EXP '+mon.exp+' / '+mon.nextExp+' · 다음 레벨까지 '+(mon.nextExp-mon.exp)} · ${Lessons.next(mon)} · 테라 ${TYPE_META[sp.types[0]].label}</p>
               <p class="text-xs text-slate-300 mt-1.5">
+                <strong class="text-teal-300">특성 · ${Traits.name(mon)}</strong>　${Traits.tip(mon)}<br>
                 ${mon.otId&&/^[A-F0-9]{20}$/.test(mon.otId)?'최초 트레이너 · '+(/^[가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z0-9 ]{1,10}$/.test(mon.otName)?mon.otName:'친구')+' '+mon.otId+'<br>':''}성격: <strong class="text-amber-300">${nat.name}</strong>
                 <span class="text-[11px] text-slate-400 ml-1">
                   (${nat.up ? `${STAT_LABELS[nat.up]}▲ / ${STAT_LABELS[nat.down]}▼` : '보정 없음'})
@@ -2780,7 +2843,7 @@
       const s=gameState,stage=s.tutorial?.stage;
       const finished=[false,stage?['route','capture','nickname','done'].includes(stage):s.storyStep>=2,
         stage?stage==='done':s.storyStep>=3,!!s.titles?.kanto,!!s.titles?.hoenn,[150,249,384].every(id=>s.caughtIds.includes(id))];
-      document.getElementById('story-list').innerHTML = RoadStory.log()+Chapters.journal()+Balance.hint()+Quest.journal()+STORY_CHAPTERS.map(ch => {
+      document.getElementById('story-list').innerHTML = RoadStory.log()+Explore.journal()+Chapters.journal()+Balance.hint()+Quest.journal()+STORY_CHAPTERS.map(ch => {
         const done = finished[ch.id];
         const current = !done&&finished.slice(1,ch.id).every(Boolean);
         return `
@@ -2996,7 +3059,7 @@
       document.getElementById('world-dialog').onclick = (e) => {
         if (e.target.closest('button')) return;
         const hasChoices = !document.getElementById('dialog-choices').classList.contains('hidden');
-        if (!hasChoices) closeFieldDialog();
+        if (!hasChoices&&!Center.skip()) closeFieldDialog();
       };
 
       document.querySelectorAll('.dpad-btn').forEach(btn => {
@@ -3049,7 +3112,7 @@
       };
 
       // 우측 시스템 일시정지 메뉴 (ESC / X)
-      const toggleSysMenu = () => {
+      const toggleSysMenu = () => {if(Overworld.blocked()||Center.busy)return;
         const menu = document.getElementById('world-sysmenu');
         Owner.sync();menu.classList.toggle('hidden');
         SoundFX.click();
@@ -3351,9 +3414,12 @@ const MoveRules=(()=>{
  const factor=(n,t=2)=>n<0?t/(t-n):(t+n)/t;
  function stat(m,n){return factor(info(m).stages[n]||0,n>=7?3:2)}
  const labels=['','','공격','방어','특수공격','특수방어','스피드','명중률','회피율'];
- function change(m,mods){
+ function change(m,mods,external=false){
    const s=info(m).stages;
    return mods.map(([n,d])=>{
+     const trait=Traits.name(m);
+     if(external&&d<0&&(trait==='클리어바디'||trait==='날카로운눈'&&n===7))return trait+' 방어!';
+     if(trait==='단순')d*=2;
      const old=s[n]||0;s[n]=Math.max(-6,Math.min(6,old+d));
      return labels[n]+(s[n]===old?' 변화 없음':' '+Math.abs(s[n]-old)+'랭크 '+(d>0?'상승':'하락'));
    }).join(' · ');
@@ -3375,7 +3441,7 @@ const MoveRules=(()=>{
    if(mv.mods?.length)out.push(((mv.cat==='status'?mv.self:own.has(k))?'자신 ':'상대 ')+mv.mods.map(([n,d])=>labels[n]+(d>0?' +':' ')+d).join(' · ')+(p<100?' '+p+'%':''));
    if(ailments[k])out.push(names[ailments[k][0]]+' '+ailments[k][1]+'%');
    if(drain.has(k))out.push('피해의 절반 회복');
-   if(recoil[k])out.push('피해의 1/'+recoil[k]+' 반동');
+   if(recoil[k]&&Traits.name(a)!=="돌머리")out.push('피해의 1/'+recoil[k]+' 반동');
    if(k===206)out.push('상대 HP를 최소 1 남김');
    return out.join(' · ');
  }
@@ -3384,7 +3450,7 @@ const MoveRules=(()=>{
    const k=mv.code,out=[],user=POKEMON_DB[a.speciesId].name,target=POKEMON_DB[b.speciesId].name;
    if(mv.mods?.length&&(own.has(k)||b.hp>0)&&(!odds[k]||rand()*100<odds[k])){
      const m=own.has(k)?a:b;
-     out.push((m===a?user:target)+'의 '+change(m,mv.mods));
+     out.push((m===a?user:target)+'의 '+change(m,mv.mods,m===b));
    }
    if(b.hp&&ailments[k]){
      const [effect,chance]=ailments[k];
@@ -3394,7 +3460,7 @@ const MoveRules=(()=>{
      }
    }
    if(drain.has(k)&&a.hp<a.maxHp){const amount=Math.min(a.maxHp-a.hp,Math.max(1,Math.floor(lost/2)));a.hp+=amount;out.push(user+' HP +'+amount)}
-   if(recoil[k]){const cost=Math.min(a.hp,Math.max(1,Math.round(lost/recoil[k])));a.hp-=cost;out.push(user+' 반동 −'+cost)}
+   if(recoil[k]&&Traits.name(a)!=="돌머리"){const cost=Math.min(a.hp,Math.max(1,Math.round(lost/recoil[k])));a.hp-=cost;out.push(user+' 반동 −'+cost)}
    if(k===229)delete info(a).seed;
    return out.join(' · ');
  }
@@ -3403,7 +3469,7 @@ const MoveRules=(()=>{
  }
  function status(a,b,mv){
    const k=mv.code,x=info(a),y=info(b),types=POKEMON_DB[b.speciesId].types;
-   if(mv.mods.length)return (mv.self?'자신의 ':'상대의 ')+change(mv.self?a:b,mv.mods);
+   if(mv.mods.length)return (mv.self?'자신의 ':'상대의 ')+change(mv.self?a:b,mv.mods,!mv.self);
    if(k===73&&!types.includes('grass')&&!y.seed){y.seed=true;return '상대에게 씨를 뿌렸다!'}
    if([235,355,105,156,303,273,256].includes(k)){
      a.hp=Math.min(a.maxHp,a.hp+Math.max(1,Math.floor(a.maxHp*(k===156?1:.5))));
@@ -3440,9 +3506,113 @@ const MoveRules=(()=>{
    if(k===32||k===90)return a.level>=b.level?b.hp:0;
    if([68,243,368,117].includes(k))return Math.floor((info(a).lost||0)*(k===368?1.5:2));
  }
- function speed(m){return m.stats.spe*stat(m,6)*(info(m).wind?2:1)*(m.condition==='paralysis'?.25:1)}
+ function speed(m){return m.stats.spe*stat(m,6)*(info(m).wind?2:1)*(Traits.name(m)==='속보'&&m.condition?1.5:m.condition==='paralysis'?.25:1)*(Traits.name(m)==='모래헤치기'&&info(m).sand?2:1)}
  function clear(m){temp.delete(m);Quest.clear(m)}
- return {info,stat,status,end,fixed,speed,clear,onHit,tip,ranks,withdraw:m=>temp.delete(m)};
+ return {info,change,stat,status,end,fixed,speed,clear,onHit,tip,ranks,withdraw:m=>{if(Traits.name(m)==='자연회복')Quest.clear(m);temp.delete(m)}};
+})();
+
+</script>
+<script>
+// One species trait, derived on demand for old reports, trades and both room peers.
+const Traits=(()=>{
+ const table={},tips={};
+ function add(key,ids,text){tips[key]=text;for(const id of ids)table[id]=key}
+ const lines=roots=>roots.flatMap(i=>[i,i+1,i+2]);
+ add('심록',lines([1,152,252,387,495,650,722,810,906]),'HP가 1/3 이하일 때 풀 기술 위력 1.5배');
+ add('맹화',lines([4,155,255,390,498,653,725,813,909]),'HP가 1/3 이하일 때 불꽃 기술 위력 1.5배');
+ add('급류',lines([7,158,258,393,501,656,728,816,912]),'HP가 1/3 이하일 때 물 기술 위력 1.5배');
+ add('정전기',[25,26,100,101,179,180,181],'접촉 공격을 받으면 30% 확률로 공격자를 마비시킨다.');
+ add('배짱',[276,277],'고스트에게 노말과 격투 공격이 통하고 위협을 받지 않는다.');
+ add('날카로운눈',[16,17,18,21,22,161,162],'상대가 명중률을 낮출 수 없다.');
+ add('근성',[19,20,214,246],'상태 이상일 때 물리 공격 1.5배, 화상 공격 감소 무시');
+ add('위협',[23,24,130,262],'등장할 때 상대 공격을 1랭크 낮춘다.');
+ add('모래헤치기',[27,28],'모래바람 속에서 스피드 2배');
+ add('정신력',[41,42,169,203,448],'위협을 받아도 공격이 떨어지지 않는다.');
+ add('날씨부정',[54,55],'전장에 있는 동안 모래바람 효과를 막는다.');
+ add('옹골참',[74,75,76,95,208,304,305,306],'HP가 가득하면 일격에 쓰러지지 않는다. 일격필살 무효');
+ add('부유',[94],'땅 공격을 받지 않는다.');
+ add('돌머리',[111,112],'기술에 의한 반동 피해를 막는다.');
+ add('자연회복',[120,121],'교체할 때 상태 이상이 회복된다.');
+ add('멀티스케일',[149,249],'HP가 가득하면 받는 공격 피해가 절반이 된다.');
+ add('프레셔',[150],'자신을 노린 상대 기술의 PP를 1 더 소모시킨다.');
+ add('불면',[163,164,198,430],'잠들지 않는다.');
+ add('타오르는불꽃',[228,229],'불꽃 공격을 흡수하면 교체 전까지 불꽃 기술 위력 1.5배');
+ add('탈피',[247],'턴 종료 시 1/3 확률로 상태 이상을 회복한다.');
+ add('모래날림',[248],'등장할 때 5턴 동안 모래바람을 일으킨다.');
+ add('속보',[261,263,264],'상태 이상일 때 스피드 1.5배, 마비 감속 무시');
+ add('싱크로',[280,281,282],'독, 마비, 화상을 입으면 상대에게도 옮긴다.');
+ add('까칠한피부',[318,319,445],'접촉한 상대에게 최대 HP의 1/8만큼 피해를 준다.');
+ add('단순',[322],'능력 랭크 변화량이 두 배가 된다.');
+ add('하드록',[323,464],'효과가 굉장한 공격의 피해를 25% 줄인다.');
+ add('클리어바디',[376],'상대가 능력 랭크를 낮출 수 없다.');
+ add('에어록',[384],'전장에 있는 동안 모래바람 효과를 막는다.');
+ add('정의의마음',[475],'악 공격을 받으면 공격이 1랭크 오른다.');
+ const name=m=>table[m?.speciesId],tip=m=>tips[name(m)],info=m=>MoveRules.info(m);
+ const contact=new Set([709,512,332,677,453,872,401,292,372,310,419,853,782,781,117,20,44,891,299,776,34,754,550,340,785,413,784,280,693,450,418,658,845,498,509,128,370,878,4,894,132,68,343,152,238,440,242,306,462,15,663,91,827,291,146,38,458,742,24,892,3,620,337,692,407,525,577,409,65,529,530,814,223,879,283,245,263,252,793,206,185,565,424,680,7,660,755,175,488,172,394,812,731,19,560,264,395,492,218,31,210,154,544,416,862,447,803,12,360,359,912,29,543,838,457,531,535,484,667,136,610,30,32,532,887,158,301,423,665,8,861,611,442,231,746,857,26,2,282,869,808,387,348,141,726,122,710,67,490,679,183,696,224,25,5,232,309,910,866,718,302,400,609,200,371,64,80,566,721,583,365,305,398,342,860,884,1,681,612,438,875,706,828,701,386,228,98,99,889,873,229,534,514,216,279,179,431,249,27,205,533,10,724,69,421,467,325,425,735,806,130,507,327,21,163,684,265,779,669,699,209,712,859,789,537,798,211,23,707,830,480,70,165,66,389,713,916,162,276,818,33,541,36,915,168,37,675,422,823,9,885,813,865,167,688,376,918,369,557,741,22,11,233,344,358,127,834,817,528,17,452,35,378,404,428,716,729]);
+ const boost={심록:'grass',맹화:'fire',급류:'water'};
+ function power(a,m){return (boost[name(a)]&&boost[name(a)]===m.type&&a.hp*3<=a.maxHp)||(info(a).flash&&m.type==='fire')?1.5:1}
+ function eff(a,b,m){
+   if(!m.type||m.code===165)return 1;
+   if(name(b)==='부유'&&m.type==='ground'||name(b)==='타오르는불꽃'&&m.type==='fire'||name(b)==='옹골참'&&[32,90].includes(m.code))return 0;
+   const types=Route.types(b);
+   return getTypeEffectiveness(m.type,name(a)==='배짱'&&['normal','fighting'].includes(m.type)?types.filter(t=>t!=='ghost'):types)
+ }
+ function mult(a,b,m,e){
+   let n=power(a,m);
+   if(m.cat==='physical'&&a.condition)n*=name(a)==='근성'?1.5:a.condition==='burn'?.5:1;
+   if(name(b)==='멀티스케일'&&b.hp===b.maxHp)n*=.5;
+   if(name(b)==='하드록'&&e>1)n*=.75;
+   if(info(b).sand&&m.cat==='special'&&Route.types(b).includes('rock'))n/=1.5;
+   return n
+ }
+ function cap(b,d){return name(b)==='옹골참'&&b.hp===b.maxHp?Math.min(b.hp-1,d):d}
+ function pp(b,m){return name(b)==='프레셔'&&!m.self?2:1}
+ function after(a,b,m,loss,rand=Math.random){
+   const out=[],x=name(a),y=name(b);
+   if(!loss){
+     if(y==='타오르는불꽃'&&m.type==='fire'){info(b).flash=true;return y+' 발동!'}
+     return y==='부유'&&m.type==='ground'||y==='옹골참'&&[32,90].includes(m.code)?y+' 발동!':''
+   }
+   
+   if(power(a,m)>1)out.push(x+' 발동!');
+   if(m!==MOVES_DB.struggle&&x==='배짱'&&['normal','fighting'].includes(m.type)&&Route.types(b).includes('ghost'))out.push('배짱으로 공격이 통했다!');
+   if(y==='정의의마음'&&b.hp&&m.type==='dark')out.push(y+' · '+MoveRules.change(b,[[2,1]]));
+   if(a.hp&&(contact.has(m.code)||m===MOVES_DB.voltTackle||m===MOVES_DB.struggle)){
+     if(y==='정전기'&&rand()<.3&&Quest.inflict(a,'paralysis'))out.push('정전기! '+POKEMON_DB[a.speciesId].name+' 마비!');
+     if(y==='까칠한피부'){a.hp=Math.max(0,a.hp-Math.max(1,Math.floor(a.maxHp/8)));out.push('까칠한피부로 피해를 입었다!')}
+   }
+   out.push(sync(a,b));
+   return out.filter(Boolean).join(' ')
+ }
+ function sync(a,b){
+   const x=name(a),y=name(b),out=[];
+   if(x==='싱크로'&&['burn','paralysis','poison'].includes(a.condition)&&!info(a).was&&Quest.inflict(b,a.condition))out.push('싱크로!');
+   if(y==='싱크로'&&['burn','paralysis','poison'].includes(b.condition)&&!info(b).was&&Quest.inflict(a,b.condition))out.push('싱크로!');
+   return out.join(' ')
+ }
+ function begin(a,b){info(a).was=a.condition;info(b).was=b.condition}
+ function field(state,sides){
+   const all=sides.flat(),out=[];
+   sides.forEach((side,i)=>side.forEach(p=>{
+     if(!p.hp||info(p).entered)return;
+     info(p).entered=true;
+     if(name(p)==='위협')for(const foe of sides[1-i])if(foe.hp)out.push('위협 · '+POKEMON_DB[foe.speciesId].name+' '+(['정신력','배짱','클리어바디'].includes(name(foe))?name(foe)+'으로 방어':MoveRules.change(foe,[[2,-1]])));
+     if(name(p)==='모래날림'){state.sandTurns=5;out.push('모래날림! 모래바람이 분다!')}
+   }));
+   const sand=state.sandTurns>0&&!all.some(p=>p.hp&&['에어록','날씨부정'].includes(name(p)));
+   for(const p of all)info(p).sand=sand;
+   return out
+ }
+ function end(state,all,rand=Math.random){
+   const out=[];
+   for(const m of all)if(m.hp){
+     if(info(m).sand&&!Route.types(m).some(t=>['ground','rock','steel'].includes(t))){m.hp=Math.max(0,m.hp-Math.max(1,Math.floor(m.maxHp/16)));out.push(POKEMON_DB[m.speciesId].name+' 모래바람 피해')}
+     if(m.condition&&name(m)==='탈피'&&rand()<1/3){Quest.clear(m);out.push('탈피로 회복!')}
+   }
+   if(state.sandTurns>0)state.sandTurns--;
+   return out
+ }
+ return {name,tip,sync,eff,mult,cap,begin,after,pp,field,end,contact}
 })();
 
 </script>
@@ -3643,12 +3813,12 @@ const Coach=(()=>{
        if(MoveRules.info(a).last===slot||d.hp<d.maxHp*.35||battle.turn>4)return -5;
        return (mv.mods?.length?23:44)*mv.acc/100;
      }
-     const eff=slot.key==='struggle'?1:getTypeEffectiveness(mv.type,types);
+     const eff=slot.key==='struggle'?1:Traits.eff(a,d,mv);
      if(!eff)return -50;
      const phys=mv.cat==='physical';
      const atk=a.stats[phys?'atk':'spa']*MoveRules.stat(a,phys?2:4);
      const def=d.stats[phys?'def':'spd']*MoveRules.stat(d,phys?3:5);
-     const damage=MoveRules.fixed(k,a,d)??((Math.floor(a.level*2/5)+2)*(mv.power||50)*atk/def/50+2)*Route.stab(a,mv.type)*eff*.92;
+     const damage=MoveRules.fixed(k,a,d)??((Math.floor(a.level*2/5)+2)*(mv.power||50)*atk/def/50+2)*Route.stab(a,mv.type)*eff*.92*Traits.mult(a,d,mv,eff);
      return Math.min(100,100*damage/d.hp)*mv.acc/100+(damage>=d.hp?60+(mv.priority>0?35:0):0);
    };
    return moves.map(x=>[x,score(x)+Math.random()*6]).sort((a,b)=>b[1]-a[1])[0][0];
@@ -3699,7 +3869,7 @@ const Chapters=(()=>{
  [900,'trainer','동쪽 조사원과 샘의 열기 조사하기','조사원','온도계 눈금이 벌써 올라가네. 샘에 다가가려면 뜨거운 열기에 익숙해져야 해. 내 팀과 연습하자.',[263,261],4,'열기는 샘 아래에서 올라온다. 체육관에 지하 수로 조사를 요청했다. 땅속에서 성도의 구조 신호가 세 번 울렸다.']],
  1:[[902,'heal','미로마을 센터에 수온 기록 맡기기','간호순','친구들을 회복시켰어요. 그런데 온도가 올랐던 자리에 오늘은 물이 한 방울도 없어요.']],
  3:[[903,'shop','미로마을 숍에서 조절판 행방 묻기','점원','파란 옷 손님이 수문 부품을 주문했어. 그런데 도면을 거꾸로 들고 있더라.']],
- 4:[[900,'trainer','동쪽 조사원과 수문 점검하기','조사원','흐름이 바뀌었어! 물살을 거슬러 갈 수 있는지 내 팀으로 먼저 시험해 보자.',[318,259],27,'조절판이 뒤집힌 흔적을 찾았다. 체육관에 지원을 요청하자.']],
+ 4:[[900,'inspector','동쪽 수문 기술자와 수문 점검하기','수문 기술자','흐름이 바뀌었어! 물살을 거슬러 갈 수 있는지 내 팀으로 먼저 시험해 보자.',[318,259],27,'조절판이 뒤집힌 흔적을 찾았다. 체육관에 지원을 요청하자.']],
  6:[[902,'heal','미로마을 센터에서 마지막 열원 확인하기','간호순','모두 건강해요. 두 단체가 각자 표시한 지도를 겹쳐 봤더니 한 곳만 남았어요. 바로 샘의 시작점이에요.']]
  }};
  // Keep the original step offsets intact for existing reports.
@@ -3800,7 +3970,9 @@ const Chapters=(()=>{
      startTrainerBattle(who,team,team.at(-1).lv*(rival?40:24));
      if(rival)battle.rival={r,step:b};
      battle.errand={key:a.key,i:a.i}}},{label:'준비하고 올게',action:()=>{}}]);
-   else {if(npc.role==='heal')healAllParty();openFieldDialog(who,complete(a))}
+   else if(npc.role==='heal'){
+     const line=complete(a);Center.treat(()=>openFieldDialog(who,line))
+   }else openFieldDialog(who,complete(a))
    return true;
  }
  function hud(){const goal=Balance.goal();if(goal)document.getElementById('hud-quest-text').textContent=goal;const a=task();if(a)document.getElementById('hud-quest-text').textContent=(a.i+1)+'/'+a.total+' · '+a.goal}
@@ -4088,6 +4260,7 @@ const Trails=(()=>{
  function arrive(id){
    if(!dest[id])return;
    (gameState.explored??={})[id]=true;
+   if(typeof Explore!=='undefined')Explore.arrive(id);
  }
  function jump(id){
    const s=gameState,i=idx(s.currentRegion),[x,y]=gate[i];
@@ -4315,6 +4488,7 @@ const Quest=(()=>{
  }
  function label(m){return effects[m.condition]?.[0]||''}
  function inflict(m,k){
+   if(k==='sleep'&&Traits.name(m)==='불면')return false;
    if(m.condition||m.hp<=0)return false;
    const type=POKEMON_DB[m.speciesId].types;
    if(k==='poison'&&type.some(t=>['poison','steel'].includes(t))||k==='burn'&&type.includes('fire'))return false;
@@ -4506,7 +4680,7 @@ const Controls=(()=>{
    if(e.repeat)return;
    if(choices){
      const buttons=[...$('dialog-choices').querySelectorAll('button')];
-     if(ok)cursor?.click();
+     if(ok){if(!Center.skip())cursor?.click()}
      else if(arrows[k])mark(buttons[(buttons.indexOf(cursor)+arrows[k]+buttons.length)%buttons.length]);
      return;
    }
@@ -4523,8 +4697,9 @@ const Controls=(()=>{
 const Overworld=(()=>{
  const $=id=>document.getElementById(id);
  const starts={kanto:[55,23,9],johto:[79,9,26],hoenn:[900,19,15]};
- const labels={906:'사파리존',155:"내 방 · 2층",154:"우리 집 · 1층",900:'미로마을',901:'털보박사 연구소',902:'포켓몬센터',903:'프렌들리숍',904:'리그 체육관',905:'민가',55:'태초마을',10:'1번도로',56:'상록시티',79:'연두마을',104:'29번도로',80:'무궁시티',157:'오박사 연구소',158:'포켓몬센터',159:'프렌들리숍',194:'상록체육관',279:'공박사 연구소',280:'포켓몬센터',283:'프렌들리숍'};
+ const labels={970:'체육관',906:'사파리존',155:"내 방 · 2층",154:"우리 집 · 1층",900:'미로마을',901:'털보박사 연구소',902:'포켓몬센터',903:'프렌들리숍',904:'리그 체육관',905:'민가',55:'태초마을',10:'1번도로',56:'상록시티',79:'연두마을',104:'29번도로',80:'무궁시티',157:'오박사 연구소',158:'포켓몬센터',159:'프렌들리숍',194:'상록체육관',279:'공박사 연구소',280:'포켓몬센터',283:'프렌들리숍'};
  const actors={
+ 970:[[10,5,'gym','gym']],
  900:[[18,13,'birch','prof'],[23,15,'girl','trainer'],[14,17,'legend','legend'],[9,16,'woman','guide']],
  901:[[7,5,'birch','prof'],[3,10,'scientist','guide']],902:[[7,2,'heal','heal']],903:[[2,3,'shop','shop']],904:[[10,5,'gym','gym']],905:[[4,6,'woman','guide']],
  55:[[20,12,'woman','guide'],[21,6,'kid','guide'],[23,11,'girl','courier']],
@@ -4552,10 +4727,178 @@ const Overworld=(()=>{
    pic.onerror=()=>{pending.delete(key);$('hud-area-name').textContent='그래픽 파일 확인 · '+key};
    pic.src=artURL(key);
  }
+ // Current-map movement is transient. Only won battles belong in the saved report.
+ let town=null;
+ const blocked=()=>!!town?.alert;
+ const npcReady=()=>gameState.party?.length&&(!gameState.tutorial||gameState.tutorial.stage==='done')&&!gameState.safari;
+ function population(id){
+   const p=player(),folks=[],ranger=(x,y,key,face,axis)=>{
+     if(p.x===x&&p.y===y)y+=y===24?-1:1;
+     if(mask(FIELDS[id],x,y)||Route.sign(id,x,y))return;
+     folks.push({x,y,ox:x,oy:y,key,face,look:face,axis,role:'patrol',dir:1,at:performance.now()+1400})
+   };
+   if(id===10)ranger(24,29,'trainer','left','y');
+   if(id===104)ranger(46,16,'girl','down','x');
+   if(Trails.dest[id]&&id%10!==1){
+     const m=FIELDS[id],right=[912,913,915,916,922,927,932,934,937].includes(id);
+     const y=[23,23,22,24,22,24,22,23][id%10],dx=right?1:-1;
+     let x=right?22:19;
+     for(let j=0;j<2;j++){
+       const i=y*m.w+x+dx;
+       if(m.mask[i]||m.grass[i]||Route.sign(id,x+dx,y))break;
+       x+=dx
+     }
+     ranger(x,y,['trainer','girl','boy'][id%3],right?'left':'right','y');
+   }
+   town={id,owner:gameState,folks,alert:null,silent:'',spot:null};
+ }
+ function residents(id,rows){
+   if(!town||town.owner!==gameState||town.id!==id||!npcReady())return rows;
+   const out=rows.map(n=>{
+     const f=town.folks.find(f=>f.home===n);
+     return f?[f.x,f.y,n[2],n[3],f]:n
+   });
+   for(const f of town.folks)if(f.role==='patrol')out.push([f.x,f.y,f.key,f.role,f]);
+   return out
+ }
+ function stepSafe(x,y,nx,ny,rows){
+   const id=town.id,m=FIELDS[id];
+   if(mask(m,x,y)||mask(m,nx,ny)||Route.sign(id,nx,ny)||m.links.some(([a,b])=>a===nx&&b===ny))return false;
+   return !rows.some(([a,b])=>a===nx&&b===ny)
+ }
+ const facing=(dx,dy)=>dx>0?'right':dx<0?'left':dy>0?'down':'up';
+ function patrolBattle(){
+   const id=town.id,j=id%10;
+   const team=id===10?[{id:16,lv:3}]:id===104?[{id:161,lv:4}]:Trails.data[id].slice(1,j>=5?4:j>=2?3:2).map(([id,wt,lv])=>({id,lv}));
+   const title=id===10?'신참 트레이너 준':id===104?'산책 중인 유나':['등산가 민우','탐험가 하늘','반바지 소년 민수','여행자 가람','등산가 소율','낚시꾼 진','달리기 선수 은우','전망대의 지수'][j];
+   if(gameState.patrolWins?.[id]){
+     if(gameState.titles?.[gameState.currentRegion]&&!gameState.returnWins?.[id]){
+       const squad=team.map((m,i)=>({id:m.id,lv:53+i*2}));
+       return openFieldDialog(title,'챔피언이 됐다며! 나도 그동안 이 친구들과 함께 훈련했어. 한 번 더 겨뤄 볼래?　'+Balance.preview(squad),[
+        {label:'재대결',action:()=>{if(!gameState.returnWins?.[id]){startTrainerBattle(title+' · 재대결',squad,1300);if(battle)battle.returnMatch=id}}},
+        {label:'다음에',action:()=>{}}])
+     }
+     return openFieldDialog(title,'지난번 승부 정말 즐거웠어! 다음 길에서도 파트너랑 잘 지내.')
+   }
+   startTrainerBattle((labels[id]||'도로')+' · '+title,team,team.at(-1).lv*20,false);
+   if(battle)battle.patrolId=id
+ }
+ function tickPeople(p,now){
+   if(!npcReady()){town=null;return}
+   if(!town||town.id!==p.map||town.owner!==gameState)population(p.map);
+   if(!canHold()||battle||Scenes.busy)return;
+   const t=town,id=p.map,a=Chapters.task(),rows=list(id);
+   const active=n=>Hall.ready(n[3])||n[3]==='rival'||(a?.ids&&a.map===id&&n[3]===a.role);
+   const distance=(x,y)=>Math.abs(x-p.x)+Math.abs(y-p.y);
+   if(t.alert){
+     const q=t.alert;
+     if(now<q.next)return;
+     if(distance(q.x,q.y)>1){
+       q.px=q.x;q.py=q.y;q.x+=q.dx;q.y+=q.dy;q.next=now+196;q.start=now;
+       frame=-1;return
+     }
+     t.alert=null;frame=-1;
+     if(q.role==='patrol'){
+       const f=t.folks.find(v=>v.role==='patrol');
+       Object.assign(f,{x:q.x,y:q.y,start:0,at:now+450});
+       t.spot=null;t.silent='';patrolBattle()
+     }
+     else {greeted=Balance.meet()?.key||'';handleNpcInteraction({role:q.role})}
+     return
+   }
+   if(motion)return;
+   if(t.spot&&(!rows.some(n=>n[3]===t.spot.role&&active(n))||distance(t.spot.x,t.spot.y)>5)){
+     t.spot=null;t.silent='';frame=-1
+   }
+   for(const n of rows){
+     const [x,y,key,role,f]=n,d=distance(x,y);
+     if(f?.start&&now-f.start<300)continue;
+     if(role==='patrol'&&!gameState.patrolWins?.[id]){
+       f.forward??=f.look;f.spin??=now+2100;
+       if(now>=f.spin){
+         const ring=['up','right','down','left'],idx=ring.indexOf(f.forward);
+         f.phase=((f.phase||0)+1)%4;
+         f.look=ring[(idx+[0,1,0,3][f.phase]+4)%4];f.spin=now+(f.look===f.forward?2050:880);frame=-1
+       }
+     }
+     if(role==='patrol'?gameState.patrolWins?.[id]:!active(n))continue;
+     const sig=role+':'+(a?.key||'')+':'+(a?.i??'');
+     if(!d||d>5||x!==p.x&&y!==p.y||sig===t.silent)continue;
+     const dx=Math.sign(p.x-x),dy=Math.sign(p.y-y),face=facing(dx,dy);
+     if(role==='patrol'&&(face!==f.look||!gameState.party.some(m=>m.hp>0)))continue;
+     if(mask(FIELDS[id],x,y)||mask(FIELDS[id],p.x,p.y))continue;
+     let free=true;
+     for(let j=1;j<d;j++)if(!stepSafe(x,y,x+j*dx,y+j*dy,rows)){free=false;break}
+     if(!free)continue;
+     clearInput();p.dir=facing(-dx,-dy);frame=-1;
+     const q={role,x,y,key,face,dx,dy,next:now+660,seen:now};
+     if(tail?.map===id&&tail.x===p.x-dx&&tail.y===p.y-dy)tail=null;
+     t.alert=t.spot=q;t.silent=sig;SoundFX.click();return
+   }
+   for(const n of rows){
+     const [x,y,key,role,f]=n;
+     if(!f&&['guide','trail'].includes(role)&&!active(n)&&!n[4]&&!(a?.map===id&&a.role===role)&&!mask(FIELDS[id],x,y)&&
+       (outside.has(id)||Trails.dest[id])){
+       t.folks.push({home:n,role,key,x,y,ox:x,oy:y,dir:1,face:'down',axis:'x',at:now+700+(x*41+y*117)%950})
+     }
+   }
+   for(const f of t.folks){
+     if(now<f.at)continue;
+     if(f.look&&gameState.patrolWins?.[id]){
+       if(f.x!==f.ox||f.y!==f.oy){
+         const dx=Math.sign(f.ox-f.x),dy=dx?0:Math.sign(f.oy-f.y),u=f.x+dx,v=f.y+dy;
+         if(distance(u,v)>0&&stepSafe(f.x,f.y,u,v,rows)){
+           Object.assign(f,{px:f.x,py:f.y,x:u,y:v,start:now,face:facing(dx,dy),at:now+315});frame=-1
+         }
+       }
+       continue
+     }
+     if(distance(f.x,f.y)<=1)continue;
+     f.at=now+1150+(f.x*143+f.y*23)%1050;
+     if(a?.map===id&&a.role===f.role)continue;
+     if(f.look&&id%3===0)continue;
+     for(let i=0;i<4;i++){
+       if(f.look&&id%3===2&&i===2)f.axis=f.axis==='x'?'y':'x';
+       const dx=f.axis==='x'?f.dir:0,dy=f.axis==='y'?f.dir:0,u=f.x+dx,v=f.y+dy;
+       if(distance(u,v)>0&&!(tail?.map===id&&tail.x===u&&tail.y===v)&&
+          Math.abs(u-f.ox)+Math.abs(v-f.oy)<=(f.look?1:2)&&stepSafe(f.x,f.y,u,v,rows)&&
+          !t.folks.some(g=>g.x===u&&g.y===v)&&!FIELDS[id].grass[u+v*FIELDS[id].w]&&
+          (!Trails.dest[id]||v>7&&!(u===20||u===21))){
+         f.px=f.x;f.py=f.y;f.x=u;f.y=v;f.face=facing(dx,dy);f.start=now;frame=-1;break
+       }
+       f.dir*=-1;if(i===1&&!f.look)f.axis=f.axis==='x'?'y':'x'
+     }
+   }
+ }
+ function drawPerson(c,n,k,x0,y0,now){
+   const [x,y,key,role,f]=n;want(key);if(!pics[key])return;
+   const q=town?.id===k&&town.spot?.role===role?town.spot:null;
+   const m=q||f;
+   const d=m?.start?Math.min(1,(now-m.start)/(q?196:300)):1;
+   const px=32*(d<1?m.px*(1-d)+m.x*d:m?.x??x)-x0,py=32*(d<1?m.py*(1-d)+m.y*d:m?.y??y)-y0;
+   const dir=(d===1&&m?.look)||m?.face||'down';
+   if(role==='heal'&&Center.busy&&Center.inside(k)){
+     const [xoff,col,row]=Center.nurse(now);Atlas.actor(c,pics[key],px+xoff,py,col,row)
+   }else (key.startsWith('walk')?sprite:Atlas.actor)(c,pics[key],px,py,d<1?(d<.5?1:3):0,directions[dir][4]);
+   if(q&&town.alert&&now-q.seen<655){
+     const top=py-34-7*Math.sin(Math.PI*Math.min(1,(now-q.seen)/310));
+     c.save();c.translate(px+16,top);c.fillStyle='#fff';c.strokeStyle='#232137';c.lineWidth=2;
+     c.beginPath();c.roundRect(-11,-14,22,24,5);c.fill();c.stroke();c.fillStyle='#e13038';
+     c.fillRect(-2,-10,4,10);c.fillRect(-2,3,4,4);c.restore()
+   }
+ }
+
  function list(id){
+   const rows=residents(id,fixedList(id)),q=town?.id===id&&town.spot;
+   return q?rows.map(n=>n[3]===q.role?[q.x,q.y,n[2],n[3],n[4]]:n):rows
+ }
+ function fixedList(id){
    const a=actors[id]||[];
    if(typeof Prologue==="undefined")return a;
-   const base=Prologue.actors(id,a),r=Balance.meet(),v=typeof RoadStory!=='undefined'&&RoadStory.actor(id);if(v)return [...base,v];
+   let base=Prologue.actors(id,a);
+   if(typeof Hall!=='undefined'&&Hall.inside(id))base=[...base,...Hall.actors(id)];
+   if(id===900&&Chapters.task()?.role==='inspector')base=[...base,[25,15,'scientist','inspector']];
+   const r=Balance.meet(),v=typeof RoadStory!=='undefined'&&RoadStory.actor(id);if(v)return [...base,v];
    return r?.map===id?[...base,[r.x,r.y,'trainer','rival']]:base
  }
  function prefetch(id){
@@ -4571,7 +4914,7 @@ const Overworld=(()=>{
     return pics[m.atlas]&&Object.values(m.auto).every(a=>pics[a])
    });
  }
- function reset(){tail=null;
+ function reset(){town=null;tail=null;
    greeted="";
    clearInput();const [map,x,y]=starts[gameState.currentRegion]||starts.kanto;
    gameState.playerPos={map,x,y,dir:'down'};motion=null;encounter=false;oldMap=0;frame=-1;idle=0
@@ -4584,6 +4927,7 @@ const Overworld=(()=>{
    const m=FIELDS[id],[dx,dy,bit,op]=directions[dir];
    let u=x+dx,v=y+dy,entry=m.links.find(l=>l[0]===u&&l[1]===v);
    if(entry){
+     if(id===970){const back=Hall.back();return [back.map,back.x,back.y,true]}
      if(m.doors.some(d=>d[0]===u&&d[1]===v)&&dir!=='up')return;
      return [entry[2],entry[3],entry[4],true]
    }
@@ -4606,11 +4950,11 @@ const Overworld=(()=>{
      }
      return
    }
-   if(mask(m,u,v)&op||Route.sign(id,u,v)||list(id).some(p=>p[0]===u&&p[1]===v))return;
+   if(mask(m,u,v)&op||Route.sign(id,u,v)||list(id).some(p=>p[0]===u&&p[1]===v||p[4]?.px===u&&p[4]?.py===v&&performance.now()-p[4].start<280))return;
    return [id,u,v,false]
  }
  function clearInput(){held=null;pressed=null}
- function move(dir){
+ function move(dir){if(blocked())return;
    const now=performance.now();
    if(now<idle||encounter||dialogState.open||$('adventure-panel').open||!$('world-sysmenu').classList.contains('hidden'))return;
    const p=player();p.dir=dir;frame=-1;
@@ -4649,15 +4993,18 @@ const Overworld=(()=>{
    p.dir=p.x<a.x?'right':p.x>a.x?'left':p.y<a.y?'down':'up';
    handleNpcInteraction({role:'rival'});return true;
  }
- function talk(){
+ function talk(){if(blocked())return;
    if(motion?.hop)return;
-   if(dialogState.open){if($('dialog-choices').classList.contains('hidden'))closeFieldDialog();return}
+   if(dialogState.open){if(Center.skip())return;if($('dialog-choices').classList.contains('hidden'))closeFieldDialog();return}
    if(!$('world-sysmenu').classList.contains('hidden')||$('adventure-panel').open||encounter)return;
    if(gameState.safari){clearInput();Safari.inspect();return}
    const p=player(),m=FIELDS[p.map],dirs=[p.dir,...Object.keys(directions).filter(d=>d!==p.dir)];
    clearInput();
+   if(typeof Explore!=='undefined'&&Explore.here(p.map,p.x,p.y)&&Explore.search(p))return;
    for(const d of dirs){
     const [dx,dy]=directions[d],x=p.x+dx,y=p.y+dy;
+    if(Center.inside(p.map)&&x===11&&y===1){p.dir=d;frame=-1;Center.pc();return}
+    if(typeof Explore!=='undefined'&&d===p.dir&&Explore.here(p.map,x,y)&&Explore.search(p))return;
     if(Route.read(p,x,y,d)){frame=-1;return}
     const link=m.links.find(t=>t[0]===x&&t[1]===y);
     if(link&&d===p.dir){idle=0;move(d);return}
@@ -4666,14 +5013,17 @@ const Overworld=(()=>{
       p.dir=d;frame=-1;
       if(npc[3]==='guide'&&typeof Chapters!=='undefined'&&Chapters.task()?.map===p.map&&Chapters.task().role==='guide'){handleNpcInteraction({role:'guide'});return}
       if(npc[3]==='guide'){
+       if(Explore.house(p.map))return;
        const tip={900:'북쪽은 연구소, 남동쪽은 체육관이야. 서쪽 수풀에서는 야생 포켓몬을 만날 수 있어.',55:'북쪽 수풀을 지나면 상록시티야. 오른쪽 아래 큰 건물은 오박사 연구소야.',56:'주황색 지붕은 포켓몬센터야. 체육관은 북동쪽에 있어.',79:'북서쪽은 공박사 연구소야. 서쪽 길로 가면 야생 포켓몬이 나와. 남동쪽 트레이너에게 리그 도전을 신청해 봐.',80:'서쪽이 아니라 동쪽 길로 가면 수풀을 만날 수 있어. 센터 남서쪽 트레이너가 리그 도전을 받아 줘.'};
        openFieldDialog('마을 주민',tip[p.map]||'수풀을 지날 때는 조심해. 야생 포켓몬이 나타날 수 있어!');return
       }
+      if(npc[3]==='patrol'){patrolBattle();return}
       if(npc[3]==='rival')greeted=Balance.meet()?.key||'';
       if(npc[3]==='courier'&&Chapters.task()?.role!=='courier'){openFieldDialog('배달원','친구에게서 편지가 도착하면 전해 줄게.');return}
       handleNpcInteraction({role:npc[3]});return
     }
    }
+   if(typeof Explore!=='undefined'&&Explore.search(p))return;
    if(nearPartner(p)){
      const m=gameState.party[0],a=Chapters.task();
      p.dir=tail.x<p.x?'left':tail.x>p.x?'right':tail.y>p.y?'down':'up';tail.row=directions[p.dir][4]^3;frame=-1;
@@ -4706,17 +5056,18 @@ const Overworld=(()=>{
    const near=Object.values(directions).some(([dx,dy])=>Route.sign(id,p.x+dx,p.y+dy));
    const hideHint=dialogState.open||!!motion||!near||Scenes.busy;
    if($('post-hint').hidden!==hideHint)$('post-hint').hidden=hideHint;
-   const area=(labels[id]||'민가');
+   const area=Hall.inside(id)?(gameState.badges[gameState.currentRegion]<8?(gameState.badges[gameState.currentRegion]+1)+'번째 체육관':'포켓몬리그'):(labels[id]||'민가');
    if($('hud-area-name').textContent!==area)$('hud-area-name').textContent=area;
    if(group.some(([k])=>!pics[FIELDS[k].atlas]||Object.values(FIELDS[k].auto).some(k=>!pics[k]))||!pics[gameState.avatar||'M']){
      c.fillStyle='#0e1926';c.fillRect(0,0,W,H);c.fillStyle='white';c.font='16px sans-serif';c.fillText('지도 불러오는 중…',18,35);return
    }
    let t=motion?Math.max(0,Math.min(1,(now-motion.start)/motion.ms)):1;
-   if(t>=1&&motion){motion=null;frame=-1;if(encounter){encounter=false;clearInput();triggerWildEncounter();return}}
-   if(!motion)approach();
-   if(!motion&&held&&now>=idle&&canHold()){move(held);if(p.map!==id)return;t=motion?0:1}
+   if(t>=1&&motion){motion=null;frame=-1;if(Explore.step(p))return;if(encounter){encounter=false;clearInput();triggerWildEncounter();return}}
+   tickPeople(p,now);
+   if(!motion&&!blocked()&&!town?.spot)approach();
+   if(!blocked()&&!motion&&held&&now>=idle&&canHold()){move(held);if(p.map!==id)return;t=motion?0:1}
    const beat=Math.floor(now/180);
-   if(frame===beat&&!motion&&!worldAnim.weatherIdx&&lastWeather===0&&lastTime===worldAnim.timeIdx)return false;
+   if(!Center.busy&&!blocked()&&!town?.folks.some(f=>now-f.start<320)&&frame===beat&&!motion&&!worldAnim.weatherIdx&&lastWeather===0&&lastTime===worldAnim.timeIdx)return false;
    lastTime=worldAnim.timeIdx;lastWeather=worldAnim.weatherIdx;frame=beat;
    const px=Math.round((p.x-(motion?.dx||0)*(1-t))*32),py=Math.round((p.y-(motion?.dy||0)*(1-t))*32);
    function cam(v,screen,limit,lo,hi){
@@ -4728,9 +5079,9 @@ const Overworld=(()=>{
    for(const [k,ax,ay]of group){
      const a=FIELDS[k],x0=ox-ax*32,y0=oy-ay*32;
      if(x0>=a.w*32||y0>=a.h*32||x0+W<=0||y0+H<=0)continue;
-     Atlas.layer(c,a,x0,y0,W,H,pics,beat);
+     Atlas.layer(c,a,x0,y0,W,H,pics,beat);Explore.draw(c,k,x0,y0,beat);
      for(const [x,y,key,f] of a.doors)if(pics[key])Atlas.actor(c,pics[key],32*x-x0,32*y-y0,f,0);
-     for(const [x,y,key] of list(k)){want(key);if(pics[key]) (key.startsWith('walk')?sprite:Atlas.actor)(c,pics[key],32*x-x0,32*y-y0,0,0)}
+     for(const n of list(k))drawPerson(c,n,k,x0,y0,now)
    }
    if(id===906)Safari.glint(c,ox,oy,beat);
    const pic=pics[(gameState.avatar||'M')+(motion?.run?'r':'')]||pics[gameState.avatar||'M'];
@@ -4751,9 +5102,14 @@ const Overworld=(()=>{
    Atlas.actor(c,pic,px-ox,py-oy-lift,lift?1:col,directions[p.dir][4],!lift&&m.grass[p.x+p.y*m.w]?7:0);
    if(tail&&tail.y>p.y)companion();
    for(const [k,ax,ay]of group)Atlas.layer(c,FIELDS[k],ox-ax*32,oy-ay*32,W,H,pics,beat,true);
-   Trails.draw(c,id,ox,oy,beat);
+   Trails.draw(c,id,ox,oy,beat);Explore.visitor(c,pics.trainer,id,ox,oy);
+   if(Center.inside(id)){
+     Center.lights(c,ox,oy,now);
+     c.save();c.translate(11*32-ox,32-oy);c.fillStyle='#0a283f';c.fillRect(2,4,28,15);
+     c.fillStyle='#8ef9ed';c.font='bold 11px monospace';c.fillText('PC',10,16);c.restore()
+   }
    const goal=Balance.meet()||Chapters.task()||(typeof RoadStory!=='undefined'&&RoadStory.active())||Quest.marker();
-   if(goal&&!dialogState.open){
+   if(goal&&!dialogState.open&&!blocked()&&!goal.ids&&goal.role!=='rival'){
      const area=group.find(([k])=>k===goal.map);
      const actor=area&&list(goal.map).find(n=>n[3]===goal.role);
      if(actor){
@@ -4769,6 +5125,7 @@ const Overworld=(()=>{
    return !$('screen-world').classList.contains('hidden')&&!dialogState.open&&!$('adventure-panel').open&&$('world-sysmenu').classList.contains('hidden')&&!document.querySelector('[id^="modal-"].fixed:not(.hidden)')
  }
  window.addEventListener('keydown',e=>{
+   if($('adventure-panel').open)return;
    if(e.key==='Shift')shift=true;
    const dir=keys[e.key]||keys[e.key.toLowerCase()];if(!dir||$('screen-world').classList.contains('hidden'))return;
    e.stopImmediatePropagation();if(!canHold())return;e.preventDefault();if(e.repeat)return;
@@ -4780,7 +5137,7 @@ const Overworld=(()=>{
    b.style.touchAction='none';b.onpointerdown=e=>{if(!canHold())return;b.setPointerCapture(e.pointerId);held=b.dataset.dir;move(held)};
    b.onpointerup=b.onpointercancel=b.onlostpointercapture=clearInput
  });
- return {approach,prepare,ready,clearInput,draw,reset,dims,move,talk,next,list,player,prefetch};
+ return {blocked,approach,prepare,ready,clearInput,draw,reset,dims,move,talk,next,list,player,prefetch};
 })();
 
 </script>
@@ -5025,6 +5382,7 @@ const Journey=(()=>{
 
     const b=s.badges[r],round=s.elite[r]||0,i=order.indexOf(r);
     if(s.titles[r]){openFieldDialog('리그 안내',r==='hoenn'?'세 지방의 챔피언이 되었습니다!':'우승을 축하합니다. 지방 이동 메뉴에서 다음 지방으로 갈 수 있어요.');return true}
+    if(Hall.gate())return true;
     const title=reg.name+' '+(b<8?(b+1)+'번째 체육관':round<4?'사천왕 '+(round+1):'챔피언');
     const team=Chapters.team(r,b,round);
     openFieldDialog(title,RoadStory.challenge(r,b,round)+'　'+Balance.preview(team),[
@@ -5251,7 +5609,7 @@ const RoadStory=(()=>{
    if(id!==({kanto:10,johto:104,hoenn:900})[r])return false;
    const after=(gameState.cases?.[r]||0)>=3;
    const line=after?{kanto:'요즘은 내가 일부러 휘파람을 틀리면 꼬렛이 뒷발로 박자를 맞춰 줘. 들어 볼래?',johto:'이 소리 들려? 배에서 돌아온 아이가 처음으로 직접 녹음한 파도야. 딱 한 번밖에 없는 파도지.',hoenn:'샘물이 돌아온 뒤로 물 긷는 순번을 없앴어. 지금은 아이들이 여기서 물장구를 치거든.'}[r]:{kanto:'휘파람 끝에 한 음을 덧붙였어. 꼬렛이 먼저 다가올 때만 들려주려고.',johto:'오늘 녹음한 바다에는 새 소리도 들어 있어. 우리끼리 이걸 진짜 바다라고 부르자.',hoenn:'매일 이 시각에 샘 수위를 표시하고 있어. 내일은 한 눈금만 더 올라가면 좋겠다.'}[r];
-   openFieldDialog(r==='hoenn'?'조사원':'소년',line+'　'+Balance.preview(Chapters.training(r)),[{label:'같이 연습하자',action:()=>{const team=Chapters.training(r);startTrainerBattle('친선 배틀',team,team.at(-1).lv*24)}},{label:'다음에 또 올게',action:()=>{}}]);return true
+   openFieldDialog(r==='hoenn'?'조사원':'소년',line);return true
  }
  return {step,scene,challenge,medal,actor,active,destination,hud,log,recall,ending,champion,rival,returnVisit}
 })();
@@ -6178,7 +6536,7 @@ const Arena=(()=>{
   function resolve(teams,width,turn,both,seed,film=null){
     let x=parseInt(seed.slice(0,8),16)^Math.imul(turn,2654435761);
     const rand=()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return (x>>>0)/4294967296};
-    const logs=[],queue=[];
+    const sides=teams.map(t=>t.slice(0,width)),logs=Traits.field(teams,sides),queue=[];
     for(let s=0;s<2;s++)for(let i=0;i<width;i++){
       const p=teams[s][i],a=both[s][i];if(p.hp>0)queue.push({p,a,s,i,tie:rand()});
     }
@@ -6189,22 +6547,25 @@ const Arena=(()=>{
       if(!def)continue;
       const slot=p.moves[a.Slot]?.pp>0?p.moves[a.Slot]:p.moves.find(m=>m.pp>0);
       const mv=slot?MOVES_DB[slot.key]:{cat:'physical',name:'발버둥',power:50,acc:100};
-      if(slot)slot.pp--;
+      if(p.condition==='paralysis'&&rand()<.25){logs.push(name(p)+' · 마비!');continue}
+      Traits.begin(p,def);
+      if(slot)slot.pp=Math.max(0,slot.pp-Traits.pp(def,mv));
       const text=(s?'참가자 ':'방장 ')+name(p)+' · '+mv.name;
       const event={p,def,s,mv,changes:[]},a0=BattleFX.snapshot(p),b0=BattleFX.snapshot(def);
       if(film)film.push(event);
       const mark=()=>{event.changes=[...BattleFX.changes(a0,p,'user',true),...BattleFX.changes(b0,def,'target')];event.faint=def.hp<=0;event.recoil=p.hp<=0};
       if(rand()*100>mv.acc){event.miss=true;logs.push(text+' 빗나감');continue}
-      if(mv.cat==='status'){logs.push(text+' · '+MoveRules.status(p,def,mv));mark();continue}
+      if(mv.cat==='status'){logs.push(text+' · '+MoveRules.status(p,def,mv)+Traits.sync(p,def));mark();continue}
       const phys=mv.cat==='physical',atk=p.stats[phys?'atk':'spa'],guard=def.stats[phys?'def':'spd'];
-      const eff=slot?getTypeEffectiveness(mv.type,POKEMON_DB[def.speciesId].types):1;
+      const eff=slot?Traits.eff(p,def,mv):1;
       const stab=POKEMON_DB[p.speciesId].types.includes(mv.type)?1.5:1;
       event.immune=eff===0;event.super=eff>1;
-      const dmg=eff===0?0:Math.max(1,Math.floor((22*(mv.power||50)*atk/guard*MoveRules.stat(p,phys?2:4)/MoveRules.stat(def,phys?3:5)/18+3)*eff*stab*(.88+.14*rand())*((event.crit=rand()<.08)?1.5:1)));
-      const loss=Math.min(dmg,Math.max(0,def.hp-(mv.code===206?1:0)));
+      const dmg=eff===0?0:Math.max(1,Math.floor((22*(mv.power||50)*atk/guard*MoveRules.stat(p,phys?2:4)/MoveRules.stat(def,phys?3:5)/18+3)*eff*stab*Traits.mult(p,def,mv,eff)*(.88+.14*rand())*((event.crit=rand()<.08)?1.5:1)));
+      const loss=Math.min(Traits.cap(def,dmg),Math.max(0,def.hp-(mv.code===206?1:0)));
       def.hp-=loss;logs.push(text+' → '+name(def)+' −'+loss);
-      const more=MoveRules.onHit(p,def,mv,loss,rand);if(more)logs.push(more);mark();
+      const more=MoveRules.onHit(p,def,mv,loss,rand);if(more)logs.push(more);const note=Traits.after(p,def,mv,loss,rand);if(note)logs.push(note);mark();
     }
+    logs.push(...Traits.end(teams,sides.flat(),rand));
     for(const t of teams)for(let i=0;i<width;i++){
       if(t[i].hp>0)continue;
       const j=t.findIndex((m,k)=>k>=width&&m.hp>0);
@@ -6469,6 +6830,427 @@ const Prologue=(()=>{
    if(!dialogState.open)openFieldDialog('여행 안내','1번도로에서 첫 포획을 마치면 사용할 수 있어.');
  },true);
  return {open,begin,hud,actors,before,resume,choose,guide,finished,facility,name};
+})();
+
+</script>
+<script>
+const Hall=(()=>{
+ // Remote league officials lead to the same floor plan as the town gym.
+ FIELDS[970]={...FIELDS[194],links:[[10,11,80,59,25]]};
+ const inside=id=>[194,904,970].includes(id);
+ const region=()=>gameState.currentRegion, badge=()=>gameState.badges[region()];
+ const key=()=>region()+'-'+badge(),count=()=>badge()<4?2:3;
+ const flags=()=>gameState.gymWins?.[key()]||0;
+ const won=i=>!!(flags()&(1<<i));
+ const remaining=()=>[0,1,2].slice(0,count()).filter(i=>!won(i));
+ const free=()=>gameState.party.length&&badge()<8&&!gameState.titles?.[region()]&&!Chapters.task()&&!Balance.meet()&&!Quest.due(region())&&(!gameState.tutorial||gameState.tutorial.stage==='done');
+ const labels=['체육관 수련생','체육관 선수','체육관 주장'];
+ const lines=['관장님께 배운 첫 작전이야. 우리 팀의 첫 수를 잘 봐!','첫 번째 승부는 봤어. 상대가 바뀌어도 같은 작전이 통할까?','여기까지 왔구나. 관장님 앞에서 물러서지 않을 자신 있어?'];
+ const coords=[[9,9,'boy'],[13,6,'girl'],[7,5,'trainer']];
+ function actors(id){
+   if(!inside(id)||!free())return [];
+   return coords.slice(0,count()).map((v,i)=>[...v,'pupil'+i])
+ }
+ function ready(role){return /^pupil[0-2]$/.test(role)&&free()&&remaining()[0]===Number(role.at(-1))}
+ function progress(){return (badge()+1)+'번째 체육관 · '+(count()-remaining().length)+'/'+count()+'명 승리'}
+ function hud(){
+   if(!gameState.party?.length||badge()>=8||!free())return;
+   const next=remaining()[0];
+   const msg=next===undefined?(Explore.solved()?'관장에게 도전':Explore.name()+' · 중앙 ◆ 조사'):inside(gameState.playerPos.map)?labels[next]+'에게 도전':'체육관에 입장하기';
+   const el=document.getElementById('hud-quest-text');
+   el.textContent=progress()+' · '+(!inside(gameState.playerPos.map)?RoadStory.destination().replace('관장에게 도전',msg):msg)
+ }
+ function back(){const p=gameState.gymEntry;return p&&FIELDS[p.map]&&p.map!==970?p:{map:80,x:59,y:25,dir:'down'}}
+ function enter(){
+   const p={...gameState.playerPos};
+   Scenes.run('door',()=>{
+     gameState.gymEntry=p;Overworld.reset();gameState.playerPos={map:970,x:10,y:10,dir:'up'};
+     updateWorldHud();Journey.save()
+   },970)
+ }
+ function gate(){
+   if(badge()>=8)return false;
+   const rest=remaining();
+   if(!inside(gameState.playerPos.map)&&!Explore.solved()){
+     openFieldDialog('체육관 안내',progress()+'  '+(rest.length?'트레이너들을 이긴 뒤 중앙의 ◆ 장치를 풀어 줘.':'중앙의 ◆ 장치만 풀면 관장에게 도전할 수 있어.')+' ▲와 ▼를 밟으면 건너편으로 이동해.',[
+       {label:'체육관에 들어간다',action:enter},{label:'나중에 갈게',action:()=>{}}]);return true
+   }
+   if(!rest.length){if(Explore.solved())return false;Explore.puzzle();return true}
+   openFieldDialog('체육관 관장',progress()+'  아직 '+rest.length+'명이 남았어. '+['입구 왼쪽의 수련생','오른쪽의 선수','왼쪽의 주장'][rest[0]]+'부터 만나 보렴.');return true
+ }
+ function challenge(role){
+   const i=Number(role.at(-1));if(!inside(gameState.playerPos.map)||!free()||i>=count())return;
+   if(won(i))return openFieldDialog(labels[i],['한 수 배웠어. 다음엔 네 응원을 맡을게!','우리 팀의 빈틈을 정확히 짚었네.','너라면 관장님도 긴장하시겠어.'][i]);
+   if(!ready(role))return openFieldDialog(labels[i],'먼저 '+labels[remaining()[0]]+'에게 도전해 봐.');
+   const b=badge(),k=key(),r=region(),leader=Balance.team(r,b),top=leader.at(-1).lv;
+   const group=leader.slice(0,-1).map(m=>m.id);
+   const local={kanto:[27,54,21,16,41,100,74,95],johto:[163,161,179,198,214,203,228,246],hoenn:[263,261,276,280,318,322,304,277]}[r][b];
+   const squad=[...new Set([group[i%group.length],local,...group])];
+   if(i===1)squad.reverse();
+   const team=squad.slice(0,b<2?1+i:b<5?2:2+Number(i===2)).map((id,n)=>({id,lv:Math.min(top-2,top-5+i+n)}));
+   openFieldDialog(labels[i],lines[i]+'　'+Balance.preview(team),null,()=>{
+     if(k!==key()||!ready(role)||battle)return;
+     startTrainerBattle(labels[i],team,team.at(-1).lv*22);
+     if(battle)battle.trial={k,i}
+   })
+ }
+ function victory({k,i}){
+   if(k!==key()||won(i))return '';
+   (gameState.gymWins??={})[k]=flags()|(1<<i);Journey.save();
+   return progress()+'  '+(remaining().length?'다음은 '+labels[remaining()[0]]+' 차례야.':'중앙 ◆ 장치의 잠금을 풀면 관장에게 도전할 수 있어!')
+ }
+ return {canSolve:()=>free()&&!remaining().length,actors,inside,gate,progress,remaining,ready,back,hud,challenge,victory}
+})();
+const Center=(()=>{
+ const $=id=>document.getElementById(id);
+ const inside=id=>[158,280,902,950,953,956].includes(id);
+ const animated=()=>!!$('world-dialog').animate&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ let writing=null,healing=false,timer;
+ function finish(){
+   if(!writing)return false;
+   cancelAnimationFrame(writing.frame);$('dialog-text').textContent=writing.text;writing=null;return true
+ }
+ function show(text){
+   finish();const box=$('world-dialog'),line=$('dialog-text');
+   line.textContent=text;
+   if(!animated())return;
+   box.getAnimations().forEach(a=>a.cancel());
+   box.animate([{transform:'translateY(9px)',opacity:.3},{transform:'translateY(0)',opacity:1}],{duration:175,easing:'ease-out'});
+   const chars=Array.from(text),front=document.createTextNode(''),rest=document.createElement('span');
+   rest.style.visibility='hidden';rest.textContent=text;line.replaceChildren(front,rest);
+   const state=writing={text,frame:0},start=performance.now();
+   function paint(now){
+     if(state!==writing)return;
+     const n=Math.floor((now-start)/Math.min(21,1450/chars.length))+1;
+     if(n>=chars.length){finish();return}
+     front.data=chars.slice(0,n).join('');rest.textContent=chars.slice(n).join('');
+     state.frame=requestAnimationFrame(paint)
+   }
+   paint(start)
+ }
+ function fade(){
+   finish();const box=$('world-dialog');if(!animated()||box.classList.contains('hidden'))return;
+   const clone=box.cloneNode(true);clone.removeAttribute('id');clone.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
+   clone.inert=true;clone.style.pointerEvents='none';
+   queueMicrotask(()=>{
+     if(dialogState.open||battle)return;
+     box.after(clone);clone.animate([{opacity:1},{opacity:0,transform:'translateY(6px)'}],{duration:120,fill:'forwards'}).finished.then(()=>clone.remove(),()=>clone.remove())
+   })
+ }
+ function skip(){
+   if(healing){done();return true}
+   return finish()
+ }
+ window.addEventListener('keydown',e=>{
+   if(!dialogState.open||![' ','Enter','z','Z'].includes(e.key)||$('adventure-panel').open||e.repeat)return;
+   if(skip()){e.preventDefault();e.stopImmediatePropagation()}
+ },true);
+ function done(){
+   if(!healing)return;
+   clearTimeout(timer);const {party,state,cb}=healing;healing=false;$('care105')?.remove();
+   if(state!==gameState||party!==state.party)return;
+   healAllParty();Journey.save();openFieldDialog('간호순','기다려 주셔서 고마워요! 모두 건강해졌어요. 오른쪽 PC에서 파트너를 바꿀 수 있어요.',null,cb)
+ }
+ function treat(cb=null){
+   if(healing)return;
+   const party=gameState.party;
+   healing={party,state:gameState,cb,start:performance.now()};
+   openFieldDialog('간호순','잠시 맡아 드릴게요. 포켓몬들이 쉬고 있어요…');
+   if(!animated()){done();return}
+   const tray=document.createElement('div');tray.id='care105';
+   const visit=healing;
+   party.forEach((_,i)=>setTimeout(()=>{if(visit===healing)SoundFX.ball(392+i*42)},150+i*135));
+   tray.innerHTML=party.map((m,i)=>'<i style="animation-delay:'+i*135+'ms"></i>').join('');
+   $('dialog-text').after(tray);timer=setTimeout(done,1250+party.length*135)
+ }
+ function desk(){
+   openFieldDialog('간호순','포켓몬센터에 오신 걸 환영해요. 함께 온 포켓몬을 쉬게 해 드릴까요?',[
+     {label:'치료받기',action:()=>treat()},{label:'PC 박스 열기',action:()=>pc()},{label:'나가기',action:()=>{}}])
+ }
+ function pc(mode='take',page=0,picked=null,note=''){
+   if(!inside(gameState.playerPos.map))return;
+   const s=gameState,party=s.party,box=s.pcBox,take=mode==='take',swap=picked!==null;
+   const panel=$('adventure-panel'),pool=take&&!swap?box:party;
+   const pages=Math.max(1,Math.ceil(box.length/12));page=Math.min(pages-1,Math.max(0,page));
+   const start=pool===box?page*12:0,subset=pool.slice(start,start+12);
+   function card(m,i){
+     return '<button class="pcmon105" data-slot="'+(i+start)+'">'+renderPokemonImg(m.speciesId,m.shiny,'pcimg105')+'<span>'+(m.shiny?'✨ ':'')+Prologue.name(m)+'</span><small>Lv.'+m.level+' · HP '+m.hp+'/'+m.maxHp+'</small></button>'
+   }
+   Journey.view('<section id="pc105"><small>포켓몬센터　/　PC</small><h2>포켓몬 보관 시스템</h2><div class="tabs105"><button data-tab="take" aria-pressed="'+take+'">데려가기 · '+box.length+'</button><button data-tab="put" aria-pressed="'+!take+'">맡기기 · '+party.length+'/6</button></div>'+
+     '<p role="status">'+(swap?Prologue.name(box[picked])+' 대신 맡길 포켓몬을 골라 줘.':note||(take?'박스에서 데려갈 포켓몬을 골라 줘.':'박스에 맡길 포켓몬을 골라 줘.'))+'</p>'+
+     '<div class="rack105">'+(subset.map(card).join('')||'<p>박스가 비어 있어요.</p>')+'</div>'+
+     '<button class="primary" id="sort106">자리 옮기기 · 박스 정리</button><div class="nav105">'+(take&&!swap?'<button id="prev105" '+(!page?'disabled':'')+'>◀</button><span>박스 '+(page+1)+' / '+pages+'</span><button id="next105" '+(page+1===pages?'disabled':'')+'>▶</button>':'')+'<button id="exit105">'+(swap?'교체 취소':'PC 끄기')+'</button></div></section>');
+   const root=$('pc105');$('sort106').onclick=()=>Explore.organize();
+   root.querySelectorAll('[data-tab]').forEach(btn=>btn.onclick=()=>pc(btn.dataset.tab));
+   if($('prev105')){$('prev105').onclick=()=>pc(mode,page-1);$('next105').onclick=()=>pc(mode,page+1)}
+   $('exit105').onclick=()=>swap?pc(mode,page):panel.close();
+   root.querySelectorAll('[data-slot]').forEach(btn=>btn.onclick=()=>{
+     const i=+btn.dataset.slot;
+     if(s!==gameState||!pool[i])return;
+     if(take&&!swap&&party.length>=6)return pc(mode,page,i);
+     const p=party.slice(),b=box.slice(),m=pool[i];
+     if(swap)[p[i],b[picked]]=[b[picked],p[i]];
+     else if(take)p.push(...b.splice(i,1));
+     else b.push(...p.splice(i,1));
+     if(!p.some(m=>m.hp>0))return pc(mode,page,null,'배틀할 수 있는 포켓몬을 한 마리 이상 남겨 줘.');
+     if(swap)b[picked]={...b[picked],boxCell:box[picked].boxCell};
+     if(take||swap){const j=swap?i:p.length-1;p[j]={...p[j]};delete p[j].boxCell}
+     s.party=p;s.pcBox=b;
+     try{Journey.save()}catch(e){s.party=party;s.pcBox=box;return pc(mode,page,null,'저장할 수 없어 변경을 취소했어.')}
+     SoundFX.click();updateWorldHud();
+     pc(mode,page,null,swap?'두 포켓몬의 자리를 바꿨어.':Prologue.name(m)+(take?' · 파티에 합류했어!':' · 박스에 맡겼어.'))
+   });
+   root.onkeydown=e=>{e.stopPropagation();
+     const all=[...root.querySelectorAll('button:not(:disabled)')],i=all.indexOf(document.activeElement);
+     if(e.key==='Escape'||e.key.toLowerCase()==='x'){e.preventDefault();$('exit105').click();return}
+     if(e.key.toLowerCase()==='z'){e.preventDefault();all[i]?.click();return}
+     const delta={ArrowRight:1,ArrowLeft:-1,ArrowDown:3,ArrowUp:-3}[e.key];
+     if(delta){e.preventDefault();all[(i+delta+all.length)%all.length].focus()}
+   };
+   (root.querySelector('[data-slot]')||$('exit105')).focus()
+ }
+ function lights(c,x,y,now){
+   if(!healing)return;
+   const elapsed=now-healing.start;
+   c.save();c.translate(6*32-x,2*32-y);
+   c.globalAlpha=.75+.25*Math.cos(elapsed/95);
+   c.shadowColor='#89ffbd';c.shadowBlur=7;
+   for(let i=0;i<healing.party.length;i++)if(elapsed>i*135){
+     c.fillStyle=elapsed>healing.party.length*135?'#bcffed':'#ffd878';
+     c.fillRect(-6+i%2*14,-8+Math.floor(i/2)*7,4,4)
+   }
+   c.restore()
+ }
+ function nurse(now){
+   if(!healing)return [0,0,0];
+   const dt=now-healing.start,total=1250+healing.party.length*135;
+   const t=Math.min(1,dt/300,(total-dt)/300);
+   return [-Math.round(17*Math.max(0,t)),t<1?1:0,dt>total-260?2:1]
+ }
+ return {nurse,inside,show,fade,skip,desk,treat,pc,lights,get busy(){return !!healing}}
+})();
+
+</script>
+<script>
+// The seal is keyed to the same region and badge checkpoint as the gym staff.
+const Explore=(()=>{
+ const $=id=>document.getElementById(id),s=()=>gameState,r=()=>s().currentRegion,b=()=>s().badges[r()],region=()=>Trails.idx(r()),key=()=>r()+'-'+b();
+ const names=[
+ ['채석장 저울','안개 수로','발전기 회로','새싹 정원','해독 연구실','거울의 방','용암 징검다리','지하 금고'],
+ ['바람 저울','숲속 길잡이','목장 야간등','그림자 회랑','파도 계량실','은빛 나침반','빙판 징검다리','용의 봉인'],
+ ['철광석 저울','동굴 탈출','번개 축전지','화산 꽃밭','온천 계량실','회오리 풍향계','별빛 징검다리','해저 신전']];
+ const colors=['#ffbf68','#62e1f9','#ffe058','#94e58d','#cfa8ff','#ef9cbe','#ff846d','#84c5ff'];
+ const solved=()=>!!s().seals?.[key()];
+ const name=()=>names[region()][(b()+region()*3)%8];
+ function input(root,cols=3){
+   root.onkeydown=e=>{
+     e.stopPropagation();
+     if(['Escape','x','X'].includes(e.key)){e.preventDefault();root.querySelector('[data-exit]').click();return}
+     if(e.key.toLowerCase()==='z'){e.preventDefault();if(!e.repeat)document.activeElement.click();return}
+     const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-cols,ArrowDown:cols}[e.key];
+     if(!d)return;e.preventDefault();
+     const a=[...root.querySelectorAll('button:not(:disabled)')],i=a.indexOf(document.activeElement);
+     a[(i+d+a.length)%a.length].focus()
+   }
+ }
+ function puzzle(){
+   const k=key(),j=b(),v=region(),mode=(j+v*3)%8;
+   const title=name(),panel=$('adventure-panel'),width=mode===4?2:3;
+   const amount=[2,3,5,7,9,12],target=[10,14,16][v];
+   const path=[[0,1,4,3,6,7,8],[0,3,4,1,2,5,8],[0,1,2,5,4,7,8]][v];
+   const init=[[0,1,4],[2,3,7],[1,6,8]][v];
+   let a,log,n,selected,info;
+   function light(i){for(let q=0;q<9;q++)if(Math.abs(q%3-i%3)+Math.abs(Math.floor(q/3)-Math.floor(i/3))<=1)a[q]^=1}
+   function reset(){
+     a=Array(9).fill(0);log=[];n=0;selected=-1;info='';
+     if(mode===2)init.forEach(light);
+     if(mode===3)a=[2,6,3,5,0,7,8,1,4].map(i=>(i+v)%9);
+     if(mode===5)a=[v,2,1,3,0,1];
+     if(mode===6)log=[0];
+     if(mode===7)a=[1,3,2,4,6,5,7,9,8].map(i=>(i+v*3-1)%9+1)
+   }
+   function render(f=0){
+     let hint,tiles,sub='',lit=[];
+     switch(mode){
+      case 0:hint='추를 골라 합계를 '+target+'에 맞춰 봐. 다시 누르면 내려놓을 수 있어.';tiles=amount;lit=log;sub='현재 무게  '+n+' / '+target;break;
+      case 1:hint='●에서 ◎까지 이동해. 화살표를 누르면 벽에 닿을 때까지 미끄러져.';tiles=['↑','←','→','↓'];sub=board(a.map((_,i)=>i===n?'●':i===8?'◎':[ [2,6],[1,6],[2,3] ][v].includes(i)?'■':'·'));break;
+      case 2:hint='모든 전등을 꺼 줘. 한 칸을 누르면 상하좌우까지 함께 바뀌어.';tiles=a.map(x=>x?'ON':'·');lit=a.flatMap((x,i)=>x?[i]:[]);break;
+      case 3:hint='두 칸씩 골라 계절을 정렬해. 위에서부터 봄, 여름, 가을이 한 줄씩 오도록 해 줘.';tiles=a.map(x=>['봄','여름','가을'][Math.floor(x/3)]);lit=[selected];break;
+      case 4:hint='두 통을 채우거나 비우고 서로 옮겨서 큰 통에 '+[4,2,1][v]+'L를 남겨 줘.';tiles=['큰 통 채우기','작은 통 채우기','큰 통 비우기','작은 통 비우기','큰 통 → 작은 통','작은 통 → 큰 통'];sub='큰 통 '+a[0]+'/5 L　작은 통 '+a[1]+'/3 L';break;
+      case 5:hint='모든 바늘이 '+['북쪽 ↑','동쪽 →','남쪽 ↓'][v]+'을 향하게 해. 누른 바늘과 바로 다음 바늘이 함께 돌아가. 마지막은 혼자 돌아가.';tiles=a.map(x=>'↑→↓←'[x]);lit=a.flatMap((x,i)=>x===v?[i]:[]);break;
+      case 6:hint='1에서 출발해 숫자 순서대로 상하좌우로 건너가. 금이 간 돌은 피해야 해.';tiles=a.map((_,i)=>path.includes(i)?path.indexOf(i)+1:'×');lit=log;break;
+      case 7:hint='1부터 9까지 작은 순서로 눌러 봉인을 풀어 봐. 한 번 누른 숫자는 사라져.';tiles=a.map((x,i)=>log.includes(i)?'◆':x);lit=log;break
+     }
+     const help=['먼저 2를 올리고 나머지 두 개를 골라 봐.','가로세로 끝에 닿기 전에 검은 벽으로 멈출 수 있어.','처음부터 다시 놓고 '+init.map(i=>i+1).join(' · ')+'번 칸을 눌러 봐. 왼쪽 위가 1번이야.','첫 줄부터 하나씩 자리를 맞춰 봐.','작은 통을 두 번 채워 큰 통으로 옮기면 작은 통에 1L가 남아.','왼쪽 위부터 한 칸씩 맞추면 돼.','다음 발판은 '+(log.length+1)+'번이야.','다음 숫자는 '+(log.length+1)+'이야.'][mode];
+     Journey.view('<section id="seal106" style="--tone:'+colors[j]+'"><small>'+REGIONS_DATA[r()].name+'　/　제'+(j+1)+'체육관</small><h2>'+title+'</h2><p>'+hint+'</p><div class="read106">'+sub+'</div><div class="sealgrid" style="--columns:'+width+'">'+tiles.map((x,i)=>'<button data-cell="'+i+'" aria-pressed="'+lit.includes(i)+'">'+x+'</button>').join('')+'</div><p role="status">'+(info||'방향키로 이동하고 Space로 선택하세요.')+'</p><footer><button id="hint106">힌트</button><button id="reset106">처음부터</button><button data-exit>나가기</button></footer></section>');
+     const root=$('seal106');input(root,width);
+     root.querySelector('[data-exit]').onclick=()=>panel.close();
+     $('reset106').onclick=()=>{reset();render()};$('hint106').onclick=()=>{root.querySelector('[role=status]').textContent=help};
+     root.querySelectorAll('[data-cell]').forEach((el,i)=>el.onclick=()=>play(i));root.querySelectorAll('[data-cell]')[f].focus()
+   }
+   function board(vals){return '<div class="slide106">'+vals.map(x=>'<b>'+x+'</b>').join('')+'</div>'}
+   function play(i){
+     if(key()!==k||solved())return;
+     let win=false;info='';
+     switch(mode){
+      case 0:log=log.includes(i)?log.filter(x=>x!==i):[...log,i];n=log.reduce((z,x)=>z+amount[x],0);win=n===target;if(n>target)info='너무 무거워. 추를 하나 내려 봐.';break;
+      case 1:{const d=[-3,-1,1,3][i],walls=[[2,6],[1,6],[2,3]][v];while(n+d>=0&&n+d<9&&!(d===1&&n%3===2||d===-1&&n%3===0)&&!walls.includes(n+d))n+=d;win=n===8;break}
+      case 2:light(i);win=a.every(x=>!x);break;
+      case 3:if(selected<0)selected=i;else{[a[selected],a[i]]=[a[i],a[selected]];selected=-1}win=a.every((x,j)=>Math.floor(x/3)===Math.floor(j/3));break;
+      case 4:if(i<4)a[i%2]=[5,3,0,0][i];else{const u=i-4,w=1-u,z=Math.min(a[u],[5,3][w]-a[w]);a[u]-=z;a[w]+=z}win=a[0]===[4,2,1][v];break;
+      case 5:a[i]=(a[i]+1)%4;if(i<5)a[i+1]=(a[i+1]+1)%4;win=a.every(x=>x===v);break;
+      case 6:if(i===path[log.length])log.push(i);else info='다음 돌에 한 걸음씩 건너가자.';win=log.length===path.length;break;
+      case 7:if(a[i]===log.length+1)log.push(i);else if(!log.includes(i)){log=[];info='순서가 달라. 1부터 다시 시작해 봐.'}win=log.length===9
+     }
+     if(!win){SoundFX.click();render(i);return}
+     (s().seals??={})[k]=true;Journey.save();panel.close();panel.replaceChildren();SoundFX.levelUp();updateWorldHud();
+     openFieldDialog(title,'잠금이 풀렸다! 중앙의 관장에게 말을 걸어 보자.')
+   }
+   reset();render()
+ }
+ // Slots are stored on boxed monsters, never as empty entries in the actual collection.
+ function organize(page=0,pick=null,msg=''){
+   const state=s(),party=state.party,box=state.pcBox,panel=$('adventure-panel');
+   const cells=new Map(),loose=[];
+   for(const m of box){
+     const q=m.boxCell;
+     if(Number.isInteger(q)&&q>=0&&q<Math.max(240,box.length+240)&&!cells.has(q))cells.set(q,m);else loose.push(m)
+   }
+   let free=0;for(const m of loose){while(cells.has(free))free++;cells.set(free++,m)}
+   const pages=Math.max(8,Math.ceil(box.length/30)+1,Math.ceil((Math.max(-1,...cells.keys())+1)/30));
+   page=Math.max(0,Math.min(page,pages-1));
+   const at=i=>i<0?party[-i-1]:cells.get(i);
+   const label=m=>(m.shiny?'✨ ':'')+Prologue.name(m)+' Lv.'+m.level;
+   function slot(i){
+     const m=at(i);
+     return '<button data-spot="'+i+'" aria-pressed="'+(i===pick)+'" draggable="'+!!m+'" aria-label="'+(m?label(m):'빈칸')+'">'+(m?renderPokemonImg(m.speciesId,m.shiny,'tiny106')+'<span>'+(m.shiny?'★':'')+m.level+'</span>':'·')+'</button>'
+   }
+   Journey.view('<section id="boxes106"><small>포켓몬센터　/　자리 옮기기</small><header><button data-prev>◀</button><strong>박스 '+(page+1)+'　·　'+Array.from(cells.keys()).filter(i=>Math.floor(i/30)===page).length+'/30</strong><button data-next>▶</button></header><div class="spots106">'+Array.from({length:30},(_,i)=>slot(page*30+i)).join('')+'</div><h4>함께 걷는 파티</h4><div class="spots106 team106">'+Array.from({length:6},(_,i)=>slot(-i-1)).join('')+'</div><p id="hover106"></p><p role="status">'+(msg||(pick!==null?label(at(pick))+' 이동 중 · 빈칸이나 교체할 상대를 골라 줘.':'아이콘을 끌거나 두 칸을 차례로 선택해 줘. Q / E로 박스 전환'))+'</p><button data-exit class="primary">'+(pick!==null?'이동 취소':'보관 메뉴로')+'</button></section>');
+   const root=$('boxes106');input(root,6);
+   const exit=()=>pick!==null?organize(page):Center.pc();
+   root.querySelector('[data-exit]').onclick=exit;
+   const flip=d=>organize((page+d+pages)%pages,pick);
+   root.querySelector('[data-prev]').onclick=()=>flip(-1);root.querySelector('[data-next]').onclick=()=>flip(1);
+   root.addEventListener('keydown',e=>{if(['q','e'].includes(e.key.toLowerCase()))flip(e.key.toLowerCase()==='q'?-1:1)});
+   function move(from,to){
+     if(state!==s()||party!==state.party||box!==state.pcBox)return;
+     if(from===to)return organize(page);
+     const a=at(from),d=at(to);if(!a)return;
+     const p=party.slice(),c=new Map(cells);
+     function put(i,m){if(i>=0){if(m)c.set(i,m);else c.delete(i)}else p[-i-1]=m}
+     put(from,d);put(to,a);
+     const next=p.filter(Boolean);
+     if(!next.some(m=>m.hp>0))return organize(page,null,'배틀 가능한 포켓몬을 한 마리 이상 남겨 줘.');
+     const list=[...c].sort(([a],[b])=>a-b).map(([i,m])=>({...m,boxCell:i}));
+     if(list.length+next.length!==box.length+party.length)return;
+     state.party=next;state.pcBox=list;
+     try{Journey.save()}catch{state.party=party;state.pcBox=box;return organize(page,null,'저장에 실패해서 원래 배치로 되돌렸어.')}
+     updateWorldHud();SoundFX.click();organize(page,null,d?'두 포켓몬의 자리를 바꿨어.':'자리를 옮겼어.')
+   }
+   let drag=null;
+   root.querySelectorAll('[data-spot]').forEach(btn=>{
+     const i=+btn.dataset.spot,m=at(i);
+     btn.onmouseenter=btn.onfocus=()=>{$('hover106').textContent=m?label(m)+'　·　'+Traits.name(m)+'　·　HP '+m.hp+'/'+m.maxHp:'빈자리'};
+     btn.onclick=()=>pick!==null?move(pick,i):m&&organize(page,i);
+     btn.ondragstart=e=>{if(!m){e.preventDefault();return}drag=i;e.dataTransfer.setData('text/plain',String(i))};
+     btn.ondragover=e=>e.preventDefault();btn.ondrop=e=>{e.preventDefault();if(drag!==null)move(drag,i)};
+     btn.ondragend=()=>drag=null
+   });
+   (root.querySelector('[aria-pressed=true]')||root.querySelector('[data-spot]')).focus()
+ }
+ const quests=[
+ ['우편집의 작은 종',16,'구구가 봉투를 떨어뜨렸다. 파란 실 사이로 작은 종이 빠져나가 마을 쪽으로 굴러간다.','솔빛마을 남쪽 집에서 기다릴게. 남쪽 입구 안내판 곁에 떨어진 은방울을 찾아 줄래?','은방울','구구는 종이 울리기도 전에 뛰어왔어. 발소리만 듣고도 나인 줄 아는구나.'],
+ ['파도에 묻힌 박자',163,'부우부가 난간에 앉아 두 번 울었다. 주머니 속 라디오에서 같은 간격으로 잡음이 들린다.','해울마을 남쪽 집으로 와 줘. 남쪽 입구 안내판 옆에 놓친 녹음테이프가 있어.','젖은 테이프','파도 소리 뒤에 딸이 웃는 소리가 남아 있었어. 오늘은 등댓불을 두 번 더 켜야겠네.'],
+ ['두 우물의 약속',263,'지그제구리가 흙투성이 리본을 물고 길을 가로지른다. 끝부분이 푸른색으로 물들어 있다.','물안개마을 남쪽 민가에서 기다릴게. 남쪽 입구 안내판 옆에 반쪽 리본이 남아 있을 거야.','반쪽 리본','두 조각을 이으니 아이들의 키를 재던 끈이 됐어. 이번엔 두 마을이 함께 길이를 재자.']
+ ];
+ const home=()=>952+region()*3,road=()=>Trails.base(region()),stage=()=>s().sideTrips?.[r()]||0;
+ function mark(n){(s().sideTrips??={})[r()]=n;Journey.save()}
+ const stash=id=>id%10===1?[19,25]:id%10===0?[21,24]:[Trails.actors[id][0][0]+(id%3),id%2?15:17];
+ function here(id,x,y){if(!Trails.dest[id])return false;const [a,b]=stash(id);return x===a&&y===b}
+ const notes=[
+ [['잠깐, 너도 이 새소리 들었어?','세 번째 울음 끝에 기침 소리가 섞여. 매번 똑같은 자리에. 누가 녹음을 틀고 있어.'],['아까 그 소리에 이끌린 녀석들을 숲으로 돌려보냈어.','빈 스피커에 파란 실이 걸려 있었어. 난 이걸 묶은 사람을 찾아볼게.']],
+ [['구조 신호를 따라왔는데 여기엔 아무도 없어.','잠깐만… 멀리서 불빛이 깜빡일 때마다 잡음이 멎네.'],['등대지기한테 물어봤어. 어젯밤에도 똑같은 신고가 왔대.','우리가 여기로 달려온 사이에 누가 항구를 비우고 싶었던 걸까?']],
+ [['발자국이 전부 물가에서 멀어지고 있어.','이렇게 더운데도 한 마리도 물을 안 마셔. 상류 쪽을 좀 볼게.'],['상류의 작은 수문이 닫혀 있었어. 이걸 봐.','손잡이에서 떼어낸 천이야. 파랗게 젖은 자국이 물가에 남은 거랑 똑같아.']]
+ ];
+ let guest;
+ function visitor(c,img,id,ox,oy){
+   if(!guest||guest.id!==id||!img||!dialogState.open)return;
+   const t=matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(1,(performance.now()-guest.start)/640);
+   Atlas.actor(c,img,guest.x*32-ox,Math.round((guest.y-3+3*t)*32)-oy,t===1?0:Math.floor(t*8)%4,t===1?guest.row:0)
+ }
+ function arrive(id){
+   guest=null;
+   if([3,5].includes(id-road())&&s().party.length&&!s().roadTalks?.[id]){
+     Scenes.revealed(()=>{
+       const p=s().playerPos;
+       if(p.map!==id||battle||dialogState.open||s().roadTalks?.[id])return;
+       Overworld.clearInput();(s().roadTalks??={})[id]=true;Journey.save();
+       const lines=notes[region()][id-road()===3?0:1],who=s().rivalName||'라이벌';
+       guest={id,start:performance.now(),x:p.x===21?20:21,y:Math.max(24,Math.min(26,p.y)),row:p.x===21?2:1};
+       if(p.y<23)guest=null;
+       openFieldDialog(who,lines[0],null,()=>openFieldDialog(who,lines[1],null,()=>{guest=null}))
+     });return
+   }
+   if(id!==road()||stage()||!s().party.length||s().tutorial&&s().tutorial.stage!=='done')return;
+   const [title,mon,story,ask]=quests[region()];
+   Scenes.revealed(()=>{
+     if(s().playerPos.map!==id||stage()||battle||dialogState.open)return;
+     Overworld.clearInput();mark(1);
+     openFieldDialog(title,story,null,()=>openFieldDialog('길에서 만난 주민',ask));
+     $('legend-portrait').innerHTML='<div class="guest106">'+renderPokemonImg(mon)+'</div>'
+   })
+ }
+ function house(id){
+   if(id!==home())return false;
+   const [title,mon,story,ask,item,end]=quests[region()];
+   if(stage()===2){
+     s().bag.greatball=(s().bag.greatball||0)+2;mark(3);SoundFX.catchSuccess();openFieldDialog(title,end+'　슈퍼볼 2개를 받았다!')
+   }else{
+     if(!stage())mark(1);
+     openFieldDialog(title,stage()===3?'덕분에 오늘도 좋은 하루야. 가끔 놀러 와!':item+' 찾는 걸 도와줄래? 이 마을 남쪽 입구 안내판 바로 오른쪽 땅을 조사해 봐.')
+   }
+   return true
+ }
+ function search(p){
+   if(!Trails.dest[p.map])return false;const [x,y]=stash(p.map);if(Math.abs(p.x-x)+Math.abs(p.y-y)>1)return false;
+   const town=p.map===road()+1;
+   if(town){
+     if(stage()>=2)return false;
+     mark(2);SoundFX.click();openFieldDialog(quests[region()][0],'풀잎 사이에서 '+quests[region()][4]+' 발견! 마을 남쪽 민가의 주민에게 가져다주자.');return true
+   }
+   if(s().found106?.[p.map])return false;
+   (s().found106??={})[p.map]=true;
+   const item=p.map%10<4?'potion':'superPotion';
+   s().bag[item]=(s().bag[item]||0)+1;Journey.save();SoundFX.click();openFieldDialog('발밑의 반짝임',(item==='potion'?'상처약':'좋은상처약')+' 1개를 발견했다!');return true
+ }
+ function journal(){
+   const q=quests[region()],t=stage();
+   return !t?'':'<section class="case-file"><small>마을 이야기</small><h3>'+q[0]+'</h3><p>'+['',Trails.names[region()][1]+' 남쪽 입구 안내판 오른쪽에서 반짝이는 땅을 조사하자.',Trails.names[region()][1]+' 남쪽 민가에 '+q[4]+' 전달하기','완료 · '+q[5]][t]+'</p></section>'
+ }
+ function draw(c,id,ox,oy,beat){
+   if(Trails.dest[id]&&(id===road()+1?stage()<2:!s().found106?.[id])&&beat%11<6){
+     const [x,y]=stash(id);c.save();c.translate(x*32+16-ox,y*32+17-oy);c.fillStyle='#fff9b4';const a=[2,4,7,5,3,1][beat%11];c.fillRect(-1,-a,2,2*a);c.fillRect(-a,-1,2*a,2);c.restore()
+   }
+   if(!Hall.inside(id)||b()>=8)return;
+   c.save();c.translate(-ox,-oy);c.fillStyle=colors[b()];c.globalAlpha=.16;
+   for(let y=6;y<=10;y++)c.fillRect(9*32,y*32,96,31);
+   c.globalAlpha=1;c.textAlign='center';c.font='bold 13px sans-serif';
+   for(const [x,y,mark] of [[5,9,'▲'],[15,5,'▼'],[10,6,solved()?'✓':'◆']]){
+     c.fillStyle='#10253b';c.fillRect(x*32+2,y*32+2,28,28);c.strokeStyle=solved()?'#8afadb':colors[b()];c.lineWidth=2;
+     c.strokeRect(x*32+4,y*32+4,24,24);c.fillStyle=c.strokeStyle;c.fillText(mark,x*32+16,y*32+21)
+   }
+   c.restore()
+ }
+ function step(p){
+   if(!Hall.inside(p.map)||b()>=8||p.map===970&&!s().gymEntry)return false;
+   if(p.x===10&&p.y===6&&!solved()&&Hall.canSolve()){Overworld.clearInput();puzzle();return true}
+   const up=p.x===5&&p.y===9;
+   if(!up&&!(p.x===15&&p.y===5))return false;
+   Overworld.clearInput();SoundFX.ball(540);
+   Scenes.run('door',()=>{p.x=up?15:5;p.y=up?5:9;p.dir=up?'left':'right'},p.map);
+   return true
+ }
+ return {here,visitor,puzzle,name,solved,organize,house,arrive,draw,step,search,journal}
 })();
 
 </script>
