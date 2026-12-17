@@ -418,7 +418,7 @@
         <h1 class="font-impact text-3xl sm:text-5xl text-transparent bg-clip-text bg-gradient-to-b from-amber-200 via-amber-400 to-orange-500 drop-shadow-[0_4px_0_rgba(15,23,42,0.95)] tracking-tight">
           포켓몬스터 모험의 시작
         </h1>
-        <p class="font-game text-sky-200 text-sm sm:text-base mt-1">THE JOURNEY BEGINS  ·  KANTO / JOHTO / HOENN · v0.10.9</p>
+        <p class="font-game text-sky-200 text-sm sm:text-base mt-1">THE JOURNEY BEGINS  ·  KANTO / JOHTO / HOENN · v0.10.11</p>
 
         <!-- 타이틀 마스코트 3마리 -->
         <div class="flex items-center justify-center gap-4 sm:gap-8 my-4">
@@ -2854,7 +2854,7 @@
       const s=gameState,stage=s.tutorial?.stage;
       const finished=[false,stage?['route','capture','nickname','done'].includes(stage):s.storyStep>=2,
         stage?stage==='done':s.storyStep>=3,!!s.titles?.kanto,!!s.titles?.hoenn,[150,249,384].every(id=>s.caughtIds.includes(id))];
-      document.getElementById('story-list').innerHTML = RoadStory.log()+Explore.journal()+Chapters.journal()+Balance.hint()+Quest.journal()+STORY_CHAPTERS.map(ch => {
+      document.getElementById('story-list').innerHTML = RoadStory.log()+Serial.journal()+Explore.journal()+Chapters.journal()+Balance.hint()+Quest.journal()+STORY_CHAPTERS.map(ch => {
         const done = finished[ch.id];
         const current = !done&&finished.slice(1,ch.id).every(Boolean);
         return `
@@ -3846,6 +3846,134 @@ const Coach=(()=>{
 
 </script>
 <script>
+// A strand of field encounters for each region. Never serialize functions or dialogue.
+const Serial=(()=>{
+ const stories={
+ kanto:{
+ title:'수취인 없는 편지',friend:'수습 집배원 해솔',sprite:'girl',mon:52,guard:'로켓단 배차원',teams:[[22,53,42],[20,24,75]],
+ intro:['빈 우편함','나옹! 또 남의 우편함을 긁어 놓으면 어떡해! …어라? 안에서 누가 긁는 소리가 나.','우편함 안에는 녹음기가 하나 있다. 버튼을 누르자 울음소리 사이로 “해솔아, 아침은 먹었니?”라는 목소리가 들린다.','아빠야. 아빠가 사라진 날 아침에 한 말이야. 그런데 이 녹음기, 어제 우체국에 들어온 새 물건인데…'],
+ fork:['마지막 배달','오늘 아빠 앞으로 편지가 두 통 왔어. 하나는 주소가 지워졌고, 하나는 안에서 달그락거려. 나옹이 한 통만 물고 달릴 수 있대.',['주소가 지워진 편지','달그락거리는 편지'],['나옹이 봉투를 핥자 물자국 사이로 우체통 그림이 나타났다. 왼쪽에만 새 발자국이 찍혀 있다.','봉투에서 트럭 열쇠가 떨어진다. 열쇠 이빨에 오른쪽 나무에서만 나는 붉은 수액이 묻었다.']],
+ clue:['나무 구멍 속의 소리',['우체통 그림의 왼쪽에 새 발자국이 있었지? 여기 두 나무 중 왼쪽에서 바스락거리는 소리가 나.','오른쪽 나무에서 빨간 수액이 흘러. 열쇠에 묻어 있던 색이야.'],['왼쪽 나무를 살핀다','오른쪽 나무를 살핀다'],'나무껍질 뒤로 반송된 편지가 쏟아진다. 소인이 찍힌 시각은 전부 새벽 세 시. 같은 트럭이 매일 숲을 돌고 있다.'],
+ fight:['새벽 세 시의 트럭',['발자국을 따라왔냐? 그 구구는 영리하군. 하지만 편지는 한 장도 내줄 수 없다.','열쇠를 훔친 녀석이 너구나. 차가 떠날 때까지 여기서 기다려 줘야겠어.'],'배차원이 운송장을 찢었다. 나옹이 낚아챈 조각에 해솔의 아버지가 쓴 글이 남아 있다. “내 목소리를 믿지 마라.”'],
+ confession:['아빠의 서명','로켓단에 녹음기를 처음 빌려준 사람, 나야. 길 잃은 포켓몬에게 가족 목소리를 들려준다고 했거든.','나도 엄마 목소리였다면 따라갔을 거야. 그런데 이 글씨는 왜 마지막 획이 두 번 꺾였지?','손이 떨릴 때 아빠가 쓰는 글씨야. 내 생일 카드도 그래. 아직 자기가 누구인지 알고 계신 거야.'],
+ rescue:['한 번만 더 듣고 싶어','호수 건너에서 아빠가 내 이름을 불러. 저 스피커를 끄면 목소리가 영영 사라질지도 몰라.',['해솔과 끝까지 듣는다','나옹에게 전선을 맡긴다'],['한참 뒤 아빠가 웃다가 딸꾹질했다. 해솔이 따라 웃는다. “이건 어릴 때 우리 둘만 알던 암호야.”','나옹이 선을 잘라 내자 스피커 밑에서 작은 태엽이 굴러 나왔다. 아빠의 회중시계다.']],
+ signal:['목소리 감별',['방금 들었지? 아빠는 웃다가 꼭 딸꾹질을 한 번 해.','시계가 다섯 번 울리면 마지막 한 번만 유난히 낮아.'],[['끊김 없는 웃음','웃음 뒤 딸꾹질'],['마지막이 낮은 종소리','다섯 번 같은 종소리']],[1,0],'가짜 방송이 멎었다. 저 멀리서 구구 한 마리가 날아올라 전망대 쪽으로 길을 잡는다.'],
+ finish:['이름을 묻지 않는 편지',['해솔이 일부러 우스꽝스러운 얼굴을 한다. 집배원이 웃다가 딸꾹질을 했다. “어라, 넌 그걸 어떻게 알았니?”','집배원은 시계 뚜껑을 열었다. 안쪽의 사진을 보더니 해솔과 똑같은 표정으로 코를 찡그린다.'],'“아저씨, 편지 한 통 부탁드려요. 받는 사람은 내일의 나예요.” 해솔이 빈 봉투를 내밀었다.','집배원이 배달 가방을 열었다. “그럼 내일도 여기 와 줄래? 얼굴을 익혀 둬야 제대로 배달하지.”'],
+ credits:['오늘 온 편지엔 내 이름이 또박또박 적혀 있었어. 끝에 딸꾹질 그림도 하나!','아빠가 시계를 내 손목에 채워 줬어. 내일부터 둘이서 새벽 배달이야.']
+ },
+ johto:{
+ title:'막차를 기다리는 등대',friend:'견습 기관사 온유',sprite:'boy',mon:170,guard:'신생 로켓단 검표원',teams:[[164,180,198],[162,203,228]],
+ intro:['물속의 차표','아무리 흔들어도 초라기가 이 표를 안 놔줘. 우리 섬으로 가는 막배 표거든.','젖은 표에 아이의 글씨가 비친다. “언니, 오늘도 맨 앞자리 비워 뒀어.”','내 동생이야. 어제 막배가 결항됐다고 해서 육지에서 잤어. 그럼 어젯밤에 이 표를 찍어 준 사람은 누구지?'],
+ fork:['종이배 경주','섬에선 첫 출근을 하면 동네 아이들이 종이배를 띄워 줘. 오늘이 내 첫날인데 두 척만 도착했네. 어느 쪽을 건져 줄래?',['별을 접은 배','줄무늬 배'],['물에 번진 별이 셋. 접힌 안쪽에 “셋째 종에 출발”이라고 쓰여 있다.','줄무늬가 물에 젖자 악보가 됐다. 길게 한 번, 짧게 한 번. 그게 출항 신호다.']],
+ clue:['숲에서 떠나는 배',['종이배에는 셋째 종이라고 적혀 있어. 가짜 통신원이 남긴 녹음은 종이 두 번 울리면 처음으로 돌아가.','길게 한 번, 짧게 한 번. 종이배에 적힌 출항 신호를 흉내 내 보자.'],['세 번째 종까지 기다린다','길고 짧게 종을 친다'],'나무에 매달린 낡은 검표기가 표를 뱉었다. 다음 배의 승객 명단엔 온유의 동생 이름이 열두 번 적혀 있다.'],
+ fight:['열두 번째 승객',['세 번째 종을 들었으면 네 차례도 곧 오겠네. 저 명단은 돌려줘!','누가 출항 신호를 냈지? 너희 때문에 빈 배가 부두로 돌아오고 있잖아!'],'구겨진 승선 명부 아래에 작은 글씨가 있다. “루기아가 가까워질 때마다 같은 아이의 구조 요청을 재생할 것.”'],
+ confession:['섬을 떠나는 연습','사실 난 이 배가 싫었어. 섬에 남으면 평생 매일 같은 사람들에게 표를 받을 테니까.','난 매일 다른 길을 다니는데도 자꾸 같은 사람을 만나고 싶어지더라. 나보다 배지 하나쯤 적으면 더 좋고.','동생은 내가 떠날까 봐 앞자리를 비워 뒀나 봐. 돌아갈 자리가 있다는 걸 보여 주려고.'],
+ rescue:['불 꺼진 선실','선실에 갇힌 초라기들이 빛을 아끼고 있어. 예비 전지는 하나뿐이야. 먼저 뭘 켤까?',['갑판의 유도등','선실의 스피커'],['초라기들이 불빛을 따라 갑판으로 올라왔다. 맨 작은 녀석이 세 번씩 푸른빛을 낸다.','스피커에서 아이들이 부르는 뱃노래가 흘렀다. 마지막 소절만 한 박자 쉰다. 초라기들도 그때마다 불을 껐다.']],
+ signal:['안개 속 답신',['작은 초라기가 파랗게 세 번 빛나던 거 기억나? 저 안개 너머에서 누가 그대로 따라 해.','우리 섬 뱃노래는 마지막에 한 박자 쉬어. 그 틈에 다 같이 발을 굴러야 하거든.'],[['푸른빛 세 번','흰빛 두 번'],['계속 노래하는 쪽','끝에서 한 박자 쉬는 쪽']],[0,1],'무전기에서 잡음이 걷혔다. “언니, 나 여기 있어. 아빠가 있는 등대에 불 좀 켜 달라고 해 줘.”'],
+ finish:['첫 출근',['초라기가 세 번씩 빛을 보냈다. 안개 너머에서 파란 손전등이 똑같은 박자로 답한다.','온유가 노래를 시작했다. 마지막 한 박자에 무전기 너머로 작은 발들이 일제히 쿵 하고 구른다.'],'“언니, 선장님이 왜 맨 앞에 앉고 싶으냐고 물으셨어.” 아이가 웃었다. “언니가 운전하는 거 보려고 그랬지!”','온유가 구겨진 표를 반듯이 폈다. “승객 여러분, 오늘은 조금 늦겠습니다. 그래도 한 분씩 전부 모시고 돌아가겠습니다.”'],
+ credits:['막배가 닿았어. 초라기가 불을 세 번 켜면 이제 부두에서 온 동네가 답해 줘.','동생이랑 뱃노래를 다시 녹음했어. 마지막에 발 구르는 소리까지 꼭 들어 봐.']
+ },
+ hoenn:{
+ title:'지도에 없는 운동장',friend:'지도 그리는 다솜',sprite:'kid',mon:285,guard:'마그마단 발파 담당',teams:[[262,322,305],[264,277,323]],
+ intro:['진흙투성이 공','버섯꼬가 또 공을 물어 왔네. 넌 어디서 주워 오는 거야? 운동장은 내가 태어나기 전에 물에 잠겼는데.','진흙을 닦아 내자 두 학교의 이름이 보인다. 한쪽은 산 위, 다른 한쪽은 바닷가에 있다.','우리 할머니가 양쪽 학교 애들이 여기서 결승전을 하기로 했대. 비가 그치면 다시 모이자고 한 게 벌써 사십 년이야.'],
+ fork:['사라진 골대','할머니랑 상대 팀 주장이 옛 운동장을 그려 줬어. 똑같은 경기장인데 골대가 반대야. 누구 그림부터 따라가 볼까?',['산마을 할머니의 그림','바닷마을 주장의 그림'],['산에서 내려다본 그림이다. 큰 바위 아래 하얀 선을 따라가면 관중석이 나온다.','바다에서 올려다본 그림이다. 빨간 깃발을 따라가면 선수 대기실이 나온다.']],
+ clue:['흙 속에 묻힌 호각',['큰 바위에 석회 가루가 남아 있어. 할머니가 그린 흰 선이 여기까지 이어지네.','대기실 지붕에 매달렸던 빨간 깃발이 나무뿌리 사이에 끼어 있어.'],['하얀 선을 따라간다','깃발 아래를 판다'],'호각과 전반전 기록지가 나왔다. 기록지 뒷면은 수문 설계도다. 운동장 한가운데로 물이 흘러야 두 마을이 산다.'],
+ fight:['폭약 옆의 축구공',['석회선만 따라 그으면 댐을 무너뜨릴 수 있어. 다들 고향 땅을 다시 밟고 싶지 않겠어?','그 깃발 밑에 폭약이 있어! 물러서. 오늘 안에 이 땅을 되찾겠다고 약속했단 말이야.'],'대원이 뇌관을 거둬 갔다. 그가 두고 간 낡은 선수 명찰에는 다솜의 할머니와 같은 성이 적혀 있다.'],
+ confession:['영 대 영','할머니한테 전화했어. 그 사람은 우리 삼촌이래. 운동장이 돌아오면 할머니가 다시 웃을 줄 알았대.','나도 가끔 멋대로 정해. 내가 이기면 네가 더 열심히 연습할 거라고. 한 번도 물어본 적 없으면서.','할머니는 그날 점수도 모르시더라. 자꾸 상대편 주장이 넘어진 무릎은 괜찮은지만 물어보셨어.'],
+ rescue:['물길을 건너는 공','두 주장이 물길 양쪽까지 왔어. 다리가 끊겨서 서로 얼굴만 보고 계셔. 뭘 먼저 보내 드릴까?',['낡은 공을 굴린다','심판 호각을 분다'],['공을 받은 주장이 웃다가 운동화로 바닥을 두 번 찼다. “이러면 쟤가 꼭 왼쪽으로 패스했어.”','호각 소리에 둘 다 오른손을 들었다. “비 오면 오른쪽 둑으로 모이는 게 우리 약속이었지.”']],
+ signal:['비가 쏟아지기 전에',['주장이 발로 두 번 신호를 줬어. 할머니라면 어느 쪽으로 공을 보낼까?','호각 소리에 둘이 오른손을 들었지. 비가 오면 어느 둑에서 만나기로 했더라?'],[['오른쪽으로 찬다','왼쪽으로 찬다'],['오른쪽 둑','왼쪽 둑']],[1,0],'공이 배수로 입구에 걸렸다. 버섯꼬가 파낸 틈으로 물이 빠진다. 두 마을을 잇는 옛길이 드러났다.'],
+ finish:['사십 년 만의 후반전',['할머니가 왼발로 공을 밀었다. 상대 팀 주장은 보지도 않고 공을 받아 냈다.','두 주장이 오른쪽 둑에서 만났다. 할머니가 먼저 몸을 굽혀 친구의 무릎을 살폈다.'],'“너 그날 나한테 반칙했잖아.” “그래서 사십 년 동안 사과하러 왔잖아!” 둘이 웃다가 동시에 울음을 터뜨렸다.','다솜이 지도를 펼쳤다. “물은 계속 흐르게 두자. 대신 양쪽 학교에서 같이 걸어올 수 있는 데에 새 운동장을 그릴래.”'],
+ credits:['오늘 첫 경기에서 할머니가 또 왼쪽으로 패스했어. 이번엔 내가 받았어!','새 운동장 이름은 오른쪽 둑이야. 두 주장이 같은 팀으로 뛰는 건 좀 반칙 같아.']
+ }};
+ const get=(r,b)=>gameState.letters?.[r+'-'+b],pick=(r,b)=>get(r,b)?.choice??0;
+ const part=['intro','fork','clue','fight','confession','rescue','signal','finish'];
+ function steps(r,b){
+   const s=stories[r],k=r+'-'+b;
+   if(!s||b>7||gameState.memories?.[k]&&!get(r,b)||gameState.gymWins?.[k]&&!get(r,b))return [];
+   const id=Trails.base(Trails.idx(r))+b,area=Trails.names[Trails.idx(r)][b].split(' ·')[0],e=s[part[b]];
+   const at=(side,who,phase,ids)=>[id,'serial',area+' '+side+' · '+who,who,e[0],ids,ids?20:undefined,ids?s.fight[2]:undefined,phase];
+   if(b===3)return [at('북쪽',s.guard,'duel',s.teams[pick(r,1)])];
+   const rows=[at(b===0?'중앙':'북쪽',s.friend,'talk')];
+   if(b===2||b===6)rows.unshift(at('남쪽 입구',POKEMON_DB[s.mon].name+' 만나기','find'));
+   return rows
+ }
+ function actor(a){
+   const s=stories[gameState.currentRegion],b=a.map%10;
+   if(a.phase==='find')return [20,25,'walk'+s.mon,a.role];
+   if(!b){const [x,y]=Trails.actors[a.map][0];return [x+2,y,s.sprite,a.role]}
+   return [21,5,a.phase==='duel'?'trainer':s.sprite,a.role]
+ }
+ function scene(a){
+   const state=gameState,r=state.currentRegion,b=state.badges[r],s=stories[r],e=s[part[b]],friend=state.rivalName||'친구',mon=POKEMON_DB[s.mon].name;
+   const current=()=>state===gameState&&Chapters.task()?.key===a.key&&Chapters.task()?.i===a.i;
+   function say(who,line,next,options,icon){
+     openFieldDialog(who,line,options,next);
+     if(icon)document.getElementById('legend-portrait').innerHTML=renderPokemonImg(icon)
+   }
+   function done(choice=0){
+     if(!current())return;
+     const m=state.party[0];m.bond=Math.min(255,(m.bond??70)+2);
+     (state.letters??={})[a.key]={choice};
+     if(b===7){const item=pick(r,5)?'greatball':'superPotion';state.bag[item]=(state.bag[item]||0)+3}
+     Chapters.complete(a);SoundFX.click()
+   }
+   if(b===0)return say(s.friend,e[1],()=>say(Prologue.name(state.party[0])+'의 발견',e[2],()=>say(s.friend,e[3],()=>done())),null,s.mon);
+   if(b===1||b===5)return say(s.friend,e[1],null,e[2].map((label,i)=>({label,action:()=>{
+     if(!current())return;done(i);say(e[0],e[3][i],null,null,s.mon)
+   }})),s.mon);
+   if(b===2||b===6){
+     const branch=pick(r,b===2?1:5),hint=e[1][branch];
+     if(a.phase==='find')return say(s.friend+'의 무전',hint,()=>{if(current()){Chapters.complete(a);say('길동무',mon+'도 일행에 합류했다! 북쪽에서 기다리는 '+s.friend+'에게 함께 가자.',null,null,s.mon)}},null,s.mon);
+     const answers=b===2?e[2]:e[2][branch],right=b===2?branch:e[3][branch];
+     const ask=()=>say(s.friend,b===2?'여기야! 어느 쪽부터 살펴볼까?':'신호가 겹쳐 들려. 네가 먼저 골라 줘.',null,
+       [...answers.map((label,i)=>({label,action:()=>{
+          if(!current())return;
+          if(i!==right)return say(friend,'잠깐, '+mon+'도 고개를 젓고 있어. '+hint,ask);
+          done(i);say(e[0],e.at(-1),null,null,s.mon)
+       }})),{label:'단서 다시 보기',action:()=>say(friend,hint,ask)}]);
+     return ask()
+   }
+   if(b===3){
+     const team=s.teams[pick(r,1)].map((id,j)=>({id,lv:20+j}));
+     return say(s.guard,e[1][pick(r,1)]+'　'+Balance.preview(team),null,[{label:'길을 막는다',action:()=>{
+       if(!current())return;startTrainerBattle(s.guard,team,580);if(battle)battle.errand={key:a.key,i:a.i}
+     }},{label:'준비하고 올게',action:()=>{}}])
+   }
+   if(b===4)return say(s.friend,e[1],()=>say(friend,e[2],()=>say(s.friend,e[3],()=>done())));
+   if(b===7)return say(e[0],e[1][pick(r,5)],()=>say(s.friend,e[2],()=>{
+     if(!current())return;done();SoundFX.levelUp();
+     say(s.friend,e[3]+'　'+(pick(r,5)?'슈퍼볼':'좋은상처약')+' 3개를 받았다!',null,null,s.mon)
+   }),null,s.mon)
+ }
+ function victory(a){
+   if(a.role==='serial'&&a.phase==='duel')(gameState.letters??={})[a.key]={choice:pick(gameState.currentRegion,1)}
+ }
+ function journal(){
+   const r=gameState.currentRegion,s=stories[r],a=Chapters.task(),entries=[];
+   if(!s)return '';
+   for(let b=0;b<8;b++){
+     const m=get(r,b);if(!m)continue;
+     const e=s[part[b]],line=b===1||b===5?e[2][m.choice]+' · '+e[3][m.choice]:e.at(-1);
+     entries.push('<details class="memory103"><summary>'+e[0]+'</summary><p>'+line+'</p></details>')
+   }
+   const active=a?.role==='serial';
+   if(!active&&!entries.length)return '';
+   const b=gameState.badges[r];
+   const clue=active&&a.phase==='talk'&&[2,6].includes(b)?'<p>무전 기록　'+s[part[b]][1][pick(r,b===2?1:5)]+'</p>':'';
+   const recap=!get(r,0)&&gameState.badges[r]>0?'<p>'+({kanto:'해솔은 실종된 아버지의 목소리가 녹음된 기계를 찾았다. 나옹과 함께 마지막 배달 경로를 쫓고 있다.',johto:'온유는 막배에서 돌아오지 않은 동생을 찾고 있다. 초라기가 물고 온 차표가 첫 단서였다.',hoenn:'다솜과 버섯꼬는 물에 잠긴 운동장에서 마지막 경기를 치른 두 주장의 발자취를 쫓고 있다.'})[r]+'</p>':'';
+   return '<section class="road103"><small>동행 기록 · '+s.friend+'</small><h3>'+s.title+'</h3>'+recap+(active?'<p class="next">'+a.line+' · '+a.goal+'</p>':'')+clue+entries.join('')+'</section>'
+ }
+ function guest(id){
+   if(!Trails.dest[id]||![2,6].includes(id%10))return;
+   const a=Chapters.task();
+   if(a?.role==='serial'&&a.map===id&&a.phase==='talk')return 'walk'+stories[gameState.currentRegion].mon
+ }
+ function letter(r){return get(r,7)?stories[r].friend+'에게서 온 편지　“'+stories[r].credits[pick(r,5)]+'”　':''}
+ return {guest,steps,actor,scene,victory,journal,letter}
+})();
+
+</script>
+<script>
 const Chapters=(()=>{
  const finals={
  kanto:[[121,55,130],[95,75,76],[42,24,94],[18,130,149],[25,3,6,9]],
@@ -3952,25 +4080,27 @@ const Chapters=(()=>{
  }
  function stepsFor(r,b){
    const rows=plans[r]?.[b]||[];
-   if(b<1||b>7)return rows;
+   if(b===0)return [...rows,...Serial.steps(r,b)];
+   if(b>7)return rows;
    const event=[2,5,7].indexOf(b);
    if(event>=0&&(gameState.cases?.[r]||0)>event)return rows;
    const early=b===3?[trails[r][gameState.decisions?.[r]===1?1:0]]:b===6?late[r]:b===1?[extra(r,0)]:[];
-   return [...rows,...early,extra(r,b),...([1,3,5,7].includes(b)?[RoadStory.step(r,b)]:[])];
+   return [...rows,...early,extra(r,b),...Serial.steps(r,b),...([1,3,5,7].includes(b)?[RoadStory.step(r,b)]:[])];
  }
  function task(){
    const s=gameState,r=s.currentRegion,b=s.badges[r],key=r+'-'+b,i=s.chapters?.[key]||0;
    if(!s.party.length||s.titles?.[r]||(s.tutorial&&s.tutorial.stage!=='done'))return;
    const steps=stepsFor(r,b);if(!steps?.[i])return;
-   const [map,role,goal,who,line,ids,lv,end]=steps[i];
+   const [map,role,goal,who,line,ids,lv,end,phase]=steps[i];
    if(who==='라이벌'){
      const p=Balance.point(r,b);
      return {map:p.map,role:'rival',goal:p.place+' · '+s.rivalName+' 만나기',who,line,ids,lv,end,key,i,total:steps.length};
    }
-   return {map,role,goal,who,line,ids,lv,end,key,i,total:steps.length};
+   return {map,role,goal,who,line,ids,lv,end,phase,key,i,total:steps.length};
  }
  function complete(step){
    const a=task();if(!a||step.key!==a.key||a.i!==step.i)return '';
+   Serial.victory(a);
    (gameState.chapters??={})[a.key]=a.i+1;
    Journey.save();updateWorldHud();
    return a.end||a.line;
@@ -3979,6 +4109,7 @@ const Chapters=(()=>{
    const a=task();if(!a)return false;
    if(npc.role==='gym'||(npc.role==='legend'&&Quest.due(gameState.currentRegion))){openFieldDialog('체육관 안내','도전 전에 도와줄 일이 남아 있어. ▶ '+a.goal);return true}
    if(npc.role!==a.role||gameState.playerPos.map!==a.map)return false;
+   if(npc.role==='serial'){Serial.scene(a);return true}
    if(npc.role==='trace'){RoadStory.scene(a);return true}
    const who=a.who==='라이벌'?gameState.rivalName:a.who;
    const r=gameState.currentRegion,b=gameState.badges[r],rival=a.who==='라이벌';
@@ -3994,7 +4125,7 @@ const Chapters=(()=>{
    return true;
  }
  function hud(){const goal=Balance.goal();if(goal)document.getElementById('hud-quest-text').textContent=goal;const a=task();if(a)document.getElementById('hud-quest-text').textContent=(a.i+1)+'/'+a.total+' · '+a.goal}
- function journal(){const a=task();return a?'<section class="case-file"><small>여행 기록 · '+(a.i+1)+' / '+a.total+'</small><h3>'+a.goal+'</h3>'+(['trail','trace'].includes(a.role)?'<p>ESC → 탐험 지도에서 방문한 길로 이동하거나 첫 도로에서 북쪽으로 걸어가자. 길 위의 느낌표를 찾아보자.</p>':'')+stepsFor(gameState.currentRegion,gameState.badges[gameState.currentRegion]).slice(0,a.i).map(step=>'<p class="solved">✓ '+step[2]+'</p>').join('')+'</section>':''}
+ function journal(){const a=task();return a?'<section class="case-file"><small>여행 기록 · '+(a.i+1)+' / '+a.total+'</small><h3>'+a.goal+'</h3>'+(['trail','trace','serial'].includes(a.role)?'<p>ESC → 탐험 지도에서 방문한 길로 이동하거나 첫 도로에서 북쪽으로 걸어가자. 길 위의 느낌표를 찾아보자.</p>':'')+stepsFor(gameState.currentRegion,gameState.badges[gameState.currentRegion]).slice(0,a.i).map(step=>'<p class="solved">✓ '+step[2]+'</p>').join('')+'</section>':''}
  return {task,complete,handle,hud,journal,team,practice,training};
 })();
 
@@ -4229,7 +4360,7 @@ const Trails=(()=>{
        }
      }
      for(let y=4;y<26;y+=4)for(let x=5;x<35;x+=4){
-       if(rnd(x,y)>(j===2?.85:.43)||[0,1,2,40,41,42,80,81,82].some(k=>road.has(y*w+x+k)||m.mask[y*w+x+k]))continue;
+       if(rnd(x,y)>(j===2?.85:.43)||[0,1,2,40,41,42,80,81,82].some(k=>road.has(y*w+x+k)||m.mask[y*w+x+k]||m.grass[y*w+x+k]))continue;
        if(rnd(y,x)<.66)tree(x,y);else cell(x,y,401,1,[851,852,853,1241,1240][(j+i+x)%5]);
      }
      if(j===5||j===3&&i===1||j===7&&i===1)pool(4,11,32,8);
@@ -4240,7 +4371,7 @@ const Trails=(()=>{
    }
    for(let y=3;y<27;y++)for(let x=4;x<36;x++){
      const a=y*w+x;if(m.layers[a]!==401||m.mask[a]||road.has(a))continue;
-     if(rnd(x,y)>.925)cell(x,y,401,0,[852,853,851,852,853][(x+y+j)%5]);
+     if(rnd(x,y)>.948)cell(x,y,401,0,[852,853,851,852,853][(x+y+j)%5]);
    }
    if(town){
      const homes=[[902,9,11,2,3,5,4,'포켓몬센터',[7,2,'heal','heal']],[903,28,11,1,3,6,4,'프렌들리숍',[2,3,'shop','shop']],[905,9,22,1,5,5,6,'민가',[4,6,'woman','guide']]];
@@ -4268,9 +4399,59 @@ const Trails=(()=>{
    actors[id]=[[px-1,py,['kid','woman','boy','scientist','girl','woman','scientist','boy'][(j+i)%8],'trail']];
    for(let y=26;y<=28;y++)for(let x=19;x<=22;x++)cell(x,y,546);
    for(let x=19;x<=22;x++)for(let y=1;y<4;y++)cell(x,y,546);
-   if(j===7)for(let x=18;x<=22;x+=2)tree(x,1);
+   if(j===7)for(let x=18;x<=22;x+=2)tree(x,0);
    cell(18,25,401,1,1337);
    Route.signs[id]={'18,25':labels[id]+' · '+range(data[id])+'　↑ '+(j<7?names[i][j+1]+' (배지 '+(j+1)+'개)':'전망대')+'　↓ '+(j?names[i][j-1]:labels[hub[i]])};
+ }
+ // Resolve trees after paths, water, houses and signs have claimed their cells.
+ // One pair of solid rows per tree. The crown above them is visual only.
+ function finishWoods(m,id){
+   const {w,h,layers:L,mask}=m,n=w*h;
+   const parts=new Set([872,873,874,880,881,882,1208,1209,1216,1217,1224,1225,1232,1233]);
+   const pending=new Set(),roots=new Set(),rocks=new Set();
+   for(let a=0;a<n;a++){
+     const t=L[n+a];
+     if(!mask[a]||!parts.has(t))continue;
+     if(t>=1208)rocks.add(a);
+     pending.add(a);
+   }
+   const bush=a=>{
+     const x=a%w,y=Math.floor(a/w);
+     L[n+a]=rocks.has(a)?1240+(a%2):[859,858,859,859,859][(x*7+y*3+id)%5];
+     pending.delete(a)
+   };
+   for(let a=0;a<n;a++){
+     if(!pending.has(a))continue;
+     const x=a%w,y=Math.floor(a/w),square=[a,a+1,a+w,a+w+1],rock=rocks.has(a);
+     const aligned=id===900||id===906
+       ? (x%2===0&&y%2===0)||(id===900&&x>=15&&x<=19&&y>=19&&y<=25&&x%2&&y%2)
+       : [872,1208,1224].includes(L[n+a]);
+     if(!aligned||x===w-1||y===h-1||!square.every(q=>pending.has(q)&&rocks.has(q)===rock)){
+       bush(a);continue
+     }
+     if(rock){
+       const first=id===924?1224:1208;
+       square.forEach((q,j)=>{L[n+q]=first+(j%2)+8*(j>>1);pending.delete(q)});
+       continue
+     }
+     const prev=roots.has(a-2*w);
+     if(y&&!prev&&[a-w,a-w+1].some(q=>mask[q]||L[2*n+q]||Route.sign(id,q%w,y-1)||![384,385,386,387,388,389,390,401].includes(L[q]))){
+       square.forEach(bush);continue
+     }
+     roots.add(a);square.forEach(q=>pending.delete(q));
+     for(let side=0;side<2;side++){
+       const q=a+side;
+       if(y){
+         if(prev)L[n+q-w]=872+side;
+         else L[2*n+q-w]=900+side;
+       }
+       L[n+q]=880+side;
+       L[n+q+w]=888+side
+     }
+   }
+   // Trunks and the lower leaf row are behind actors walking along the south edge.
+   m.above=m.above.filter(k=>![872,873,880,881,888,889].includes(k));
+   for(const tile of [900,901])if(!m.above.includes(tile))m.above.push(tile);
  }
  function init(){
    const town=FIELDS[80];for(let x=55;x<=56;x++)for(let y=8;y<=10;y++){const a=y*town.w+x;town.layers[a]=384;town.layers[a+2*town.w*town.h]=676;town.grass[a]=1}
@@ -4306,6 +4487,8 @@ const Trails=(()=>{
    }
  }
  init();
+ finishWoods(FIELDS[900],900);
+ for(const id of Object.keys(dest))finishWoods(FIELDS[id],+id);
  function visited(id){return !!gameState.explored?.[id]}
  function arrive(id){
    if(!dest[id])return;
@@ -4367,7 +4550,7 @@ const Trails=(()=>{
    if(!dest[id])return false;
    openFieldDialog(labels[id].split(' · ')[0]+' 주민','이 근처 수풀에는 '+POKEMON_DB[data[id][1][0]].name+'도 살고 있어. 가끔 '+POKEMON_DB[data[id].at(-1)[0]].name+'도 보여. 출현 정보는 탐험 지도에서 확인해 봐!');return true;
  }
- return {labels,actors,rate,roll,book,hint,arrive,draw,resident,stepNotice,unlocked,dest,indoors,data,base,idx,names,zone};
+ return {finishWoods,labels,actors,rate,roll,book,hint,arrive,draw,resident,stepNotice,unlocked,dest,indoors,data,base,idx,names,zone};
 })();
 
 </script>
@@ -5038,8 +5221,12 @@ const Overworld=(()=>{
    }
    if(typeof Prologue!=="undefined"&&Prologue.before(p,id,x,y)){clearInput();tail=null;motion=null;encounter=false;return}
    const last=tail?.map===id&&Math.abs(tail.x-p.x)+Math.abs(tail.y-p.y)<=2?tail:p;
+   const escort=typeof Serial!=='undefined'&&Serial.guest(id);
+   const rear=escort&&last!==p&&last.x===last.fx&&last.y===last.fy?null:
+     escort&&last!==p&&!(last.fx===x&&last.fy===y)&&Math.abs(last.fx-last.x)+Math.abs(last.fy-last.y)===1
+     ?{key:escort,x:last.fx,y:last.fy,fx:last.rear?.x??last.fx,fy:last.rear?.y??last.fy,row:last.row}:null;
    tail=(outside.has(id)||Trails.dest[id])&&gameState.party?.length&&(!gameState.tutorial||gameState.tutorial.stage==='done')?
-     {map:id,x:p.x,y:p.y,fx:last.x,fy:last.y,row:last.x<p.x?2:last.x>p.x?1:last.y>p.y?3:0}:null;
+     {map:id,rear,x:p.x,y:p.y,fx:last.x,fy:last.y,row:last.x<p.x?2:last.x>p.x?1:last.y>p.y?3:0}:null;
    Object.assign(p,{map:id,x,y});
    if(id===906&&Safari.step())return;
 
@@ -5164,9 +5351,17 @@ const Overworld=(()=>{
      const x=tail.fx*(1-t)+tail.x*t,y=tail.fy*(1-t)+tail.y*t;
      sprite(c,pics[key],x*32-ox,y*32-oy-(Math.abs(tail.fy-tail.y)>1?60*t*(1-t):0),col,tail.row)
    };
+   const rear=tail?.rear;
+   function escort(){
+     if(!rear||!nearPartner(p)||Serial.guest(id)!==rear.key)return;
+     want(rear.key);if(!pics[rear.key])return;
+     sprite(c,pics[rear.key],(rear.fx*(1-t)+rear.x*t)*32-ox,(rear.fy*(1-t)+rear.y*t)*32-oy,col,rear.row)
+   }
+   if(rear&&rear.y<=p.y)escort();
    if(!tail||tail.y<=p.y)companion();
    Atlas.actor(c,pic,px-ox,py-oy-lift,lift?1:col,directions[p.dir][4],!lift&&m.grass[p.x+p.y*m.w]?7:0);
    if(tail&&tail.y>p.y)companion();
+   if(rear&&rear.y>p.y)escort();
    for(const [k,ax,ay]of group)Atlas.layer(c,FIELDS[k],ox-ax*32,oy-ay*32,W,H,pics,beat,true);
    Trails.draw(c,id,ox,oy,beat);Explore.visitor(c,pics.trainer,id,ox,oy);
    if(Center.inside(id)){
@@ -5224,6 +5419,7 @@ const Safari=(()=>{
  }
  for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2)
   if(x===0||x===w-2||y===0||y===h-2||[6,14,20,28].includes(x)&&[2,10,14,22].includes(y)||[2,32].includes(x)&&[6,18].includes(y))tree(x,y);
+ Trails.finishWoods(park,906);
  const zones=['북서 숲','북동 바위밭','남서 풀밭','남동 습지'];
  const tables={
    kanto:[[16,21,25,25,41],[27,74,95,111],[19,23,54,100],[41,54,120,120]],
@@ -5618,6 +5814,7 @@ const RoadStory=(()=>{
  function actor(id){
    if(!Trails.dest[id]||!gameState.party?.length||id!==base(region())+number())return;
    const a=Chapters.task();
+   if(a?.map===id&&a.role==='serial')return Serial.actor(a);
    if(a?.map===id&&a.role==='trace')return [20,6,'walk'+row(region(),number())[0],'trace'];
    if(a||id!==base(region())+number())return;
    const g=active();if(g?.map===id)return [g.role==='gym'?19:21,3,g.role==='gym'?'gym':'trainer',g.role]
@@ -5656,7 +5853,7 @@ const RoadStory=(()=>{
  }
  function champion(){
    const r=region(),next={kanto:'성도에서 온 승선표가 도착했어. 뒷면에 네 목소리로 녹음된 구조 요청이 들어 있어. 같이 가 볼까?',johto:'배에서 만난 아이가 건네준 기상도, 기억나? 호연에서 보낸 사람이 우리를 찾고 있대.',hoenn:'내일은 어디로 갈까? 난 미로마을에 들러서 사진 한 장 더 찍고 올게. 이번엔 네가 먼저 출발해.'};
-   openFieldDialog('명예의 전당',ending(r),null,()=>openFieldDialog(friend(),next[r]+(r==='hoenn'?'':'  ESC → 지방 이동에서 출발할 수 있어.')))
+   openFieldDialog('명예의 전당',Serial.letter(r)+ending(r),null,()=>openFieldDialog(friend(),next[r]+(r==='hoenn'?'':'  ESC → 지방 이동에서 출발할 수 있어.')))
  }
  const echoes={
  kanto:['실을 다 풀었는데도 구구는 네 손을 떠나지 않았어. 기다려 주니까 말이야.','네가 찾은 시간표를 보니 운전사도 속고 있었어. 그 사람을 먼저 만나 보자.','기록원의 열쇠가 맞았어. 문을 열어 준 사람도 로켓단이었단 걸 잊지 말자.','이름표를 물고 온 고라파덕이 기록원을 여기까지 데려왔어. 둘 다 우릴 돕겠대.'],
