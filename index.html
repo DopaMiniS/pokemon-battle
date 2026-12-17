@@ -377,6 +377,7 @@
 #owner #own-total{color:#67e8cc}
 #owner .primary:disabled{opacity:.42;cursor:not-allowed}
 @media(max-width:480px){#owner .find108{grid-template-columns:1fr auto}#owner #own-find{grid-column:1/-1}}
+.road109{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:radial-gradient(#17383d 1px,transparent 1.2px) 0 0/4px 4px,#071d24;border:3px solid #68848a;border-radius:6px;box-shadow:0 0 0 3px #253c48,inset 0 0 15px #000;color:#92ffe2;letter-spacing:2px;padding:14px 30px;font-size:clamp(15px,2vw,21px);font-weight:900;white-space:nowrap;text-shadow:0 0 8px #24c7a9}
 
 </style>
 </head>
@@ -417,7 +418,7 @@
         <h1 class="font-impact text-3xl sm:text-5xl text-transparent bg-clip-text bg-gradient-to-b from-amber-200 via-amber-400 to-orange-500 drop-shadow-[0_4px_0_rgba(15,23,42,0.95)] tracking-tight">
           포켓몬스터 모험의 시작
         </h1>
-        <p class="font-game text-sky-200 text-sm sm:text-base mt-1">THE JOURNEY BEGINS  ·  KANTO / JOHTO / HOENN · v0.10.8</p>
+        <p class="font-game text-sky-200 text-sm sm:text-base mt-1">THE JOURNEY BEGINS  ·  KANTO / JOHTO / HOENN · v0.10.9</p>
 
         <!-- 타이틀 마스코트 3마리 -->
         <div class="flex items-center justify-center gap-4 sm:gap-8 my-4">
@@ -4166,7 +4167,16 @@ const Trails=(()=>{
  function range(row){return 'Lv.'+Math.min(...row.slice(1).map(a=>a[2]))+'–'+Math.max(...row.slice(1).map(a=>a[3]))}
  function pin(id,x,y,target,tx,ty,up){
    FIELDS[id].links.push([x,y,target,tx,ty]);
-   (pins[id]??=[]).push({x,y,target,up});
+   if(dest[id]){
+     if(x!==20)return;
+     const m=FIELDS[id],row=up?2:27;
+     for(let col=23;col<=25;col++){
+       const a=row*m.w+col;
+       m.layers[a]=401;m.layers[a+m.w*m.h]=m.layers[a+2*m.w*m.h]=0;m.mask[a]=0;m.grass[a]=0;
+       Route.signs[id][col+','+row]=(up?'북쪽':'남쪽')+' 길 끝으로 이동하면 '+labels[target]+'에 도착합니다.'+(up?'　필요한 배지 '+target%10+'개':'')
+     }
+     (pins[id]??=[]).push({x:24,y:row,target,up})
+   }else (pins[id]??=[]).push({x:x+2,y,target,up});
  }
  function build(i,j){
    const id=base(i)+j,w=40,h=30,n=w*h,town=j===1;
@@ -4284,8 +4294,14 @@ const Trails=(()=>{
      }
      for(let j=0;j<8;j++)for(const xx of [20,21]){
        const id=first+j;
-       if(j<7)pin(id,xx,1,id+1,xx,26,true);
-       if(id!==910)pin(id,xx,28,j?id-1:h,j?xx:x,j?3:y+1,false);
+       const m=FIELDS[id];
+       const pave=row=>{
+         const a=row*m.w+xx;
+         m.layers[a]=546;m.layers[a+m.w*m.h]=m.layers[a+2*m.w*m.h]=0;
+         m.mask[a]=m.grass[a]=0
+       };
+       if(j<7){pave(0);pin(id,xx,0,id+1,xx,28,true)}
+       if(id!==910){pave(29);pin(id,xx,29,j?id-1:h,j?xx:x,j?1:y+1,false)}
      }
    }
  }
@@ -4330,18 +4346,22 @@ const Trails=(()=>{
  }
  function draw(c,id,ox,oy,beat){
    for(const {x,y,target,up} of pins[id]||[]){
-     if(x===21&&dest[id])continue;
-     const cx=32*x+(dest[id]?32:16)-ox,cy=y*32+16-oy;
-     c.save();c.translate(cx,cy);
-     const ready=unlocked(target);
-     c.fillStyle='#092338e8';c.font='bold 12px sans-serif';c.textAlign='center';
-     const line=(up?'▲ ':'▼ ')+labels[target].split(' · ')[0]+(ready?'':' · 배지 '+target%10);
-     const width=c.measureText(line).width+16;
-     c.fillRect(-width/2,-10,width,21);c.fillStyle=ready?'#94ffe6':'#ffcf6f';c.fillText(line,0,5);c.restore();
+     const ready=unlocked(target),label=labels[target].split(' · ')[0];
+     c.save();c.translate(x*32+16-ox,y*32+30-oy);
+     c.fillStyle='#26394a';c.fillRect(-33,-16,6,16);c.fillRect(27,-16,6,16);
+     c.fillStyle='#9baeb4';c.fillRect(-32,-12,2,11);c.fillRect(28,-12,2,11);
+     c.fillStyle='#1c3039';c.fillRect(-48,-43,96,35);
+     c.fillStyle='#97b5bb';c.fillRect(-46,-41,92,31);
+     c.fillStyle='#092124';c.fillRect(-44,-39,88,27);
+     c.fillStyle='#133637';for(let i=-42;i<43;i+=3)for(let j=-37;j<-12;j+=3)c.fillRect(i,j,1,1);
+     c.textAlign='center';c.font='bold 11px sans-serif';c.fillStyle=ready?'#89ffe3':'#ffcf6f';
+     c.fillText((up?'▲ ':'▼ ')+label,0,ready?-21:-27,82);
+     if(!ready){c.font='bold 10px sans-serif';c.fillText('배지 '+target%10+'개 필요',0,-15)}
+     c.restore();
    }
  }
  function stepNotice(id){
-   const next=labels[id];openFieldDialog('탐방 안내',next+'은 이 지방 배지 '+id%10+'개부터 들어갈 수 있어요. ESC 메뉴의 탐험 지도에서 출현 정보를 확인하세요.');
+   const next=labels[id];openFieldDialog('도로 전광판',next+' 진입에 배지 '+id%10+'개가 필요해. 스토리 수첩에서 다음 목표를 확인해. 배지를 모으면 북쪽 길 끝에서 ↑를 눌러 줘.');
  }
  function resident(id){
    if(!dest[id])return false;
@@ -4573,12 +4593,16 @@ const Scenes=(()=>{
    Object.assign(el.style,frames[frames.length-1]);
    a?.cancel();
  }
- async function transition(kind,change,dest){
-   const field=kind==='door',fight=kind==='battle',region=kind==='region';
+ async function transition(kind,change,dest,title){
+   const road=kind==='road',field=road||kind==='door',fight=kind==='battle',region=kind==='region';
    const layer=document.createElement('div');
    layer.className='scene-shade'+(field?' scene-field':'');
    layer.setAttribute('aria-hidden','true');
    const host=field?$('world-canvas').parentElement:document.body;
+   if(road&&title){
+     const board=document.createElement('div');board.className='road109';
+     board.textContent=title.split(' · ')[0];layer.appendChild(board)
+   }
    host.appendChild(layer);
    let committed=false;
    function apply(){
@@ -4603,7 +4627,7 @@ const Scenes=(()=>{
        layer.style.background='#040814';
        await Promise.all([...layer.children].map(p=>tween(p,[{opacity:1},{opacity:0}],85)));
        layer.replaceChildren();
-     }else await tween(layer,[{opacity:0},{opacity:1}],field?160:region?310:220);
+     }else await tween(layer,[{opacity:0},{opacity:1}],road?235:field?160:region?310:220);
      apply();
      if(panel.classList.contains('scene-leave')){
        panel.classList.remove('scene-leave');
@@ -4617,23 +4641,23 @@ const Scenes=(()=>{
        }
        await frame();
      };
-     await Promise.all([wait(fight?100:field?45:75),Promise.race([ready(),wait(900)])]);
+     await Promise.all([wait(fight?100:road?240:field?45:75),Promise.race([ready(),wait(900)])]);
      if(fight){
        layer.classList.remove('scene-duel');
        await tween(layer,[{clipPath:'inset(0% 0)'},{clipPath:'inset(50% 0)'}],380);
-     }else await tween(layer,[{opacity:1},{opacity:0}],field?225:region?370:305);
+     }else await tween(layer,[{opacity:1},{opacity:0}],road?320:field?225:region?370:305);
    }finally{
      layer.remove();busy=false;volume=1;
      if(!committed)change();
      for(const fn of deferred.splice(0))fn();
    }
  }
- function run(kind,change,dest){
+ function run(kind,change,dest,title){
    if(committing)return change();
    if(busy)return;
    if(!document.body.animate||reduced())return change();
    busy=true;volume=kind==='door' ? 0.65 : 0.18;Overworld.clearInput();
-   return transition(kind,change,dest);
+   return transition(kind,change,dest,title);
  }
  return {run,revealed,get volume(){return volume},get busy(){return busy}};
 })();
@@ -4763,7 +4787,7 @@ const Overworld=(()=>{
  }
  // Current-map movement is transient. Only won battles belong in the saved report.
  let town=null;
- const blocked=()=>!!town?.alert;
+ const blocked=()=>!!town?.alert||!!(typeof Scenes!=='undefined'&&Scenes.busy);
  const npcReady=()=>gameState.party?.length&&(!gameState.tutorial||gameState.tutorial.stage==='done')&&!gameState.safari;
  function population(id){
    const p=player(),folks=[],ranger=(x,y,key,face,axis)=>{
@@ -4997,25 +5021,26 @@ const Overworld=(()=>{
    if(!gameState.walkCount)for(const mon of gameState.party)if(Math.random()<.5)mon.bond=Math.min(255,(mon.bond??70)+1);
    if(!Trails.unlocked(n[0])){clearInput();Trails.stepNotice(n[0]);return}
    const [id,x,y,portal,hop]=n,[dx,dy]=directions[dir],run=worldAnim.runToggle||shift;
-   if(portal||(p.map===55&&id===10&&gameState.tutorial?.stage==='route')){
+   if(portal||id!==p.map){
+     const outdoor=k=>outside.has(k)||!!Trails.dest[k],travel=outdoor(p.map)&&outdoor(id);
      clearInput();tail=null;motion=null;encounter=false;
-     return Scenes.run('door',()=>{
+     return Scenes.run(travel?'road':'door',()=>{
        if(Prologue.before(p,id,x,y))return;
-       Object.assign(p,{map:id,x,y,dir:(outside.has(id)||id===900)?'down':'up'});
-       if(Trails.dest[id])p.dir=dir;
+       Object.assign(p,{map:id,x,y,dir:travel||Trails.dest[id]?dir:outside.has(id)?'down':'up'});
+       if(travel&&gameState.party.length&&(!gameState.tutorial||gameState.tutorial.stage==='done')){
+         const tx=x-dx,ty=y-dy;
+         tail={map:id,x:tx,y:ty,fx:tx,fy:ty,row:directions[dir][4]}
+       }
        Trails.arrive(id);Care.visit(id);updateWorldHud();
-       if(id===80||id===104)p.dir=id===80?'left':'right';
+       if(!travel&&(id===80||id===104))p.dir=id===80?'left':'right';
        idle=performance.now()+100;frame=-1;
-     },id)
+     },id,labels[id])
    }
    if(typeof Prologue!=="undefined"&&Prologue.before(p,id,x,y)){clearInput();tail=null;motion=null;encounter=false;return}
-   const seam=(p.map===56&&id===910)||(p.map===910&&id===56);
-   const prevY=seam?y-dy:p.y;
    const last=tail?.map===id&&Math.abs(tail.x-p.x)+Math.abs(tail.y-p.y)<=2?tail:p;
-   tail=(outside.has(id)||Trails.dest[id])&&(p.map===id||seam)&&gameState.party?.length&&(!gameState.tutorial||gameState.tutorial.stage==='done')?
-     {map:id,x:p.x,y:prevY,fx:seam?p.x:last.x,fy:seam?prevY-dy:last.y,row:seam?(dy<0?3:0):last.x<p.x?2:last.x>p.x?1:last.y>p.y?3:0}:null;
+   tail=(outside.has(id)||Trails.dest[id])&&gameState.party?.length&&(!gameState.tutorial||gameState.tutorial.stage==='done')?
+     {map:id,x:p.x,y:p.y,fx:last.x,fy:last.y,row:last.x<p.x?2:last.x>p.x?1:last.y>p.y?3:0}:null;
    Object.assign(p,{map:id,x,y});
-   if(seam){Trails.arrive(id);Care.visit(id);updateWorldHud()}
    if(id===906&&Safari.step())return;
 
    const ms=hop?(run?285:360):(run?115:205);idle=now+ms;motion={start:now,ms,dx,dy:hop||dy,hop,run,step:stride++%2};
