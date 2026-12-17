@@ -418,7 +418,7 @@
         <h1 class="font-impact text-3xl sm:text-5xl text-transparent bg-clip-text bg-gradient-to-b from-amber-200 via-amber-400 to-orange-500 drop-shadow-[0_4px_0_rgba(15,23,42,0.95)] tracking-tight">
           포켓몬스터 모험의 시작
         </h1>
-        <p class="font-game text-sky-200 text-sm sm:text-base mt-1">THE JOURNEY BEGINS  ·  KANTO / JOHTO / HOENN · v0.10.11</p>
+        <p class="font-game text-sky-200 text-sm sm:text-base mt-1">THE JOURNEY BEGINS  ·  KANTO / JOHTO / HOENN · v0.10.12</p>
 
         <!-- 타이틀 마스코트 3마리 -->
         <div class="flex items-center justify-center gap-4 sm:gap-8 my-4">
@@ -1616,7 +1616,7 @@
 
       const ch = STORY_CHAPTERS[Math.min(gameState.storyStep - 1, STORY_CHAPTERS.length - 1)];
       const won=gameState.titles?.[reg.id],count=gameState.badges[reg.id],elite=gameState.elite?.[reg.id]||0;
-      document.getElementById('hud-quest-text').textContent = won ? (reg.id==='hoenn'?'세 지방 챔피언 등극!':'우승 완료 · 지방 이동에서 다음 지방으로 출발하세요.') : count===8 ? (elite===4?'체육관에서 챔피언에게 도전하세요.':'체육관에서 사천왕 '+(elite+1)+'에게 도전하세요.') : reg.name+' · '+(count+1)+'번째 배지에 도전하세요.';
+      document.getElementById('hud-quest-text').textContent = won ? (reg.id==='hoenn'?'세 지방 챔피언 등극!':'우승 완료 · 지방 이동에서 다음 지방으로 출발하세요.') : count===8 ? (RoadStory.destination()+' · '+(elite===4?'챔피언':'사천왕 '+(elite+1))) : reg.name+' · '+(count+1)+'번째 배지에 도전하세요.';
       Prologue.hud();Quest.hud();Chapters.hud();RoadStory.hud();Hall.hud();Safari.hud();
     }
 
@@ -1713,6 +1713,11 @@
     function movePlayer(dir){Overworld.move(dir)}
     function interactWorld(){Overworld.talk()}
     function handleNpcInteraction(npc) {
+      if(Hall.info(npc.role))return;
+      if(npc.role==='league'){
+        if(gameState.badges[gameState.currentRegion]<8)return openFieldDialog('리그 접수','체육관 배지 8개를 모으면 여기서 리그에 도전할 수 있어.');
+        npc={role:'gym'}
+      }
       if(npc.role.startsWith('pupil'))return Hall.challenge(npc.role);
       if(npc.role==='heal')Care.visit(gameState.playerPos?.map);
       if(npc.role==='incident'){Quest.encounter({role:'gym'});return}
@@ -1746,10 +1751,11 @@
       const centers={kanto:158,johto:280,hoenn:902},pathCenters={kanto:950,johto:953,hoenn:956};
       function visit(map){
         const s=gameState,r=s.currentRegion;
-        if(centers[r]===map||pathCenters[r]===map)(s.centersVisited??={})[r]=map;
+        if(Trails.centers[map]===r||centers[r]===map||pathCenters[r]===map)(s.centersVisited??={})[r]=map;
       }
       function destination(){
         const s=gameState,r=s.currentRegion;
+        if(Trails.centers[s.centersVisited?.[r]]===r)return {map:s.centersVisited[r],x:7,y:4,dir:'up',name:Trails.labels[s.centersVisited[r]]};
         if(pathCenters[r]&&s.centersVisited?.[r]===pathCenters[r])return {map:pathCenters[r],x:7,y:4,dir:'up',name:Trails.labels[pathCenters[r]]};
         if(s.centersVisited?.[r]===centers[r])return {map:centers[r],x:7,y:4,dir:'up',name:({kanto:'상록시티',johto:'무궁시티',hoenn:'미로마을'})[r]+' 포켓몬센터'};
         return {kanto:{map:154,x:6,y:8,dir:'up',name:'태초마을 집'},johto:{map:79,x:9,y:26,dir:'down',name:'연두마을'},hoenn:{map:900,x:19,y:15,dir:'down',name:'미로마을'}}[r];
@@ -2275,10 +2281,6 @@
         if (battle.leagueRound) extraMsg=Journey.victory(battle.leagueRound);
         if (battle.isGym) {
           battle.badgeWon=true;
-          if(gameState.playerPos.map===970){
-            gameState.playerPos={...Hall.back()};delete gameState.gymEntry;
-            Overworld.prepare(gameState.playerPos.map)
-          }
           const regId = gameState.currentRegion;
           gameState.badges[regId] = Math.min(8, (gameState.badges[regId] || 0) + 1);
           if (gameState.storyStep < 4) gameState.storyStep = 4;
@@ -2881,7 +2883,7 @@
             <div>
               <span class="text-[10px] font-black px-2 py-0.5 rounded bg-indigo-600 text-white">${reg.name}</span>
               <h4 class="font-game text-lg text-white mt-1.5">${reg.area}</h4>
-              <p class="text-xs text-slate-400 mt-1">체육관: ${reg.gymLeader}</p>
+              <p class="text-xs text-slate-400 mt-1">관장 · ${Object.values(Trails.gyms).filter(d=>d.r===reg.id).sort((a,b)=>a.b-b.b).map(d=>d.leader).join(" · ")}</p>
               <p class="text-xs text-amber-300 mt-0.5">전설: ${reg.legendary.name} (Lv.${reg.legendary.lv})</p>
               <p class="text-xs text-emerald-300 mt-1 font-bold">보유 배지: ${gameState.badges[reg.id] || 0} / 8</p>
             </div>
@@ -3737,8 +3739,8 @@ const Balance=(()=>{
      0:[56,36,11,'상록시티 북동쪽 체육관 앞'],2:[10,28,21,'1번도로 중앙 동쪽 길'],4:[157,10,6,'오박사 연구소 안쪽 오른편'],
      6:[55,24,4,'태초마을 북쪽 출구'],8:[56,22,27,'상록시티 남문 안쪽'],9:[194,10,8,'체육관 안 리그 입구']},
    johto:{
-     0:[80,67,24,'무궁시티 동쪽 길'],2:[104,43,17,'29번도로 한가운데'],4:[80,58,28,'무궁시티 체육관 담당자 남쪽'],
-     6:[279,8,10,'공박사 연구소 오른편'],8:[79,5,26,'연두마을 서쪽 길'],9:[80,60,26,'무궁시티 리그 담당자 앞']},
+     0:[80,67,24,'무궁시티 동쪽 길'],2:[104,43,17,'29번도로 한가운데'],4:[80,58,28,'무궁시티 제1체육관 동쪽'],
+     6:[279,8,10,'공박사 연구소 오른편'],8:[79,5,26,'연두마을 서쪽 길'],9:[80,60,26,'무궁시티 제1체육관 동쪽 큰길']},
    hoenn:{
      0:[900,17,14,'미로마을 중앙 박사 옆'],2:[900,7,13,'미로마을 서쪽 센터 근처'],4:[901,10,6,'털보박사 연구소 오른편'],
      6:[900,29,15,'미로마을 동쪽 길'],8:[900,23,22,'미로마을 남동쪽 길'],9:[904,10,8,'체육관 안 리그 입구']}
@@ -3774,7 +3776,7 @@ const Balance=(()=>{
      {label:'준비하고 올게',action:()=>{}}]);return true;
  }
  function goodbye(step){
-   return ({0:'내가 졌네. 먼저 출발할게. 다음에 만날 땐 더 강해져서 올 거야!',2:'이번에도 한발 늦었네. 다음엔 새 작전을 보여 줄게. 바로 위에서 관장님이 기다려!',4:'오늘은 여기까지! 다른 친구들도 더 훈련시키고 올게.',6:'역시 쉽지 않네. 다음에 만날 때는 여섯 마리 모두 데려올게! 난 북쪽 관장님께 인사하고 갈게.',8:'자, 먼저 들어가. 나도 사천왕을 넘고 너를 따라잡을게!',9:'내가 졌어. 챔피언에게 꼭 이겨! 난 다음 여행을 준비하러 갈게.'})[step];
+   return ({0:'내가 졌네. 먼저 출발할게. 다음에 만날 땐 더 강해져서 올 거야!',2:'이번에도 한발 늦었네. 다음엔 새 작전을 보여 줄게. 중앙 길 오른쪽에 체육관이 있어!',4:'오늘은 여기까지! 다른 친구들도 더 훈련시키고 올게.',6:'역시 쉽지 않네. 다음에 만날 때는 여섯 마리 모두 데려올게! 난 동쪽 체육관 관장님께 인사하고 갈게.',8:'자, 먼저 들어가. 나도 사천왕을 넘고 너를 따라잡을게!',9:'내가 졌어. 챔피언에게 꼭 이겨! 난 다음 여행을 준비하러 갈게.'})[step];
  }
  function goal(){
    const a=meet();return a?a.place+' · '+gameState.rivalName+' 만나기':'';
@@ -4005,7 +4007,7 @@ const Chapters=(()=>{
  [283,'shop','무궁시티 숍에서 녹음기 전지 확인하기','점원','오늘 새벽에 같은 전지를 한 상자 팔았어. 손님이 영수증 대신 리그 출입증을 놓고 갔지. 체육관에 맡겨 둘게.']],
  1:[[280,'heal','무궁시티 센터에서 구조된 포켓몬 살피기','간호순','회복이 끝났어요. 어제 구조된 친구들이 저 녹음에만 반응해요. 이건 새 울음이 아니라 구조 요청이에요.']],
  3:[[104,'trainer','29번도로 동쪽 소년과 해안 소리 비교하기','소년','어제는 파도가 세 번 치고 멈췄어. 오늘도 똑같은 간격이야. 누가 바다 소리까지 녹음했나 봐.']],
- 4:[[80,'trainer','무궁시티 체육관 담당자 남쪽에서 라이벌 만나기','라이벌','나무 뒤에 선이 보여. 둘이 갈라지기 전에 시야가 가려져도 싸울 수 있을지 연습해 볼까?',[198,214,203],41,'중계기가 물가로 이어진다. 리그에 위치를 알렸다.']],
+ 4:[[80,'trainer','무궁시티 제1체육관 동쪽에서 라이벌 만나기','라이벌','나무 뒤에 선이 보여. 둘이 갈라지기 전에 시야가 가려져도 싸울 수 있을지 연습해 볼까?',[198,214,203],41,'중계기가 물가로 이어진다. 리그에 위치를 알렸다.']],
  6:[[283,'shop','무궁시티 숍에서 비상 라디오 빌리기','점원','폭풍 예보가 계속 나오는데 하늘엔 구름 한 점 없어. 이 라디오를 가져가. 배터리는 넉넉해.']]
  },
  hoenn:{
@@ -4141,10 +4143,10 @@ const Route=(()=>{
       '18,6':'1번도로 북쪽 · ↑ 상록시티  /  ↓ 태초마을 · 북쪽 풀숲 Lv.3~5 · 더 강한 상대는 상록시티 북쪽 2번도로에서 만나요.'},
   56:{'19,16':'상록시티 · ↓ 1번도로와 태초마을  /  ↑ 2번도로 / ↗ 체육관 / ↘ 포켓몬센터와 숍',
       '23,29':'상록시티 남문 · ↓ 1번도로  /  ↗ 주황 지붕은 센터, 파란 지붕은 숍. 체육관은 북동쪽.'},
-  79:{'8,26':'연두마을 · ← 29번도로를 지나 무궁시티로  /  ↖ 공박사 연구소  /  ↘ 체육관 담당자',
+  79:{'8,26':'연두마을 · ← 29번도로를 지나 무궁시티로  /  ↖ 공박사 연구소  /  ← 무궁시티 제1체육관',
       '11,23':'심향의 집 · → 입구  /  ↙ 29번도로 방면','10,33':'금선의 집 · → 입구  /  ↖ 마을 중심','3,21':'공박사 연구소 · → 입구  /  ↘ 연두마을 중심'},
   104:{'17,10':'29번도로 서쪽 · ← 무궁시티  /  → 연두마을','71,12':'29번도로 동쪽 · → 연두마을  /  ← 무궁시티 · 동쪽 풀숲 Lv.2~4'},
-  80:{'62,25':'무궁시티 · → 29번도로와 연두마을  /  ↗ 포켓몬센터  /  ↖ 숍  /  ↙ 체육관 담당자','71,22':'무궁시티 동쪽 · ↖ 30번도로 / ← 시내, 포켓몬센터  /  ↘ 29번도로와 연두마을'},
+  80:{'62,25':'무궁시티 · → 29번도로와 연두마을  /  ↗ 포켓몬센터  /  ↖ 숍  /  ↙ 숍 남쪽 제1체육관','71,22':'무궁시티 동쪽 · ↖ 30번도로 / ← 시내, 포켓몬센터  /  ↘ 29번도로와 연두마을'},
   900:{'18,16':'미로마을 · ↑ 연구소 뒤 101번도로  /  ↖ 포켓몬센터  /  ↗ 숍  /  ↘ 체육관  /  ↙ 첫 풀숲',
        '11,15':'미로마을 서쪽 · ↖ 포켓몬센터  /  ↓ 초보자 풀숲 Lv.2~4  /  → 마을 중심'}
  };
@@ -4487,6 +4489,107 @@ const Trails=(()=>{
    }
  }
  init();
+ // Permanent addresses. The indoor map number never depends on the player's badge count.
+ const gyms={},fronts={},centers={},residents={};
+ const addr=(i,b)=>b===0?[194,971,904][i]:1000+i*10+b;
+ const towns=[
+ ['상록시티','솔빛마을','휘파람마을','운송마을','흰돌마을','메아리마을','송전마을','새벽마을'],
+ ['무궁시티','해울마을','종소리마을','등대마을','고동마을','은빛마을','눈꽃마을','별물결마을'],
+ ['미로마을','물안개마을','비구름마을','제방마을','빛돌마을','두샘마을','바람마을','하늘마루마을']];
+ const leaders=[
+ ['웅','이슬','마티스','민화','독수','초련','강연','비주기'],
+ ['비상','호일','꼭두','유빈','사도','규리','류옹','이향'],
+ ['원규','철구','암페어','민지','종길','은송','풍·란','윤진']];
+ const themes=[
+ ['바위','물','전기','풀','독','초능력','불꽃','대지'],
+ ['바람','숲','목장','유령','격투','강철','얼음','용'],
+ ['광석','파도','발전소','화산','도장','하늘','별빛','해저']];
+ const colors=['#e4ad65','#49cffa','#f5db50','#70d885','#bca0fa','#ee96c2','#ff8652','#dbb15a',
+  '#87d6ef','#a6db61','#ffafa0','#a29aff','#eb785c','#b7dce9','#7ffff7','#a195ff',
+  '#e8b58d','#69e1ce','#e9ec54','#ff7750','#f5cb88','#90e4ff','#c4a0ff','#4faefd'];
+ function register(i,b,out,x,y){
+   const id=addr(i,b),name=towns[i][b],leader=leaders[i][b],r=regions[i];
+   const d=gyms[id]=fronts[out]={id,i,b,out,x,y,r,name,leader,theme:themes[i][b],color:colors[i*8+b]};
+   if(!FIELDS[id])FIELDS[id]={...FIELDS[194],mask:FIELDS[194].mask.slice(),links:[]};
+   const room=FIELDS[id];room.links=[[10,11,out,x,y+1]];
+   labels[id]=name+' 제'+(b+1)+'체육관 · '+leader;indoors[id]=out;
+   actors[id]=[[10,5,'gym','gym'],[11,10,'woman','host']];
+   if(!b)actors[id].push([6,10,'scientist','league']);
+   const map=FIELDS[out];
+   if(!map.links.some(l=>l[2]===id))map.links.push([x,y,id,10,10]);
+   else map.links.find(l=>l[2]===id).splice(3,2,10,10);
+   const sign=Route.signs[out]??={};
+   const sx=b?x-2:x-1;
+   sign[sx+','+(y+1)]=labels[id]+'　◆ '+d.theme+' 경기장'+(!b?'　배지 8개를 모으면 안쪽 왼편에서 리그 접수':'');
+   d.sx=sx
+ }
+ function plaza(i,b){
+   const id=base(i)+b,m=FIELDS[id],w=66,h=m.h,n=w*h,old=m.w*h;
+   const L=Array(n*3).fill(0),mask=Array(n).fill(0),grass=Array(n).fill(0);
+   const set=(x,y,t,obj=0,solid=false)=>{
+     const a=x+w*y;L[a]=t;L[a+n]=obj;L[a+2*n]=0;grass[a]=0;mask[a]=solid?15:0
+   };
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+     const a=y*w+x,u=y*m.w+x;
+     if(x<m.w){
+       for(let z=0;z<3;z++)L[a+z*n]=m.layers[u+z*old];
+       mask[a]=m.mask[u];grass[a]=m.grass[u]
+     }else{
+       const edge=y<2||y>=28||x>=64;
+       set(x,y,401,edge?872+x%2+8*(y%2):0,edge);
+     }
+   }
+   Object.assign(m,{w,layers:L,mask,grass});
+   const first=actors[id][0][0]+1;
+   // Extend the existing central footpath, retaining bridges across the water.
+   for(let y=14;y<=15;y++)for(let x=first;x<=62;x++){
+     const t=L[y*w+x];set(x,y,(t>0&&t<384||t===707||t===708)?707+x%2:546)
+   }
+   for(let x=49;x<=55;x++)for(let y=11;y<=17;y++)set(x,y,546);
+   for(const x of [45,59])for(let y=16;y<=24;y++)set(x,y,546);
+   const src=FIELDS[900],size=src.w*src.h;
+   function house(x,y,kind){
+     const [sx,sy,dx,dy,ww,hh,ref,desc,npc]=[
+       [28,24,3,4,7,5,904,'체육관'],
+       [9,11,2,3,5,4,902,'포켓몬센터',[7,2,'heal','heal']],
+       [28,11,1,3,6,4,903,'프렌들리숍',[2,3,'shop','shop']],
+       [9,22,1,5,5,6,905,'민가',[4,6,'woman','neighbor']],
+       [9,22,1,5,5,6,905,'민가',[4,6,'boy','neighbor']]
+     ][kind];
+     for(let u=0;u<ww;u++)for(let v=0;v<hh;v++){
+       const a=(x-dx+u)+(y-dy+v)*w,k=(sx-dx+u)+(sy-dy+v)*src.w;
+       for(let z=0;z<3;z++)L[a+n*z]=src.layers[k+size*z];mask[a]=15
+     }
+     for(let yy=y+1;yy<14;yy++)set(x,yy,546);
+     m.doors.push([x,y,...src.doors.find(a=>a[0]===sx&&a[1]===sy).slice(2)]);
+     if(!kind){register(i,b,id,x,y);return}
+     const room=1100+(i*8+b)*5+(b===1&&y===11?kind-2:kind),origin=FIELDS[ref],entry=src.links.find(a=>a[2]===ref);
+     FIELDS[room]={...origin,links:origin.links.map(a=>[a[0],a[1],id,x,y+1])};
+     m.links.push([x,y,room,entry[3],entry[4]]);
+     indoors[room]=id;labels[room]=towns[i][b]+' · '+desc;actors[room]=[npc];
+     if(kind===1)centers[room]=regions[i];
+     if(kind>=3)residents[room]=kind
+   }
+   house(52,10,0);
+   if(b!==1){house(44,11,1);house(59,11,2)}
+   else{house(44,11,3);house(59,11,4)}
+   house(44,23,3);house(58,23,4);
+   for(const x of [44,58])for(let y=24;y<=25;y++)for(let u=x;u<=x+1;u++)set(u,y,546);
+   for(const x of [40,48,56,62])for(const y of [4,20,24])if(x!==48&&x!==56||y===4)
+     for(let a=0;a<2;a++)for(let j=0;j<2;j++)set(x+a,y+j,401,872+a+8*j,true);
+   for(const x of [48,56])for(const y of [11,12,17,18,19,20,21,22,23,24])set(x,y,401,852+(x+y+b)%2);
+   for(let x=50;x<=54;x++)for(let y=20;y<=23;y++)set(x,y,401,(x+y+b)%3===0?851:852);
+   for(const x of [42,46,58,62])for(const y of [13,16])set(x,y,401,859,true);
+   actors[id].push([51,12,'kid','host'],[53,17,'woman','neighbor']);
+   Route.signs[id]['18,25']+='　중앙 길에서 → '+towns[i][b]+' 체육관';
+   Route.signs[id]['39,13']='→ '+towns[i][b]+' 광장 · 중앙 체육관　'+(b===1?'센터와 숍은 서쪽 마을 입구에 있어요.':'왼쪽 센터 · 오른쪽 숍');
+   set(39,13,401,1337,true)
+ }
+ FIELDS[80].links.push([54,28,971,10,10]);
+ for(let i=0;i<3;i++){
+   register(i,0,hub[i],[35,54,28][i],[9,28,24][i]);
+   for(let b=1;b<=7;b++)plaza(i,b)
+ }
  finishWoods(FIELDS[900],900);
  for(const id of Object.keys(dest))finishWoods(FIELDS[id],+id);
  function visited(id){return !!gameState.explored?.[id]}
@@ -4513,7 +4616,7 @@ const Trails=(()=>{
    const row=data[k],id=Number(k),target=rows.find(v=>v[0]===k),field=!!dest[id];
    const can=!s.safari&&(!s.tutorial||s.tutorial.stage==='done')&&s.party.length;
    const travel=can&&field&&unlocked(id)&&(id===first||visited(id));
-   const hint=field?(unlocked(id)?'남쪽 입구에서 길을 따라 북쪽으로 이동하세요.':'입장하려면 이 지방 배지 '+id%10+'개가 필요해요.'):'';
+   const hint=fronts[id]&&dest[id]&&unlocked(id)?'중앙 길에서 오른쪽 → '+labels[fronts[id].id]+' · 광장 북쪽 출입문':field?(unlocked(id)?'남쪽 입구에서 길을 따라 북쪽으로 이동하세요.':'입장하려면 이 지방 배지 '+id%10+'개가 필요해요.'):'';
    const homeButton=can?'<button data-go="'+home+'">'+labels[home]+' 복귀</button>':'';
    Journey.view('<div id="atlas97"><small>'+regionNames[i]+'지방　 /　 현장 도감</small><h2>탐험 지도</h2><p>'+labels[home]+' 북쪽의 표시를 따라가세요. 방문한 길은 바로 이동할 수 있어요.</p>'+
     '<div class="atlas-actions">'+(can?'<button data-go="'+first+'">'+names[i][0].split(' ·')[0]+' 입구</button>':'')+homeButton+'<button id="close-atlas">닫기</button></div>'+
@@ -4550,7 +4653,7 @@ const Trails=(()=>{
    if(!dest[id])return false;
    openFieldDialog(labels[id].split(' · ')[0]+' 주민','이 근처 수풀에는 '+POKEMON_DB[data[id][1][0]].name+'도 살고 있어. 가끔 '+POKEMON_DB[data[id].at(-1)[0]].name+'도 보여. 출현 정보는 탐험 지도에서 확인해 봐!');return true;
  }
- return {finishWoods,labels,actors,rate,roll,book,hint,arrive,draw,resident,stepNotice,unlocked,dest,indoors,data,base,idx,names,zone};
+ return {gyms,fronts,addr,centers,residents,finishWoods,labels,actors,rate,roll,book,hint,arrive,draw,resident,stepNotice,unlocked,dest,indoors,data,base,idx,names,zone};
 })();
 
 </script>
@@ -4938,9 +5041,9 @@ const Controls=(()=>{
 const Overworld=(()=>{
  const $=id=>document.getElementById(id);
  const starts={kanto:[55,23,9],johto:[79,9,26],hoenn:[900,19,15]};
- const labels={970:'체육관',906:'사파리존',155:"내 방 · 2층",154:"우리 집 · 1층",900:'미로마을',901:'털보박사 연구소',902:'포켓몬센터',903:'프렌들리숍',904:'리그 체육관',905:'민가',55:'태초마을',10:'1번도로',56:'상록시티',79:'연두마을',104:'29번도로',80:'무궁시티',157:'오박사 연구소',158:'포켓몬센터',159:'프렌들리숍',194:'상록체육관',279:'공박사 연구소',280:'포켓몬센터',283:'프렌들리숍'};
+ const labels={906:'사파리존',155:"내 방 · 2층",154:"우리 집 · 1층",900:'미로마을',901:'털보박사 연구소',902:'포켓몬센터',903:'프렌들리숍',904:'리그 체육관',905:'민가',55:'태초마을',10:'1번도로',56:'상록시티',79:'연두마을',104:'29번도로',80:'무궁시티',157:'오박사 연구소',158:'포켓몬센터',159:'프렌들리숍',194:'상록체육관',279:'공박사 연구소',280:'포켓몬센터',283:'프렌들리숍'};
  const actors={
- 970:[[10,5,'gym','gym']],
+
  900:[[18,13,'birch','prof'],[23,15,'girl','trainer'],[14,17,'legend','legend'],[9,16,'woman','guide']],
  901:[[7,5,'birch','prof'],[3,10,'scientist','guide']],902:[[7,2,'heal','heal']],903:[[2,3,'shop','shop']],904:[[10,5,'gym','gym']],905:[[4,6,'woman','guide']],
  55:[[20,12,'woman','guide'],[21,6,'kid','guide'],[23,11,'girl','courier']],
@@ -4949,10 +5052,10 @@ const Overworld=(()=>{
  157:[[7,5,'prof','prof'],[3,10,'scientist','guide']],
  158:[[7,2,'heal','heal'],[3,5,'boy','guide']],159:[[2,3,'shop','shop']],
  194:[[10,5,'gym','gym']],154:[[6,7,'woman','heal']],156:[[5,5,'girl','guide']],
- 79:[[10,26,'girl','trainer'],[6,24,'woman','guide'],[12,27,'gym','gym']],
+ 79:[[10,26,'girl','trainer'],[6,24,'woman','guide'],[12,27,'gym','directions']],
  279:[[6,5,'elm','prof'],[10,10,'scientist','guide']],
  104:[[65,17,'boy','trainer'],[29,7,'girl','legend']],
- 80:[[62,24,'woman','guide'],[59,24,'gym','gym'],[49,23,'legend','legend']],
+ 80:[[62,24,'woman','guide'],[59,24,'gym','directions'],[49,23,'legend','legend']],
  280:[[7,2,'heal','heal']],283:[[2,3,'shop','shop']]
  };
  Object.assign(labels,Trails.labels);Object.assign(actors,Trails.actors);
@@ -5168,7 +5271,7 @@ const Overworld=(()=>{
    const m=FIELDS[id],[dx,dy,bit,op]=directions[dir];
    let u=x+dx,v=y+dy,entry=m.links.find(l=>l[0]===u&&l[1]===v);
    if(entry){
-     if(id===970){const back=Hall.back();return [back.map,back.x,back.y,true]}
+     
      if(m.doors.some(d=>d[0]===u&&d[1]===v)&&dir!=='up')return;
      return [entry[2],entry[3],entry[4],true]
    }
@@ -5205,17 +5308,18 @@ const Overworld=(()=>{
    if(!Trails.unlocked(n[0])){clearInput();Trails.stepNotice(n[0]);return}
    const [id,x,y,portal,hop]=n,[dx,dy]=directions[dir],run=worldAnim.runToggle||shift;
    if(portal||id!==p.map){
-     const outdoor=k=>outside.has(k)||!!Trails.dest[k],travel=outdoor(p.map)&&outdoor(id);
+     const mOld=p.map,outdoor=k=>outside.has(k)||!!Trails.dest[k],travel=outdoor(p.map)&&outdoor(id);
      clearInput();tail=null;motion=null;encounter=false;
      return Scenes.run(travel?'road':'door',()=>{
        if(Prologue.before(p,id,x,y))return;
        Object.assign(p,{map:id,x,y,dir:travel||Trails.dest[id]?dir:outside.has(id)?'down':'up'});
+       if(Trails.indoors[mOld]===id)p.dir='down';
        if(travel&&gameState.party.length&&(!gameState.tutorial||gameState.tutorial.stage==='done')){
          const tx=x-dx,ty=y-dy;
          tail={map:id,x:tx,y:ty,fx:tx,fy:ty,row:directions[dir][4]}
        }
        Trails.arrive(id);Care.visit(id);updateWorldHud();
-       if(!travel&&(id===80||id===104))p.dir=id===80?'left':'right';
+       if(!travel&&!Trails.gyms[mOld]&&(id===80||id===104))p.dir=id===80?'left':'right';
        idle=performance.now()+100;frame=-1;
      },id,labels[id])
    }
@@ -5263,7 +5367,7 @@ const Overworld=(()=>{
       if(npc[3]==='guide'&&typeof Chapters!=='undefined'&&Chapters.task()?.map===p.map&&Chapters.task().role==='guide'){handleNpcInteraction({role:'guide'});return}
       if(npc[3]==='guide'){
        if(Explore.house(p.map))return;
-       const tip={900:'북쪽은 연구소, 남동쪽은 체육관이야. 서쪽 수풀에서는 야생 포켓몬을 만날 수 있어.',55:'북쪽 수풀을 지나면 상록시티야. 오른쪽 아래 큰 건물은 오박사 연구소야.',56:'주황색 지붕은 포켓몬센터야. 체육관은 북동쪽에 있어.',79:'북서쪽은 공박사 연구소야. 서쪽 길로 가면 야생 포켓몬이 나와. 남동쪽 트레이너에게 리그 도전을 신청해 봐.',80:'서쪽이 아니라 동쪽 길로 가면 수풀을 만날 수 있어. 센터 남서쪽 트레이너가 리그 도전을 받아 줘.'};
+       const tip={900:'북쪽은 연구소, 남동쪽은 체육관이야. 서쪽 수풀에서는 야생 포켓몬을 만날 수 있어.',55:'북쪽 수풀을 지나면 상록시티야. 오른쪽 아래 큰 건물은 오박사 연구소야.',56:'주황색 지붕은 포켓몬센터야. 체육관은 북동쪽에 있어.',79:'북서쪽은 공박사 연구소야. 서쪽 길로 가면 야생 포켓몬이 나와. 무궁시티 숍 남쪽에 제1체육관이 있어.',80:'서쪽이 아니라 동쪽 길로 가면 수풀을 만날 수 있어. 숍 남쪽 GYM 간판이 있는 건물이 제1체육관이야.'};
        openFieldDialog('마을 주민',tip[p.map]||'수풀을 지날 때는 조심해. 야생 포켓몬이 나타날 수 있어!');return
       }
       if(npc[3]==='patrol'){patrolBattle();return}
@@ -5305,7 +5409,7 @@ const Overworld=(()=>{
    const near=Object.values(directions).some(([dx,dy])=>Route.sign(id,p.x+dx,p.y+dy));
    const hideHint=dialogState.open||!!motion||!near||Scenes.busy;
    if($('post-hint').hidden!==hideHint)$('post-hint').hidden=hideHint;
-   const area=Hall.inside(id)?(gameState.badges[gameState.currentRegion]<8?(gameState.badges[gameState.currentRegion]+1)+'번째 체육관':'포켓몬리그'):(labels[id]||'민가');
+   const area=Trails.fronts[id]?.b&&p.x>=40?Trails.fronts[id].name:(labels[id]||'민가');
    if($('hud-area-name').textContent!==area)$('hud-area-name').textContent=area;
    if(group.some(([k])=>!pics[FIELDS[k].atlas]||Object.values(FIELDS[k].auto).some(k=>!pics[k]))||!pics[gameState.avatar||'M']){
      c.fillStyle='#0e1926';c.fillRect(0,0,W,H);c.fillStyle='white';c.font='16px sans-serif';c.fillText('지도 불러오는 중…',18,35);return
@@ -5332,7 +5436,7 @@ const Overworld=(()=>{
    for(const [k,ax,ay]of group){
      const a=FIELDS[k],x0=ox-ax*32,y0=oy-ay*32;
      if(x0>=a.w*32||y0>=a.h*32||x0+W<=0||y0+H<=0)continue;
-     Atlas.layer(c,a,x0,y0,W,H,pics,beat);Explore.draw(c,k,x0,y0,beat);
+     Atlas.layer(c,a,x0,y0,W,H,pics,beat);Hall.art(c,k,x0,y0,beat);Explore.draw(c,k,x0,y0,beat);
      for(const [x,y,key,f] of a.doors)if(pics[key])Atlas.actor(c,pics[key],32*x-x0,32*y-y0,f,0);
      for(const n of list(k))drawPerson(c,n,k,x0,y0,now)
    }
@@ -5610,6 +5714,7 @@ const Journey=(()=>{
   function save(){writeSaveToSlot(slot)}
   function resume(index){
     slot=index;const state=gameState;
+    if(state.playerPos?.map===970){state.playerPos={map:Trails.fronts[state.gymEntry?.map]?.id??Trails.addr(Trails.idx(state.currentRegion),state.badges[state.currentRegion]%8),x:10,y:10,dir:'up'};delete state.gymEntry}
     state.titles??={};state.gifts??={kanto:true};state.elite??={};state.avatar??='M';state.rivalName??='그린';
     if(!safe(state.trainerName))state.trainerName='여행자';
     if(!/^[0-9A-F]{20}$/.test(state.trainerId)){
@@ -5645,7 +5750,7 @@ const Journey=(()=>{
     const b=s.badges[r],round=s.elite[r]||0,i=order.indexOf(r);
     if(s.titles[r]){openFieldDialog('리그 안내',r==='hoenn'?'세 지방의 챔피언이 되었습니다!':'우승을 축하합니다. 지방 이동 메뉴에서 다음 지방으로 갈 수 있어요.');return true}
     if(Hall.gate())return true;
-    const title=reg.name+' '+(b<8?(b+1)+'번째 체육관':round<4?'사천왕 '+(round+1):'챔피언');
+    const title=b<8?Trails.labels[s.playerPos.map]:reg.name+' '+(b<8?(b+1)+'번째 체육관':round<4?'사천왕 '+(round+1):'챔피언');
     const team=Chapters.team(r,b,round);
     openFieldDialog(title,RoadStory.challenge(r,b,round)+'　'+Balance.preview(team),[
       {label:'도전하기',action:()=>{startTrainerBattle(title,team,team.at(-1).lv*(b<8?80:120),b<8);if(b===8)battle.leagueRound={r,round}}},
@@ -5744,15 +5849,15 @@ const RoadStory=(()=>{
  }
  const $=id=>document.getElementById(id);
  const replies={
- kanto:[['나도 매듭을 따라갈게. 관장님이 마을 북쪽으로 직접 오셨대.','저 시각에 맞추려면 숲길을 열어야겠어. 관장님이 마을 북쪽에서 기다려.'],
+ kanto:[['나도 매듭을 따라갈게. 중앙 길에서 오른쪽으로 가면 체육관이야.','저 시각에 맞추려면 숲길을 열어야겠어. 동쪽 광장의 체육관에 가 보자.'],
  ['저 웃음까지 흉내 낼 수 있을까? 나는 녹음기를 맡아 둘게.','형이 동생을 찾으려고 트럭을 따라왔구나. 둘은 내가 지킬게.'],
  ['그 열쇠에 R이 새겨져 있어. 기록원이 우릴 도운 걸 간부가 눈치챘어. 북쪽을 봐!','고라파덕이 주인을 보고 뛰어갔어. 저걸 보고도 기억을 지우겠다는 거야? 간부가 북쪽에 있어.'],
  ['나도 볼을 내려놨어. 상록시티로 돌아가자. 수호자에게 전할 말이 생겼어.','빈칸은 남겨 두자. 뮤츠가 직접 쓸 수 있도록. 상록시티 수호자한테 가자.']],
- johto:[['두 번이면 집이구나. 길을 열어 줄 관장님이 북쪽에 와 계셔.','별 사이를 따라가 볼게. 관장님이 북쪽에서 숲으로 들어갈 사람을 찾고 계셔.'],
+ johto:[['두 번이면 집이구나. 중앙 길을 따라 동쪽 체육관에 가 보자.','별 사이를 따라가 볼게. 관장님이 동쪽 체육관에서 숲으로 들어갈 사람을 찾고 계셔.'],
  ['그 웃음, 나도 들었어. 등대 불을 켜 줄 사람들을 불러올게.','파도만 듣고 배가 있는 줄 알았어. 소리가 없는 쪽도 살펴볼게.'],
  ['빈 배를 미끼로 쓰다니. 북쪽에 있는 간부에게 직접 물어보자.','선장이 지키려는 걸 루기아도 알까? 북쪽에서 간부가 신호를 보내고 있어.'],
  ['두 번씩, 잊지 않았어. 29번도로 수호자와 함께 마지막 신호를 끊자.','항로는 내가 맡을게. 29번도로 수호자에게 송신탑 위치를 알려 줘.']],
- hoenn:[['다음 키 자국도 거기 남길 수 있으면 좋겠다. 북쪽에서 관장님이 기다려.','우물 둘이 이어진 걸 관장님도 아실까? 마을 북쪽으로 가 보자.'],
+ hoenn:[['다음 키 자국도 거기 남길 수 있으면 좋겠다. 동쪽 광장 체육관에서 관장님이 기다려.','우물 둘이 이어진 걸 관장님도 아실까? 중앙 길을 따라 오른쪽 체육관으로 가 보자.'],
  ['먼저 잡아 준 사람이 누구였는지 두 사람 다 기억할 거야.','다음에 두 사람이 만나면 모자부터 볼 것 같아.'],
  ['같은 아이를 구한 두 사람이 왜 갈라졌을까? 아강이 북쪽에 왔어.','밧줄을 가져가자. 북쪽에서 아강이 사람들을 모으고 있어.'],
  ['물 한 바가지로 시작하면 돼. 미로마을 수호자에게 가자.','양쪽에서 버티는 동안 우리가 송신탑을 끄자. 미로마을 수호자가 기다려.']]
@@ -5808,8 +5913,8 @@ const RoadStory=(()=>{
  }
  function active(){
    const r=region(),b=number();
-   if(!b||b>=7||gameState.titles?.[r]||!lead()||Chapters.task()||Balance.meet())return;
-   return {map:base(r)+b,role:Quest.due(r)?'incident':'gym'}
+   if(!b||b>=7||!Quest.due(r)||gameState.titles?.[r]||!lead()||Chapters.task()||Balance.meet())return;
+   return {map:base(r)+b,role:'incident'}
  }
  function actor(id){
    if(!Trails.dest[id]||!gameState.party?.length||id!==base(region())+number())return;
@@ -5817,16 +5922,16 @@ const RoadStory=(()=>{
    if(a?.map===id&&a.role==='serial')return Serial.actor(a);
    if(a?.map===id&&a.role==='trace')return [20,6,'walk'+row(region(),number())[0],'trace'];
    if(a||id!==base(region())+number())return;
-   const g=active();if(g?.map===id)return [g.role==='gym'?19:21,3,g.role==='gym'?'gym':'trainer',g.role]
+   const g=active();if(g?.map===id)return [21,3,'trainer',g.role]
  }
  function destination(){
    const a=Chapters.task();if(a)return a.goal;
    const v=Balance.goal();if(v)return v;
    const g=active();
-   if(g)return title(region(),number())+' 북쪽 · '+(g.role==='gym'?'관장에게 도전':'수상한 사람을 따라가기');
+   if(g)return title(region(),number())+' 북쪽 · 수상한 사람을 따라가기';
    if(Quest.due(region()))return '수호자에게 가기 · '+({kanto:'상록시티 중앙',johto:'29번도로 북서쪽',hoenn:'미로마을 남서쪽'})[region()];
-   if(number()===8)return '리그 입구로 가기';
-   return ({kanto:'상록시티 북동쪽',johto:'무궁시티 중앙',hoenn:'미로마을 남동쪽'})[region()]+' 체육관으로 가기'
+   if(number()===8)return ['상록시티','무궁시티','미로마을'][Trails.idx(region())]+' 제1체육관 안 왼쪽 리그 접수처';
+   return Hall.location()+'으로 가기'
  }
  function hud(){
    const g=active();if(g)$('hud-quest-text').textContent=destination();
@@ -5839,7 +5944,7 @@ const RoadStory=(()=>{
    const current=Chapters.task(),last=b?radio[r][b-1]:'';
    return '<section class="road103"><small>'+REGIONS_DATA[r].name+'　/　'+(s.titles?.[r]?'여행을 마치고':'제'+(b+1)+'장')+'</small><h3>'+names[r][b]+'</h3>'+
     (s.titles?.[r]?'<p>'+ending(r)+'</p>':s.tutorial&&s.tutorial.stage!=='done'?'<p>첫 파트너와 함께 박사의 안내를 따라가 보자.</p>':'<p class="next">'+destination()+'</p>'+(last&&current?.i===0?'<p>'+last+'</p>':'')+
-     (active()?'<p>탐험 지도로 길에 돌아가 북쪽의 느낌표를 찾아보자. 마을 체육관에서도 이어갈 수 있다.</p>':''))+
+     (active()?'<p>탐험 지도로 길에 돌아가 북쪽의 느낌표를 찾아보자. 사건 해결 후에는 중앙 길을 따라 동쪽 체육관으로 가자.</p>':''))+
     (entries.length?'<h4>파트너와 남긴 기억</h4>'+entries.join(''):'')+'</section>'
  }
  function recall(r){
@@ -7121,9 +7226,76 @@ const Prologue=(()=>{
 </script>
 <script>
 const Hall=(()=>{
- // Remote league officials lead to the same floor plan as the town gym.
- FIELDS[970]={...FIELDS[194],links:[[10,11,80,59,25]]};
- const inside=id=>[194,904,970].includes(id);
+ const inside=id=>!!Trails.gyms[id];
+ const current=()=>Trails.gyms[gameState.playerPos?.map];
+ const matches=()=>current()?.r===region()&&current().b===badge();
+ const target=()=>Trails.gyms[Trails.addr(Trails.idx(region()),Math.min(7,badge()))];
+ function location(){
+   const d=target();return d.b?Trails.labels[d.out].split(' ·')[0]+' 중앙길 → 동쪽 '+d.name+' 체육관':['상록시티 북동쪽 체육관','무궁시티 숍 남쪽 체육관','미로마을 남동쪽 체육관'][d.i]
+ }
+ function info(role){
+   const id=gameState.playerPos.map,d=current()||Trails.fronts[id]||Trails.fronts[Trails.indoors[id]];
+   if(role==='directions'){openFieldDialog('리그 안내',badge()===8?'무궁시티 제1체육관 안 왼쪽에서 리그 접수를 해 줘.':location()+'으로 가 줘. 입구 간판에서 번호를 확인할 수 있어.');return true}
+   if(!d)return false;
+   const cleared=gameState.badges[d.r]>d.b;
+   if(role==='neighbor'){
+     const line=Trails.residents[id]===4?'관장님과 시합한 뒤에도 체육관에 들러 봐. 네가 딴 배지를 기억하실 거야.':cleared?'네가 '+d.leader+' 관장에게 이겼다며? 광장에 소문이 다 났어.':'광장 북쪽이 체육관이야. 안내원에게 말을 걸면 도전 순서를 알려 줘.';
+     openFieldDialog(d.name+' 주민',line);return true
+   }
+   if(role==='host'){
+     let text=cleared?'이미 배지를 받았어. 언제든 관장님께 인사하러 와.':!matches()?'건물 중앙의 문으로 직접 들어가 줘.':!free()?RoadStory.destination():'수련생부터 순서대로 이기고 중앙 ◆를 밟아 봐. ▲와 ▼ 사이로 이동할 수 있어.';
+     if(badge()===8)text='제1체육관 안 왼쪽 리그 접수처에서 리그에 도전할 수 있어.';
+     openFieldDialog(Trails.labels[d.id],text);return true
+   }
+   if(role==='gym'&&cleared){openFieldDialog('관장 '+d.leader,'네가 이곳에서 얻은 '+(d.b+1)+'번째 배지, 잘 간직하고 있지? '+['처음 발을 들이던 네 모습이 아직도 기억나는구나.','다음에 올 때는 파트너가 얼마나 자랐을지 기대할게.','우리 수련생들이 아직도 네 작전을 연구한단다.'][(d.i+d.b)%3]);return true}
+   if(role==='gym'&&!matches()){openFieldDialog('체육관 안내',location()+'부터 도전해 줘.');return true}
+   return false
+ }
+ function art(c,id,ox,oy,beat){
+   const d=Trails.fronts[id]||Trails.gyms[id];if(!d)return;
+   c.save();c.translate(-ox,-oy);
+   function box(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
+   function text(line,x,y,color,size=11){c.font='bold '+size+'px sans-serif';c.fillStyle=color;c.textAlign='center';c.fillText(line,x,y)}
+   function board(x,y,str,w){
+     box(x-3,y-10,6,10,'#485362');box(x-w/2,y-32,w,25,'#172633');box(x-w/2+2,y-30,w-4,2,d.color);text(str,x,y-13,'#fff5cf')
+   }
+   if(id===d.out){
+     board(d.sx*32+16,(d.y+2)*32-2,'GYM '+(d.b+1),56);
+     if(id===80){
+       const x=d.x*32+16,y=d.y*32-34;
+       box(x-38,y-15,76,27,'#402b30');box(x-36,y-13,72,23,d.color);box(x-34,y-11,68,19,'#173548');text('GYM  01',x,y+3,'#fff7d3',13)
+     }
+     if(d.b){
+       board(39*32+16,14*32-2,'체육관 ▶',72);
+       board(17*32+16,25*32-2,'중앙길 → 체육관',102)
+     }
+   }else{
+     const col=d.color,mode=(d.b+3*d.i)%8;
+     for(let y=5;y<=10;y++)for(let x=4;x<=16;x++){
+       if(FIELDS[id].mask[y*20+x]||y===5&&x===10)continue;
+       const u=x*32,v=y*32;
+       c.globalAlpha=.28;box(u+1,v+1,30,30,col);c.globalAlpha=.7;
+       if(x<9||x>11){
+         const q=(x+y+beat)%4;
+         if(mode===0){box(u+7,v+8,17,14,col);box(u+10,v+5,10,20,col)}
+         if(mode===1)for(let j=0;j<3;j++){box(u+3,v+7+j*8,13,2,col);box(u+16,v+5+j*8,13,2,col)}
+         if(mode===2){box(u+14,v,3,32,col);box(u+15,v+15,17,3,col);box(u+12,v+12,8,8,'#fff')}
+         if(mode===3){box(u+6,v+7,8,8,col);box(u+17,v+16,8,8,col);box(u+14,v+13,4,5,'white')}
+         if(mode===4){c.strokeStyle=col;c.beginPath();c.arc(u+15,v+15,7+q,0,Math.PI*2);c.stroke()}
+         if(mode===5)text(['↑','→','↓','←'][(x+y)%4],u+16,v+22,col,18);
+         if(mode===6){box(u+6,v+5,20,22,col);box(u+5,v+5,21,3,'white')}
+         if(mode===7)text('✦',u+16,v+21,col,12+q*2)
+       }
+     }
+     c.globalAlpha=1;
+     for(const x of [9,12])box(x*32-1,193,3,157,col);
+     box(235,105,202,27,'#122034');box(235,105,202,2,col);
+     text('GYM '+(d.b+1)+'　'+d.theme+' · '+d.leader,336,124,col,13);
+     if(!d.b)board(208,298,'리그 접수',68);
+     text('▼',336,371,'#fff6c0',14)
+   }
+   c.restore()
+ }
  const region=()=>gameState.currentRegion, badge=()=>gameState.badges[region()];
  const key=()=>region()+'-'+badge(),count=()=>badge()<4?2:3;
  const flags=()=>gameState.gymWins?.[key()]||0;
@@ -7133,34 +7305,24 @@ const Hall=(()=>{
  const labels=['체육관 수련생','체육관 선수','체육관 주장'];
  const lines=['관장님께 배운 첫 작전이야. 우리 팀의 첫 수를 잘 봐!','첫 번째 승부는 봤어. 상대가 바뀌어도 같은 작전이 통할까?','여기까지 왔구나. 관장님 앞에서 물러서지 않을 자신 있어?'];
  const coords=[[9,9,'boy'],[13,6,'girl'],[7,5,'trainer']];
+ function gymsMismatch(id){const d=Trails.gyms[id];return !d||d.r!==region()||d.b!==badge()}
  function actors(id){
-   if(!inside(id)||!free())return [];
+   if(!inside(id)||gymsMismatch(id)||!free())return [];
    return coords.slice(0,count()).map((v,i)=>[...v,'pupil'+i])
  }
- function ready(role){return /^pupil[0-2]$/.test(role)&&free()&&remaining()[0]===Number(role.at(-1))}
+ function ready(role){return /^pupil[0-2]$/.test(role)&&matches()&&free()&&remaining()[0]===Number(role.at(-1))}
  function progress(){return (badge()+1)+'번째 체육관 · '+(count()-remaining().length)+'/'+count()+'명 승리'}
  function hud(){
    if(!gameState.party?.length||badge()>=8||!free())return;
    const next=remaining()[0];
-   const msg=next===undefined?(Explore.solved()?'관장에게 도전':Explore.name()+' · 중앙 ◆ 조사'):inside(gameState.playerPos.map)?labels[next]+'에게 도전':'체육관에 입장하기';
+   const msg=!matches()?location()+' 입장':next===undefined?(Explore.solved()?'관장에게 도전':Explore.name()+' · 중앙 ◆ 조사'):inside(gameState.playerPos.map)?labels[next]+'에게 도전':'체육관에 입장하기';
    const el=document.getElementById('hud-quest-text');
-   el.textContent=progress()+' · '+(!inside(gameState.playerPos.map)?RoadStory.destination().replace('관장에게 도전',msg):msg)
- }
- function back(){const p=gameState.gymEntry;return p&&FIELDS[p.map]&&p.map!==970?p:{map:80,x:59,y:25,dir:'down'}}
- function enter(){
-   const p={...gameState.playerPos};
-   Scenes.run('door',()=>{
-     gameState.gymEntry=p;Overworld.reset();gameState.playerPos={map:970,x:10,y:10,dir:'up'};
-     updateWorldHud();Journey.save()
-   },970)
+   el.textContent=progress()+' · '+msg
  }
  function gate(){
    if(badge()>=8)return false;
+   if(!matches()){openFieldDialog('체육관 안내',location()+'으로 가 줘.');return true}
    const rest=remaining();
-   if(!inside(gameState.playerPos.map)&&!Explore.solved()){
-     openFieldDialog('체육관 안내',progress()+'  '+(rest.length?'트레이너들을 이긴 뒤 중앙의 ◆ 장치를 풀어 줘.':'중앙의 ◆ 장치만 풀면 관장에게 도전할 수 있어.')+' ▲와 ▼를 밟으면 건너편으로 이동해.',[
-       {label:'체육관에 들어간다',action:enter},{label:'나중에 갈게',action:()=>{}}]);return true
-   }
    if(!rest.length){if(Explore.solved())return false;Explore.puzzle();return true}
    openFieldDialog('체육관 관장',progress()+'  아직 '+rest.length+'명이 남았어. '+['입구 왼쪽의 수련생','오른쪽의 선수','왼쪽의 주장'][rest[0]]+'부터 만나 보렴.');return true
  }
@@ -7185,11 +7347,11 @@ const Hall=(()=>{
    (gameState.gymWins??={})[k]=flags()|(1<<i);Journey.save();
    return progress()+'  '+(remaining().length?'다음은 '+labels[remaining()[0]]+' 차례야.':'중앙 ◆ 장치의 잠금을 풀면 관장에게 도전할 수 있어!')
  }
- return {canSolve:()=>free()&&!remaining().length,actors,inside,gate,progress,remaining,ready,back,hud,challenge,victory}
+ return {info,art,current,matches,location,canSolve:()=>matches()&&free()&&!remaining().length,actors,inside,gate,progress,remaining,ready,hud,challenge,victory}
 })();
 const Center=(()=>{
  const $=id=>document.getElementById(id);
- const inside=id=>[158,280,902,950,953,956].includes(id);
+ const inside=id=>!!Trails.centers[id]||[158,280,902,950,953,956].includes(id);
  const animated=()=>!!$('world-dialog').animate&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  let writing=null,healing=false,timer;
  function finish(){
@@ -7327,7 +7489,7 @@ const Explore=(()=>{
  ['철광석 저울','동굴 탈출','번개 축전지','화산 꽃밭','온천 계량실','회오리 풍향계','별빛 징검다리','해저 신전']];
  const colors=['#ffbf68','#62e1f9','#ffe058','#94e58d','#cfa8ff','#ef9cbe','#ff846d','#84c5ff'];
  const solved=()=>!!s().seals?.[key()];
- const name=()=>names[region()][(b()+region()*3)%8];
+ const name=()=>Hall.current()?.theme+' · '+['저울','미끄럼길','점등 회로','계절 정원','물 계량','나침반','징검다리','번호 금고'][(b()+region()*3)%8];
  function input(root,cols=3){
    root.onkeydown=e=>{
      e.stopPropagation();
@@ -7368,7 +7530,7 @@ const Explore=(()=>{
       case 7:hint='1부터 9까지 작은 순서로 눌러 봉인을 풀어 봐. 한 번 누른 숫자는 사라져.';tiles=a.map((x,i)=>log.includes(i)?'◆':x);lit=log;break
      }
      const help=['먼저 2를 올리고 나머지 두 개를 골라 봐.','가로세로 끝에 닿기 전에 검은 벽으로 멈출 수 있어.','처음부터 다시 놓고 '+init.map(i=>i+1).join(' · ')+'번 칸을 눌러 봐. 왼쪽 위가 1번이야.','첫 줄부터 하나씩 자리를 맞춰 봐.','작은 통을 두 번 채워 큰 통으로 옮기면 작은 통에 1L가 남아.','왼쪽 위부터 한 칸씩 맞추면 돼.','다음 발판은 '+(log.length+1)+'번이야.','다음 숫자는 '+(log.length+1)+'이야.'][mode];
-     Journey.view('<section id="seal106" style="--tone:'+colors[j]+'"><small>'+REGIONS_DATA[r()].name+'　/　제'+(j+1)+'체육관</small><h2>'+title+'</h2><p>'+hint+'</p><div class="read106">'+sub+'</div><div class="sealgrid" style="--columns:'+width+'">'+tiles.map((x,i)=>'<button data-cell="'+i+'" aria-pressed="'+lit.includes(i)+'">'+x+'</button>').join('')+'</div><p role="status">'+(info||'방향키로 이동하고 Space로 선택하세요.')+'</p><footer><button id="hint106">힌트</button><button id="reset106">처음부터</button><button data-exit>나가기</button></footer></section>');
+     Journey.view('<section id="seal106" style="--tone:'+(Hall.current()?.color||colors[j])+'"><small>'+REGIONS_DATA[r()].name+'　/　제'+(j+1)+'체육관</small><h2>'+title+'</h2><p>'+hint+'</p><div class="read106">'+sub+'</div><div class="sealgrid" style="--columns:'+width+'">'+tiles.map((x,i)=>'<button data-cell="'+i+'" aria-pressed="'+lit.includes(i)+'">'+x+'</button>').join('')+'</div><p role="status">'+(info||'방향키로 이동하고 Space로 선택하세요.')+'</p><footer><button id="hint106">힌트</button><button id="reset106">처음부터</button><button data-exit>나가기</button></footer></section>');
      const root=$('seal106');input(root,width);
      root.querySelector('[data-exit]').onclick=()=>panel.close();
      $('reset106').onclick=()=>{reset();render()};$('hint106').onclick=()=>{root.querySelector('[role=status]').textContent=help};
@@ -7517,18 +7679,19 @@ const Explore=(()=>{
    if(Trails.dest[id]&&(id===road()+1?stage()<2:!s().found106?.[id])&&beat%11<6){
      const [x,y]=stash(id);c.save();c.translate(x*32+16-ox,y*32+17-oy);c.fillStyle='#fff9b4';const a=[2,4,7,5,3,1][beat%11];c.fillRect(-1,-a,2,2*a);c.fillRect(-a,-1,2*a,2);c.restore()
    }
-   if(!Hall.inside(id)||b()>=8)return;
-   c.save();c.translate(-ox,-oy);c.fillStyle=colors[b()];c.globalAlpha=.16;
+   const d=Trails.gyms[id];if(!d)return;
+   const past=s().badges[d.r]>d.b;
+   c.save();c.translate(-ox,-oy);c.fillStyle=d.color;c.globalAlpha=.16;
    for(let y=6;y<=10;y++)c.fillRect(9*32,y*32,96,31);
    c.globalAlpha=1;c.textAlign='center';c.font='bold 13px sans-serif';
-   for(const [x,y,mark] of [[5,9,'▲'],[15,5,'▼'],[10,6,solved()?'✓':'◆']]){
-     c.fillStyle='#10253b';c.fillRect(x*32+2,y*32+2,28,28);c.strokeStyle=solved()?'#8afadb':colors[b()];c.lineWidth=2;
+   for(const [x,y,mark] of [[5,9,'▲'],[15,5,'▼'],[10,6,past||solved()?'✓':'◆']]){
+     c.fillStyle='#10253b';c.fillRect(x*32+2,y*32+2,28,28);c.strokeStyle=past||solved()?'#8afadb':d.color;c.lineWidth=2;
      c.strokeRect(x*32+4,y*32+4,24,24);c.fillStyle=c.strokeStyle;c.fillText(mark,x*32+16,y*32+21)
    }
    c.restore()
  }
  function step(p){
-   if(!Hall.inside(p.map)||b()>=8||p.map===970&&!s().gymEntry)return false;
+   if(!Hall.inside(p.map))return false;
    if(p.x===10&&p.y===6&&!solved()&&Hall.canSolve()){Overworld.clearInput();puzzle();return true}
    const up=p.x===5&&p.y===9;
    if(!up&&!(p.x===15&&p.y===5))return false;
